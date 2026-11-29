@@ -8,9 +8,9 @@
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="style.css?ver=72">
+    <link rel="stylesheet" href="style.css?ver=73">
 </head>
 <body>
     <header class="top-header">
@@ -40,7 +40,7 @@
     <div id="app">
         <!-- ЭКРАН ВХОДА ПО КОДУ -->
         <section id="access-gate" class="access-card">
-            <p class="gate-subtitle">Введите личный код доступа и ваше имя</p>
+            <p class="gate-subtitle">Введите личный код, уникальный никнейм и имя</p>
 
             <form id="access-form" class="gate-form" novalidate>
                 <input
@@ -53,9 +53,18 @@
                 >
                 <input
                     type="text"
+                    id="user-nickname-input"
+                    class="text-input"
+                    placeholder="Никнейм"
+                    maxlength="30"
+                    autocomplete="username"
+                    required
+                >
+                <input
+                    type="text"
                     id="user-name-input"
                     class="text-input"
-                    placeholder="Ваше имя"
+                    placeholder="Имя"
                     maxlength="40"
                     autocomplete="name"
                     required
@@ -68,11 +77,8 @@
         <!-- ГЛАВНАЯ СТРАНИЦА ПОСЛЕ ВХОДА -->
         <section id="early-access-home" style="display: none;">
             <div class="top-bar-card">
-                <div>
-                    <p class="welcome-label">Доступ открыт</p>
-                    <h2 id="display-user-name" class="user-name-heading"></h2>
-                </div>
-                <button type="button" id="reset-access-btn" class="secondary-btn">Сбросить</button>
+                <p class="access-status-text">Доступ открыт</p>
+                <button type="button" id="reset-access-btn" class="secondary-btn">Выйти из профиля</button>
             </div>
 
             <div id="countdown-banner" class="countdown-card" style="display: none;">
@@ -80,12 +86,12 @@
                 <span id="countdown-timer" class="countdown-value">--:--:--</span>
             </div>
 
-            <h1 class="page-main-heading">Доступные в раннем доступе книги</h1>
+            <h1 class="page-main-heading">Доступные книги</h1>
 
             <div class="books-grid" id="early-books-grid"></div>
         </section>
     </div>
 
-    <script src="app.js?ver=72"></script>
+    <script src="app.js?ver=73"></script>
 </body>
 </html>
