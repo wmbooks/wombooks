@@ -3,20 +3,43 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>WOMBOOKS — Ранний доступ</title>
+    <title>WOMBOOKS</title>
 
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="style.css?ver=70">
+    <link rel="stylesheet" href="style.css?ver=72">
 </head>
 <body>
+    <header class="top-header">
+        <button
+            type="button"
+            id="error-report-toggle-btn"
+            class="header-error-btn"
+            aria-label="Сообщить об ошибке"
+        >
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+        </button>
+
+        <div id="error-report-popover" class="error-popover" style="display: none;">
+            <textarea
+                id="error-report-input"
+                class="error-textarea"
+                placeholder="Опишите, какая произошла ошибка..."
+                rows="3"
+            ></textarea>
+            <p id="error-report-status" class="error-status" style="display: none;"></p>
+            <button type="button" id="send-error-report-btn" class="primary-btn error-submit-btn">
+                Сообщить об ошибке
+            </button>
+        </div>
+    </header>
+
     <div id="app">
         <!-- ЭКРАН ВХОДА ПО КОДУ -->
         <section id="access-gate" class="access-card">
-            <h1 class="gate-title">Ранний доступ</h1>
             <p class="gate-subtitle">Введите личный код доступа и ваше имя</p>
 
             <form id="access-form" class="gate-form" novalidate>
@@ -42,20 +65,27 @@
             </form>
         </section>
 
-        <!-- БАЗОВЫЙ ЭКРАН ПОСЛЕ ВХОДА -->
+        <!-- ГЛАВНАЯ СТРАНИЦА ПОСЛЕ ВХОДА -->
         <section id="early-access-home" style="display: none;">
             <div class="top-bar-card">
                 <div>
-                    <p class="welcome-label">Ранний доступ открыт</p>
+                    <p class="welcome-label">Доступ открыт</p>
                     <h2 id="display-user-name" class="user-name-heading"></h2>
                 </div>
                 <button type="button" id="reset-access-btn" class="secondary-btn">Сбросить</button>
             </div>
 
+            <div id="countdown-banner" class="countdown-card" style="display: none;">
+                <span class="countdown-label">До завершения раннего доступа</span>
+                <span id="countdown-timer" class="countdown-value">--:--:--</span>
+            </div>
+
+            <h1 class="page-main-heading">Доступные в раннем доступе книги</h1>
+
             <div class="books-grid" id="early-books-grid"></div>
         </section>
     </div>
 
-    <script src="app.js?ver=70"></script>
+    <script src="app.js?ver=72"></script>
 </body>
 </html>
