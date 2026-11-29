@@ -10,18 +10,30 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Playfair:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="style.css?ver=75">
+    <link rel="stylesheet" href="style.css?ver=76">
 </head>
 <body>
     <header class="top-header">
-        <button
-            type="button"
-            id="error-report-toggle-btn"
-            class="header-error-btn"
-            aria-label="Сообщить об ошибке"
-        >
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
-        </button>
+        <div class="header-actions-group">
+            <button
+                type="button"
+                id="error-report-toggle-btn"
+                class="header-icon-btn"
+                aria-label="Сообщить об ошибке"
+            >
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+            </button>
+
+            <button
+                type="button"
+                id="logout-toggle-btn"
+                class="header-icon-btn"
+                aria-label="Выйти из профиля"
+                style="display: none;"
+            >
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+            </button>
+        </div>
 
         <div id="error-report-popover" class="error-popover" style="display: none;">
             <textarea
@@ -76,19 +88,12 @@
 
         <!-- ГЛАВНАЯ СТРАНИЦА ПОСЛЕ ВХОДА -->
         <section id="early-access-home" style="display: none;">
-            <div class="top-bar-card">
-                <p class="access-status-text">Доступ открыт</p>
-                <button type="button" id="reset-access-btn" class="secondary-btn">Выйти из профиля</button>
-            </div>
-
             <div class="books-list" id="early-books-list"></div>
 
             <div id="buy-access-panel" class="buy-access-card" style="display: none;">
-                <p id="buy-target-book-title" class="buy-target-book"></p>
-
                 <div class="buy-countdown-row">
-                    <span class="buy-countdown-label">До окончания раннего доступа:</span>
-                    <span id="buy-countdown-value" class="buy-countdown-value">0 дней 0 часов 0 минут</span>
+                    <span class="buy-countdown-label">До закрытия доступа на покупку:</span>
+                    <span id="buy-countdown-value" class="buy-countdown-value">0дн 0ч 0мин</span>
                 </div>
 
                 <p class="buy-prohibition-text">
@@ -127,6 +132,18 @@
         </section>
     </div>
 
+    <!-- МОДАЛЬНОЕ ОКНО ПОДТВЕРЖДЕНИЯ ВЫХОДА -->
+    <div id="logout-modal" class="modal-backdrop" style="display: none;">
+        <div class="modal-card logout-modal-card">
+            <p class="logout-confirm-text">Вы точно хотите выйти?
+Сохраните или запомните свой никнейм на случай, если снова решите заглянуть</p>
+            <div class="logout-modal-actions">
+                <button type="button" id="cancel-logout-btn" class="secondary-btn logout-action-btn">Отмена</button>
+                <button type="button" id="confirm-logout-btn" class="primary-btn logout-action-btn">Выйти</button>
+            </div>
+        </div>
+    </div>
+
     <!-- МОДАЛЬНОЕ ОКНО ПРОСМОТРА ДОКУМЕНТА -->
     <div id="doc-modal" class="modal-backdrop" style="display: none;">
         <div class="modal-card">
@@ -136,6 +153,6 @@
         </div>
     </div>
 
-    <script src="app.js?ver=75"></script>
+    <script src="app.js?ver=76"></script>
 </body>
 </html>
