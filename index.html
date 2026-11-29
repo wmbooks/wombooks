@@ -8,9 +8,9 @@
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="style.css?ver=73">
+    <link rel="stylesheet" href="style.css?ver=74">
 </head>
 <body>
     <header class="top-header">
@@ -81,17 +81,65 @@
                 <button type="button" id="reset-access-btn" class="secondary-btn">Выйти из профиля</button>
             </div>
 
-            <div id="countdown-banner" class="countdown-card" style="display: none;">
-                <span class="countdown-label">До завершения раннего доступа</span>
-                <span id="countdown-timer" class="countdown-value">--:--:--</span>
+            <div class="books-list" id="early-books-list"></div>
+
+            <div class="buy-access-footer">
+                <button type="button" id="open-buy-access-btn" class="secondary-btn buy-access-trigger">
+                    Купить ранний доступ
+                </button>
             </div>
 
-            <h1 class="page-main-heading">Доступные книги</h1>
+            <div id="buy-access-panel" class="buy-access-card" style="display: none;">
+                <div class="buy-countdown-row">
+                    <span class="buy-countdown-label">До окончания раннего доступа:</span>
+                    <span id="buy-countdown-value" class="buy-countdown-value">--:--:--</span>
+                </div>
 
-            <div class="books-grid" id="early-books-grid"></div>
+                <p class="buy-prohibition-text">
+                    Распространять и продавать файл книги запрещено.
+                </p>
+
+                <label class="consent-row">
+                    <input type="checkbox" id="agree-terms-checkbox" class="consent-checkbox">
+                    <span class="consent-text">
+                        Я принимаю
+                        <button type="button" id="open-terms-btn" class="doc-link-btn">
+                            Условия предоставления раннего доступа
+                        </button>
+                    </span>
+                </label>
+
+                <label class="consent-row">
+                    <input type="checkbox" id="agree-privacy-checkbox" class="consent-checkbox">
+                    <span class="consent-text">
+                        Я ознакомилась с
+                        <button type="button" id="open-privacy-btn" class="doc-link-btn">
+                            Политикой обработки персональных данных
+                        </button>
+                    </span>
+                </label>
+
+                <button
+                    type="button"
+                    id="proceed-payment-btn"
+                    class="primary-btn proceed-payment-btn"
+                    style="display: none;"
+                >
+                    Перейти к оплате
+                </button>
+            </div>
         </section>
     </div>
 
-    <script src="app.js?ver=73"></script>
+    <!-- МОДАЛЬНОЕ ОКНО ПРОСМОТРА ДОКУМЕНТА -->
+    <div id="doc-modal" class="modal-backdrop" style="display: none;">
+        <div class="modal-card">
+            <h3 id="doc-modal-title" class="modal-title"></h3>
+            <div id="doc-modal-body" class="modal-body-text"></div>
+            <button type="button" id="close-doc-modal-btn" class="secondary-btn modal-close-btn">Закрыть</button>
+        </div>
+    </div>
+
+    <script src="app.js?ver=74"></script>
 </body>
 </html>
