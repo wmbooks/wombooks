@@ -12,6 +12,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQofE7L59iFriQgwIJ-P0MclqfZ2QhBHR-zbk6FgaaZ7VSJ_dmtv823zjZkXBRWDodnCJ11B_Pa1oPc/pub?output=csv';
     const ERROR_WEBHOOK_URL = '';
 
+    // Тексты документов подставляются после передачи файлов пользователем
+    const TERMS_TEXT = 'Текст документа «Условия предоставления раннего доступа» будет добавлен после загрузки файла.';
+    const PRIVACY_TEXT = 'Текст документа «Политика обработки персональных данных» будет добавлен после загрузки файла.';
+
+    const arrowRightSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>';
+
     const accessGate = document.getElementById('access-gate');
     const earlyAccessHome = document.getElementById('early-access-home');
     const accessForm = document.getElementById('access-form');
@@ -22,9 +28,20 @@ document.addEventListener('DOMContentLoaded', () => {
     const resetBtn = document.getElementById('reset-access-btn');
     const appContainer = document.getElementById('app');
 
-    const countdownBanner = document.getElementById('countdown-banner');
-    const countdownTimerEl = document.getElementById('countdown-timer');
-    const earlyBooksGrid = document.getElementById('early-books-grid');
+    const earlyBooksList = document.getElementById('early-books-list');
+    const openBuyAccessBtn = document.getElementById('open-buy-access-btn');
+    const buyAccessPanel = document.getElementById('buy-access-panel');
+    const buyCountdownValueEl = document.getElementById('buy-countdown-value');
+    const agreeTermsCheckbox = document.getElementById('agree-terms-checkbox');
+    const agreePrivacyCheckbox = document.getElementById('agree-privacy-checkbox');
+    const proceedPaymentBtn = document.getElementById('proceed-payment-btn');
+    const openTermsBtn = document.getElementById('open-terms-btn');
+    const openPrivacyBtn = document.getElementById('open-privacy-btn');
+
+    const docModal = document.getElementById('doc-modal');
+    const docModalTitle = document.getElementById('doc-modal-title');
+    const docModalBody = document.getElementById('doc-modal-body');
+    const closeDocModalBtn = document.getElementById('close-doc-modal-btn');
 
     const errorToggleBtn = document.getElementById('error-report-toggle-btn');
     const errorPopover = document.getElementById('error-report-popover');
@@ -33,7 +50,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const sendErrorBtn = document.getElementById('send-error-report-btn');
 
     let allParsedBooks = [];
-    let countdownInterval = null;
+    let expandedBookIds = new Set();
+    let timerInterval = null;
 
     function getSilentTelegramId() {
         const tgUser = tg && tg.initDataUnsafe ? tg.initDataUnsafe.user : null;
@@ -202,18 +220,48 @@ document.addEventListener('DOMContentLoaded', () => {
         return `${hh}:${mm}:${ss}`;
     }
 
+    function formatSeriesLabel(book) {
+        const rawSeries = (book.series || '').trim();
+        const lower = rawSeries.toLowerCase();
+        if (!rawSeries || lower === 'одиночная' || lower === 'одиночные') {
+            return 'Одиночная книга';
+        }
+        const num = (book.seriesNumber || '').trim();
+        if (num) {
+            const cleanNum = num.replace(/^#/, '');
+            return `${rawSeries}, #${cleanNum}`;
+        }
+        return rawSeries;
+    }
+
+    function splitCommaList(rawStr) {
+        if (!rawStr) return [];
+        return rawStr.split(',').map(item => item.trim()).filter(Boolean);
+    }
+
     function renderEarlyBooks(activeBooks) {
-        if (!earlyBooksGrid) return;
-        earlyBooksGrid.innerHTML = '';
+        if (!earlyBooksList) return;
+        earlyBooksList.innerHTML = '';
 
         if (!activeBooks.length) {
-            earlyBooksGrid.innerHTML = '<p class="empty-catalog-msg">Сейчас нет открытых книг в раннем доступе.</p>';
+            earlyBooksList.innerHTML = '<p class="empty-catalog-msg">Сейчас нет открытых книг в раннем доступе.</p>';
             return;
         }
 
+        const now = Date.now();
+
         activeBooks.forEach((book) => {
+            const isExpanded = expandedBookIds.has(book.id);
+            const endMs = parseDateValue(book.endAtRaw);
+            const countdownText = endMs !== null && endMs > now
+                ? `До конца: ${formatRemaining(endMs - now)}`
+                : 'Срок не ограничен';
+
             const card = document.createElement('article');
-            card.className = 'book-card';
+            card.className = 'book-row-card';
+
+            const mainRow = document.createElement('div');
+            mainRow.className = 'book-row-main';
 
             const img = document.createElement('img');
             img.className = 'book-cover';
@@ -223,6 +271,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 this.src = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg'><rect width='100%' height='100%' fill='%23F8EBF0'/></svg>";
             };
 
+            const rightInfo = document.createElement('div');
+            rightInfo.className = 'book-right-info';
+
+            const seriesEl = document.createElement('p');
+            seriesEl.className = 'book-series-line';
+            seriesEl.textContent = formatSeriesLabel(book);
+
+            const timerEl = document.createElement('p');
+            timerEl.className = 'book-countdown-line';
+            timerEl.textContent = countdownText;
+
             const titleEl = document.createElement('h3');
             titleEl.className = 'book-title';
             titleEl.textContent = book.title;
@@ -231,49 +290,139 @@ document.addEventListener('DOMContentLoaded', () => {
             authorEl.className = 'book-author';
             authorEl.textContent = book.author || 'Автор не указан';
 
-            card.appendChild(img);
-            card.appendChild(titleEl);
-            card.appendChild(authorEl);
-            earlyBooksGrid.appendChild(card);
+            const expandBtn = document.createElement('button');
+            expandBtn.type = 'button';
+            expandBtn.className = isExpanded ? 'card-expand-btn expanded' : 'card-expand-btn';
+            expandBtn.setAttribute('aria-label', 'Подробнее о книге');
+            expandBtn.innerHTML = arrowRightSvg;
+
+            const detailsBox = document.createElement('div');
+            detailsBox.className = isExpanded ? 'card-details-expand open' : 'card-details-expand';
+
+            const tropesList = splitCommaList(book.tropes);
+            if (tropesList.length) {
+                const tropesBlock = document.createElement('div');
+                tropesBlock.className = 'detail-block';
+
+                const tropesHeading = document.createElement('h4');
+                tropesHeading.className = 'detail-heading';
+                tropesHeading.textContent = 'Тропы';
+
+                const tagsWrap = document.createElement('div');
+                tagsWrap.className = 'detail-tags-list';
+                tropesList.forEach((t) => {
+                    const tag = document.createElement('span');
+                    tag.className = 'detail-tag';
+                    tag.textContent = t;
+                    tagsWrap.appendChild(tag);
+                });
+
+                tropesBlock.appendChild(tropesHeading);
+                tropesBlock.appendChild(tagsWrap);
+                detailsBox.appendChild(tropesBlock);
+            }
+
+            const warningsList = splitCommaList(book.warnings);
+            if (warningsList.length) {
+                const warningsBlock = document.createElement('div');
+                warningsBlock.className = 'detail-block';
+
+                const warningsHeading = document.createElement('h4');
+                warningsHeading.className = 'detail-heading';
+                warningsHeading.textContent = 'Предупреждения';
+
+                const wTagsWrap = document.createElement('div');
+                wTagsWrap.className = 'detail-tags-list';
+                warningsList.forEach((w) => {
+                    const tag = document.createElement('span');
+                    tag.className = 'detail-tag';
+                    tag.textContent = w;
+                    wTagsWrap.appendChild(tag);
+                });
+
+                warningsBlock.appendChild(warningsHeading);
+                warningsBlock.appendChild(wTagsWrap);
+                detailsBox.appendChild(warningsBlock);
+            }
+
+            if (book.annotation) {
+                const annBlock = document.createElement('div');
+                annBlock.className = 'detail-block';
+
+                const annHeading = document.createElement('h4');
+                annHeading.className = 'detail-heading';
+                annHeading.textContent = 'Аннотация';
+
+                const annText = document.createElement('p');
+                annText.className = 'detail-annotation-text';
+                annText.textContent = book.annotation;
+
+                annBlock.appendChild(annHeading);
+                annBlock.appendChild(annText);
+                detailsBox.appendChild(annBlock);
+            }
+
+            expandBtn.addEventListener('click', () => {
+                if (expandedBookIds.has(book.id)) {
+                    expandedBookIds.delete(book.id);
+                    expandBtn.classList.remove('expanded');
+                    detailsBox.classList.remove('open');
+                } else {
+                    expandedBookIds.add(book.id);
+                    expandBtn.classList.add('expanded');
+                    detailsBox.classList.add('open');
+                }
+            });
+
+            rightInfo.appendChild(seriesEl);
+            rightInfo.appendChild(timerEl);
+            rightInfo.appendChild(titleEl);
+            rightInfo.appendChild(authorEl);
+            rightInfo.appendChild(expandBtn);
+
+            mainRow.appendChild(img);
+            mainRow.appendChild(rightInfo);
+
+            card.appendChild(mainRow);
+            card.appendChild(detailsBox);
+            earlyBooksList.appendChild(card);
         });
     }
 
-    function updateCountdownAndCatalog() {
+    function updateTimers() {
         const activeBooks = getActiveEarlyAccessBooks();
         renderEarlyBooks(activeBooks);
 
-        const now = Date.now();
-        const endTimestamps = activeBooks
-            .map(b => parseDateValue(b.endAtRaw))
-            .filter(ts => ts !== null && ts > now);
+        if (buyCountdownValueEl) {
+            const now = Date.now();
+            const endTimestamps = activeBooks
+                .map(b => parseDateValue(b.endAtRaw))
+                .filter(ts => ts !== null && ts > now);
 
-        if (!countdownBanner || !countdownTimerEl) return;
-
-        if (!endTimestamps.length) {
-            countdownBanner.style.display = 'none';
-            return;
+            if (endTimestamps.length) {
+                const nearestEnd = Math.min(...endTimestamps);
+                buyCountdownValueEl.textContent = formatRemaining(nearestEnd - now);
+            } else {
+                buyCountdownValueEl.textContent = '00:00:00';
+            }
         }
-
-        const nearestEnd = Math.min(...endTimestamps);
-        countdownBanner.style.display = 'flex';
-        countdownTimerEl.textContent = formatRemaining(nearestEnd - now);
     }
 
     async function loadEarlyAccessBooks() {
-        if (earlyBooksGrid) {
-            earlyBooksGrid.innerHTML = '<p class="empty-catalog-msg">Загрузка книг...</p>';
+        if (earlyBooksList) {
+            earlyBooksList.innerHTML = '<p class="empty-catalog-msg">Загрузка книг...</p>';
         }
         try {
             const res = await fetch(CSV_URL);
             const csvText = await res.text();
             allParsedBooks = parseCSV(csvText);
-            updateCountdownAndCatalog();
+            updateTimers();
 
-            if (countdownInterval) clearInterval(countdownInterval);
-            countdownInterval = setInterval(updateCountdownAndCatalog, 1000);
+            if (timerInterval) clearInterval(timerInterval);
+            timerInterval = setInterval(updateTimers, 1000);
         } catch (err) {
-            if (earlyBooksGrid) {
-                earlyBooksGrid.innerHTML = '<p class="empty-catalog-msg">Не удалось загрузить книги.</p>';
+            if (earlyBooksList) {
+                earlyBooksList.innerHTML = '<p class="empty-catalog-msg">Не удалось загрузить книги.</p>';
             }
         }
     }
@@ -286,14 +435,32 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function renderLockedState() {
-        if (countdownInterval) {
-            clearInterval(countdownInterval);
-            countdownInterval = null;
+        if (timerInterval) {
+            clearInterval(timerInterval);
+            timerInterval = null;
         }
         if (earlyAccessHome) earlyAccessHome.style.display = 'none';
         if (accessGate) accessGate.style.display = 'block';
         if (appContainer) appContainer.style.justifyContent = 'center';
         hideError();
+    }
+
+    function syncPaymentButtonVisibility() {
+        if (!proceedPaymentBtn) return;
+        const bothChecked = Boolean(
+            agreeTermsCheckbox &&
+            agreeTermsCheckbox.checked &&
+            agreePrivacyCheckbox &&
+            agreePrivacyCheckbox.checked
+        );
+        proceedPaymentBtn.style.display = bothChecked ? 'block' : 'none';
+    }
+
+    function openDocModal(title, content) {
+        if (!docModal || !docModalTitle || !docModalBody) return;
+        docModalTitle.textContent = title;
+        docModalBody.textContent = content;
+        docModal.style.display = 'flex';
     }
 
     const savedSessionRaw = localStorage.getItem(STORAGE_KEY);
@@ -370,6 +537,58 @@ document.addEventListener('DOMContentLoaded', () => {
         resetBtn.addEventListener('click', () => {
             localStorage.removeItem(STORAGE_KEY);
             renderLockedState();
+        });
+    }
+
+    if (openBuyAccessBtn && buyAccessPanel) {
+        openBuyAccessBtn.addEventListener('click', () => {
+            const isVisible = buyAccessPanel.style.display === 'flex';
+            buyAccessPanel.style.display = isVisible ? 'none' : 'flex';
+            updateTimers();
+        });
+    }
+
+    if (agreeTermsCheckbox) {
+        agreeTermsCheckbox.addEventListener('change', syncPaymentButtonVisibility);
+    }
+
+    if (agreePrivacyCheckbox) {
+        agreePrivacyCheckbox.addEventListener('change', syncPaymentButtonVisibility);
+    }
+
+    if (openTermsBtn) {
+        openTermsBtn.addEventListener('click', (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            openDocModal('Условия предоставления раннего доступа', TERMS_TEXT);
+        });
+    }
+
+    if (openPrivacyBtn) {
+        openPrivacyBtn.addEventListener('click', (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            openDocModal('Политика обработки персональных данных', PRIVACY_TEXT);
+        });
+    }
+
+    if (closeDocModalBtn && docModal) {
+        closeDocModalBtn.addEventListener('click', () => {
+            docModal.style.display = 'none';
+        });
+
+        docModal.addEventListener('click', (event) => {
+            if (event.target === docModal) {
+                docModal.style.display = 'none';
+            }
+        });
+    }
+
+    if (proceedPaymentBtn) {
+        proceedPaymentBtn.addEventListener('click', () => {
+            if (tg && tg.showAlert) {
+                tg.showAlert('Переход к оплате будет подключен после указания ссылки оплаты.');
+            }
         });
     }
 
