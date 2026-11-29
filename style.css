@@ -26,8 +26,10 @@ body {
 h1,
 h2,
 h3,
+h4,
 .access-status-text,
 .book-title,
+.detail-heading,
 .modal-title {
     font-family: 'Playfair', Georgia, serif;
 }
@@ -206,16 +208,16 @@ h3,
 }
 
 .access-status-text {
-    font-size: 20px;
+    font-size: 14px;
     font-weight: 500;
     color: var(--main-pink);
 }
 
-/* Список книг на главной: обложка слева, текст справа */
+/* Список книг: обложка слева, текст справа */
 .books-list {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 14px;
 }
 
 .book-row-card {
@@ -234,7 +236,7 @@ h3,
 }
 
 .book-cover {
-    width: 84px;
+    width: 98px;
     aspect-ratio: 1 / 1.5;
     object-fit: cover;
     border-radius: 8px;
@@ -265,17 +267,17 @@ h3,
 }
 
 .book-title {
-    font-size: 17px;
+    font-size: 18px;
     font-weight: 600;
     color: var(--text-dark);
-    line-height: 1.25;
-    margin-bottom: 3px;
+    line-height: 1.22;
+    margin-bottom: 4px;
 }
 
 .book-author {
     font-size: 12px;
     color: var(--gray-text);
-    margin-bottom: 8px;
+    margin-bottom: 10px;
 }
 
 .card-expand-btn {
@@ -298,12 +300,12 @@ h3,
 
 .card-details-expand {
     margin-top: 14px;
-    padding-top: 12px;
+    padding-top: 14px;
     border-top: 1.2px solid var(--border-color);
     display: none;
     flex-direction: column;
     align-items: flex-start;
-    gap: 12px;
+    gap: 14px;
 }
 
 .card-details-expand.open {
@@ -315,19 +317,50 @@ h3,
     text-align: left;
 }
 
+.accordion-trigger-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    color: var(--text-dark);
+}
+
 .detail-heading {
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 600;
     color: var(--text-dark);
     text-align: left;
-    margin-bottom: 6px;
+}
+
+.mini-arrow-circle {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1.2px solid var(--main-pink);
+    color: var(--main-pink);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.25s ease;
+}
+
+.accordion-trigger-row.open .mini-arrow-circle svg {
+    transform: rotate(90deg);
 }
 
 .detail-tags-list {
-    display: flex;
+    display: none;
     flex-wrap: wrap;
     justify-content: flex-start;
     gap: 6px;
+    margin-top: 8px;
+}
+
+.detail-tags-list.open {
+    display: flex;
 }
 
 .detail-tag {
@@ -341,10 +374,17 @@ h3,
 }
 
 .detail-annotation-text {
+    margin-top: 8px;
     font-size: 12px;
     line-height: 1.55;
     color: var(--text-dark);
     text-align: justify;
+    white-space: pre-line;
+}
+
+.book-buy-btn {
+    align-self: flex-start;
+    padding: 8px 18px;
 }
 
 .empty-catalog-msg {
@@ -354,22 +394,19 @@ h3,
     padding: 24px 12px;
 }
 
-/* Кнопка и блок покупки раннего доступа */
-.buy-access-footer {
-    margin-top: 20px;
-    display: flex;
-    justify-content: center;
-}
-
-.buy-access-trigger {
-    padding: 10px 22px;
-}
-
+/* Блок покупки выбранной книги */
 .buy-access-card {
-    margin-top: 14px;
+    margin-top: 16px;
     display: flex;
     flex-direction: column;
     gap: 12px;
+}
+
+.buy-target-book {
+    font-family: 'Playfair', Georgia, serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-dark);
 }
 
 .buy-countdown-row {
@@ -476,6 +513,7 @@ h3,
     line-height: 1.55;
     color: var(--text-dark);
     text-align: justify;
+    white-space: pre-line;
 }
 
 .modal-close-btn {
