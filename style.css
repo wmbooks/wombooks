@@ -19,8 +19,17 @@
 body {
     background-color: var(--bg-color);
     color: var(--text-dark);
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Public Sans', sans-serif;
     -webkit-tap-highlight-color: transparent;
+}
+
+h1,
+h2,
+h3,
+.access-status-text,
+.page-main-heading,
+.book-title {
+    font-family: 'Oswald', sans-serif;
 }
 
 .top-header {
@@ -79,7 +88,7 @@ body {
     border-radius: 16px;
     background-color: var(--bg-color);
     color: var(--text-dark);
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Public Sans', sans-serif;
     font-size: 12px;
     line-height: 1.45;
     resize: vertical;
@@ -143,7 +152,7 @@ body {
     border-radius: 24px;
     background-color: var(--bg-color);
     color: var(--text-dark);
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Public Sans', sans-serif;
     font-size: 13px;
     outline: none;
 }
@@ -169,7 +178,7 @@ body {
     border-radius: 24px;
     background-color: var(--main-pink);
     color: #FFFFFF;
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Public Sans', sans-serif;
     font-size: 13px;
     font-weight: 500;
     cursor: pointer;
@@ -181,7 +190,7 @@ body {
     border-radius: 24px;
     background-color: transparent;
     color: var(--main-pink);
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Public Sans', sans-serif;
     font-size: 12px;
     font-weight: 500;
     cursor: pointer;
@@ -194,6 +203,12 @@ body {
     justify-content: space-between;
     gap: 12px;
     margin-bottom: 12px;
+}
+
+.access-status-text {
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--text-dark);
 }
 
 .countdown-card {
@@ -219,24 +234,10 @@ body {
     white-space: nowrap;
 }
 
-.welcome-label {
-    font-size: 11px;
-    color: var(--main-pink);
-    margin-bottom: 2px;
-}
-
-.user-name-heading {
-    font-family: 'Times New Roman', Times, serif;
-    font-size: 20px;
-    font-weight: 400;
-    color: var(--text-dark);
-}
-
 .page-main-heading {
-    font-family: 'Times New Roman', Times, serif;
-    font-size: 22px;
-    font-weight: 400;
-    color: var(--text-dark);
+    font-size: 24px;
+    font-weight: 500;
+    color: var(--main-pink);
     margin-top: 8px;
     margin-bottom: 20px;
 }
@@ -267,9 +268,8 @@ body {
 }
 
 .book-title {
-    font-family: 'Times New Roman', Times, serif;
-    font-size: 13px;
-    font-weight: 400;
+    font-size: 14px;
+    font-weight: 500;
     color: var(--text-dark);
     line-height: 1.25;
     margin-bottom: 3px;
