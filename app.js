@@ -24,12 +24,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const nicknameInput = document.getElementById('user-nickname-input');
     const nameInput = document.getElementById('user-name-input');
     const errorEl = document.getElementById('access-error');
-    const resetBtn = document.getElementById('reset-access-btn');
     const appContainer = document.getElementById('app');
+
+    const logoutToggleBtn = document.getElementById('logout-toggle-btn');
+    const logoutModal = document.getElementById('logout-modal');
+    const cancelLogoutBtn = document.getElementById('cancel-logout-btn');
+    const confirmLogoutBtn = document.getElementById('confirm-logout-btn');
 
     const earlyBooksList = document.getElementById('early-books-list');
     const buyAccessPanel = document.getElementById('buy-access-panel');
-    const buyTargetBookTitle = document.getElementById('buy-target-book-title');
     const buyCountdownValueEl = document.getElementById('buy-countdown-value');
     const agreeTermsCheckbox = document.getElementById('agree-terms-checkbox');
     const agreePrivacyCheckbox = document.getElementById('agree-privacy-checkbox');
@@ -100,26 +103,12 @@ document.addEventListener('DOMContentLoaded', () => {
         errorStatus.style.display = 'none';
     }
 
-    function pluralizeRu(num, one, few, many) {
-        const n = Math.abs(Number(num) || 0) % 100;
-        const n1 = n % 10;
-        if (n > 10 && n < 20) return many;
-        if (n1 > 1 && n1 < 5) return few;
-        if (n1 === 1) return one;
-        return many;
-    }
-
-    function formatRemaining(ms) {
+    function formatRemainingShort(ms) {
         const totalMinutes = Math.max(0, Math.floor(ms / 60000));
         const days = Math.floor(totalMinutes / (60 * 24));
         const hours = Math.floor((totalMinutes % (60 * 24)) / 60);
         const minutes = totalMinutes % 60;
-
-        const dayWord = pluralizeRu(days, 'день', 'дня', 'дней');
-        const hourWord = pluralizeRu(hours, 'час', 'часа', 'часов');
-        const minWord = pluralizeRu(minutes, 'минута', 'минуты', 'минут');
-
-        return `${days}${dayWord} ${hours}${hourWord} ${minutes}${minWord}`;
+        return `${days}дн ${hours}ч ${minutes}мин`;
     }
 
     function parseDateValue(rawVal) {
@@ -282,8 +271,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const endMs = parseDateValue(book.endAtRaw);
             const countdownText = endMs !== null && endMs > now
-                ? `До конца: ${formatRemaining(endMs - now)}`
-                : 'Срок не задан';
+                ? `До закрытия: ${formatRemainingShort(endMs - now)}`
+                : '0дн 0ч 0мин';
 
             const card = document.createElement('article');
             card.className = 'book-row-card';
@@ -327,7 +316,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const detailsBox = document.createElement('div');
             detailsBox.className = isExpanded ? 'card-details-expand open' : 'card-details-expand';
 
-            // Блок Тропы (скрыт до нажатия на стрелочку рядом с заголовком)
+            // Блок Тропы
             const tropesList = splitCommaList(book.tropes);
             if (tropesList.length) {
                 const tropesBlock = document.createElement('div');
@@ -373,7 +362,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 detailsBox.appendChild(tropesBlock);
             }
 
-            // Блок Предупреждения (скрыт до нажатия на стрелочку рядом с заголовком)
+            // Блок Предупреждения
             const warningsList = splitCommaList(book.warnings);
             if (warningsList.length) {
                 const warningsBlock = document.createElement('div');
@@ -484,7 +473,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function updateBuyPanelTimer(activeBooks) {
-        if (!buyAccessPanel || !buyCountdownValueEl || !buyTargetBookTitle) return;
+        if (!buyAccessPanel || !buyCountdownValueEl) return;
         const chosenBook = activeBooks.find(b => b.id === selectedBuyBookId);
         if (!chosenBook) {
             selectedBuyBookId = null;
@@ -492,13 +481,12 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        buyTargetBookTitle.textContent = `Книга: ${chosenBook.title}`;
         const endMs = parseDateValue(chosenBook.endAtRaw);
         const now = Date.now();
         if (endMs !== null && endMs > now) {
-            buyCountdownValueEl.textContent = formatRemaining(endMs - now);
+            buyCountdownValueEl.textContent = formatRemainingShort(endMs - now);
         } else {
-            buyCountdownValueEl.textContent = '0 дней 0 часов 0 минут';
+            buyCountdownValueEl.textContent = '0дн 0ч 0мин';
         }
     }
 
@@ -530,6 +518,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function renderUnlockedState() {
         if (accessGate) accessGate.style.display = 'none';
         if (earlyAccessHome) earlyAccessHome.style.display = 'block';
+        if (logoutToggleBtn) logoutToggleBtn.style.display = 'inline-flex';
         if (appContainer) appContainer.style.justifyContent = 'flex-start';
         loadEarlyAccessBooks();
     }
@@ -541,6 +530,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         selectedBuyBookId = null;
         if (buyAccessPanel) buyAccessPanel.style.display = 'none';
+        if (logoutModal) logoutModal.style.display = 'none';
+        if (logoutToggleBtn) logoutToggleBtn.style.display = 'none';
         if (earlyAccessHome) earlyAccessHome.style.display = 'none';
         if (accessGate) accessGate.style.display = 'block';
         if (appContainer) appContainer.style.justifyContent = 'center';
@@ -635,8 +626,28 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    if (resetBtn) {
-        resetBtn.addEventListener('click', () => {
+    if (logoutToggleBtn && logoutModal) {
+        logoutToggleBtn.addEventListener('click', (event) => {
+            event.stopPropagation();
+            if (errorPopover) errorPopover.style.display = 'none';
+            logoutModal.style.display = 'flex';
+        });
+    }
+
+    if (cancelLogoutBtn && logoutModal) {
+        cancelLogoutBtn.addEventListener('click', () => {
+            logoutModal.style.display = 'none';
+        });
+
+        logoutModal.addEventListener('click', (event) => {
+            if (event.target === logoutModal) {
+                logoutModal.style.display = 'none';
+            }
+        });
+    }
+
+    if (confirmLogoutBtn) {
+        confirmLogoutBtn.addEventListener('click', () => {
             localStorage.removeItem(STORAGE_KEY);
             renderLockedState();
         });
