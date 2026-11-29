@@ -12,7 +12,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQofE7L59iFriQgwIJ-P0MclqfZ2QhBHR-zbk6FgaaZ7VSJ_dmtv823zjZkXBRWDodnCJ11B_Pa1oPc/pub?output=csv';
     const ERROR_WEBHOOK_URL = '';
 
-    // Тексты документов подставляются после передачи файлов пользователем
     const TERMS_TEXT = 'Текст документа «Условия предоставления раннего доступа» будет добавлен после загрузки файла.';
     const PRIVACY_TEXT = 'Текст документа «Политика обработки персональных данных» будет добавлен после загрузки файла.';
 
@@ -29,8 +28,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const appContainer = document.getElementById('app');
 
     const earlyBooksList = document.getElementById('early-books-list');
-    const openBuyAccessBtn = document.getElementById('open-buy-access-btn');
     const buyAccessPanel = document.getElementById('buy-access-panel');
+    const buyTargetBookTitle = document.getElementById('buy-target-book-title');
     const buyCountdownValueEl = document.getElementById('buy-countdown-value');
     const agreeTermsCheckbox = document.getElementById('agree-terms-checkbox');
     const agreePrivacyCheckbox = document.getElementById('agree-privacy-checkbox');
@@ -51,6 +50,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let allParsedBooks = [];
     let expandedBookIds = new Set();
+    let openTropesBookIds = new Set();
+    let openWarningsBookIds = new Set();
+    let selectedBuyBookId = null;
     let timerInterval = null;
 
     function getSilentTelegramId() {
@@ -98,19 +100,55 @@ document.addEventListener('DOMContentLoaded', () => {
         errorStatus.style.display = 'none';
     }
 
+    function pluralizeRu(num, one, few, many) {
+        const n = Math.abs(Number(num) || 0) % 100;
+        const n1 = n % 10;
+        if (n > 10 && n < 20) return many;
+        if (n1 > 1 && n1 < 5) return few;
+        if (n1 === 1) return one;
+        return many;
+    }
+
+    function formatRemaining(ms) {
+        const totalMinutes = Math.max(0, Math.floor(ms / 60000));
+        const days = Math.floor(totalMinutes / (60 * 24));
+        const hours = Math.floor((totalMinutes % (60 * 24)) / 60);
+        const minutes = totalMinutes % 60;
+
+        const dayWord = pluralizeRu(days, 'день', 'дня', 'дней');
+        const hourWord = pluralizeRu(hours, 'час', 'часа', 'часов');
+        const minWord = pluralizeRu(minutes, 'минута', 'минуты', 'минут');
+
+        return `${days}${dayWord} ${hours}${hourWord} ${minutes}${minWord}`;
+    }
+
     function parseDateValue(rawVal) {
         if (!rawVal) return null;
-        const cleaned = String(rawVal).trim();
+        const cleaned = String(rawVal).replace(/\s+/g, ' ').trim();
         if (!cleaned) return null;
 
-        const ruMatch = cleaned.match(/^(\d{2})\.(\d{2})\.(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
-        if (ruMatch) {
-            const day = Number(ruMatch[1]);
-            const month = Number(ruMatch[2]) - 1;
-            const year = Number(ruMatch[3]);
-            const hours = ruMatch[4] ? Number(ruMatch[4]) : 0;
-            const minutes = ruMatch[5] ? Number(ruMatch[5]) : 0;
-            const seconds = ruMatch[6] ? Number(ruMatch[6]) : 0;
+        // Поддержка дд/мм/гггг или дд.мм.гггг (с опциональным временем)
+        const dmyMatch = cleaned.match(/^(\d{1,2})[./](\d{1,2})[./](\d{4})(?:[\s,]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
+        if (dmyMatch) {
+            const day = Number(dmyMatch[1]);
+            const month = Number(dmyMatch[2]) - 1;
+            const year = Number(dmyMatch[3]);
+            const hours = dmyMatch[4] ? Number(dmyMatch[4]) : 0;
+            const minutes = dmyMatch[5] ? Number(dmyMatch[5]) : 0;
+            const seconds = dmyMatch[6] ? Number(dmyMatch[6]) : 0;
+            const dt = new Date(year, month, day, hours, minutes, seconds);
+            return Number.isNaN(dt.getTime()) ? null : dt.getTime();
+        }
+
+        // Поддержка гггг-мм-дд
+        const ymdMatch = cleaned.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T\s]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
+        if (ymdMatch) {
+            const year = Number(ymdMatch[1]);
+            const month = Number(ymdMatch[2]) - 1;
+            const day = Number(ymdMatch[3]);
+            const hours = ymdMatch[4] ? Number(ymdMatch[4]) : 0;
+            const minutes = ymdMatch[5] ? Number(ymdMatch[5]) : 0;
+            const seconds = ymdMatch[6] ? Number(ymdMatch[6]) : 0;
             const dt = new Date(year, month, day, hours, minutes, seconds);
             return Number.isNaN(dt.getTime()) ? null : dt.getTime();
         }
@@ -156,14 +194,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (!arr.length) return [];
 
-        const headers = arr[0].map(h => String(h || '').trim().toLowerCase());
-        const earlyIdx = headers.indexOf('early_access') !== -1 ? headers.indexOf('early_access') : 9;
-        const startIdx = headers.indexOf('start_at') !== -1
-            ? headers.indexOf('start_at')
-            : (headers.indexOf('start') !== -1 ? headers.indexOf('start') : 10);
-        const endIdx = headers.indexOf('end_at') !== -1
-            ? headers.indexOf('end_at')
-            : (headers.indexOf('end') !== -1 ? headers.indexOf('end') : 11);
+        const headers = arr[0].map(h => String(h || '').replace(/\s+/g, ' ').trim().toLowerCase());
+        const findCol = (names, fallbackIdx) => {
+            for (const name of names) {
+                const idx = headers.indexOf(name);
+                if (idx !== -1) return idx;
+            }
+            return fallbackIdx;
+        };
+
+        const earlyIdx = findCol(['early_access', 'ранний доступ'], 9);
+        const startIdx = findCol(['start_at', 'start', 'дата начала', 'начало'], 10);
+        const endIdx = findCol(['end_at', 'end', 'дата окончания', 'окончание'], 11);
 
         const books = [];
         for (let i = 1; i < arr.length; i++) {
@@ -179,7 +221,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     seriesNumber: rowData[6] ? rowData[6].trim() : '',
                     pages: rowData[7] ? rowData[7].trim() : '',
                     warnings: rowData[8] ? rowData[8].trim() : '',
-                    earlyAccessFlag: rowData[earlyIdx] ? rowData[earlyIdx].trim().toLowerCase() : '',
+                    earlyAccessFlag: rowData[earlyIdx] ? rowData[earlyIdx].replace(/\s+/g, ' ').trim().toLowerCase() : '',
                     startAtRaw: rowData[startIdx] ? rowData[startIdx].trim() : '',
                     endAtRaw: rowData[endIdx] ? rowData[endIdx].trim() : ''
                 });
@@ -201,23 +243,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
             return true;
         });
-    }
-
-    function formatRemaining(ms) {
-        const totalSeconds = Math.max(0, Math.floor(ms / 1000));
-        const days = Math.floor(totalSeconds / 86400);
-        const hours = Math.floor((totalSeconds % 86400) / 3600);
-        const minutes = Math.floor((totalSeconds % 3600) / 60);
-        const seconds = totalSeconds % 60;
-
-        const hh = String(hours).padStart(2, '0');
-        const mm = String(minutes).padStart(2, '0');
-        const ss = String(seconds).padStart(2, '0');
-
-        if (days > 0) {
-            return `${days}д ${hh}:${mm}:${ss}`;
-        }
-        return `${hh}:${mm}:${ss}`;
     }
 
     function formatSeriesLabel(book) {
@@ -252,10 +277,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
         activeBooks.forEach((book) => {
             const isExpanded = expandedBookIds.has(book.id);
+            const isTropesOpen = openTropesBookIds.has(book.id);
+            const isWarningsOpen = openWarningsBookIds.has(book.id);
+
             const endMs = parseDateValue(book.endAtRaw);
             const countdownText = endMs !== null && endMs > now
                 ? `До конца: ${formatRemaining(endMs - now)}`
-                : 'Срок не ограничен';
+                : 'Срок не задан';
 
             const card = document.createElement('article');
             card.className = 'book-row-card';
@@ -299,17 +327,26 @@ document.addEventListener('DOMContentLoaded', () => {
             const detailsBox = document.createElement('div');
             detailsBox.className = isExpanded ? 'card-details-expand open' : 'card-details-expand';
 
+            // Блок Тропы (скрыт до нажатия на стрелочку рядом с заголовком)
             const tropesList = splitCommaList(book.tropes);
             if (tropesList.length) {
                 const tropesBlock = document.createElement('div');
                 tropesBlock.className = 'detail-block';
 
+                const tropesTrigger = document.createElement('button');
+                tropesTrigger.type = 'button';
+                tropesTrigger.className = isTropesOpen ? 'accordion-trigger-row open' : 'accordion-trigger-row';
+
                 const tropesHeading = document.createElement('h4');
                 tropesHeading.className = 'detail-heading';
                 tropesHeading.textContent = 'Тропы';
 
+                const tropesArrow = document.createElement('span');
+                tropesArrow.className = 'mini-arrow-circle';
+                tropesArrow.innerHTML = arrowRightSvg;
+
                 const tagsWrap = document.createElement('div');
-                tagsWrap.className = 'detail-tags-list';
+                tagsWrap.className = isTropesOpen ? 'detail-tags-list open' : 'detail-tags-list';
                 tropesList.forEach((t) => {
                     const tag = document.createElement('span');
                     tag.className = 'detail-tag';
@@ -317,22 +354,45 @@ document.addEventListener('DOMContentLoaded', () => {
                     tagsWrap.appendChild(tag);
                 });
 
-                tropesBlock.appendChild(tropesHeading);
+                tropesTrigger.addEventListener('click', () => {
+                    if (openTropesBookIds.has(book.id)) {
+                        openTropesBookIds.delete(book.id);
+                        tropesTrigger.classList.remove('open');
+                        tagsWrap.classList.remove('open');
+                    } else {
+                        openTropesBookIds.add(book.id);
+                        tropesTrigger.classList.add('open');
+                        tagsWrap.classList.add('open');
+                    }
+                });
+
+                tropesTrigger.appendChild(tropesHeading);
+                tropesTrigger.appendChild(tropesArrow);
+                tropesBlock.appendChild(tropesTrigger);
                 tropesBlock.appendChild(tagsWrap);
                 detailsBox.appendChild(tropesBlock);
             }
 
+            // Блок Предупреждения (скрыт до нажатия на стрелочку рядом с заголовком)
             const warningsList = splitCommaList(book.warnings);
             if (warningsList.length) {
                 const warningsBlock = document.createElement('div');
                 warningsBlock.className = 'detail-block';
 
+                const warningsTrigger = document.createElement('button');
+                warningsTrigger.type = 'button';
+                warningsTrigger.className = isWarningsOpen ? 'accordion-trigger-row open' : 'accordion-trigger-row';
+
                 const warningsHeading = document.createElement('h4');
                 warningsHeading.className = 'detail-heading';
                 warningsHeading.textContent = 'Предупреждения';
 
+                const warningsArrow = document.createElement('span');
+                warningsArrow.className = 'mini-arrow-circle';
+                warningsArrow.innerHTML = arrowRightSvg;
+
                 const wTagsWrap = document.createElement('div');
-                wTagsWrap.className = 'detail-tags-list';
+                wTagsWrap.className = isWarningsOpen ? 'detail-tags-list open' : 'detail-tags-list';
                 warningsList.forEach((w) => {
                     const tag = document.createElement('span');
                     tag.className = 'detail-tag';
@@ -340,11 +400,26 @@ document.addEventListener('DOMContentLoaded', () => {
                     wTagsWrap.appendChild(tag);
                 });
 
-                warningsBlock.appendChild(warningsHeading);
+                warningsTrigger.addEventListener('click', () => {
+                    if (openWarningsBookIds.has(book.id)) {
+                        openWarningsBookIds.delete(book.id);
+                        warningsTrigger.classList.remove('open');
+                        wTagsWrap.classList.remove('open');
+                    } else {
+                        openWarningsBookIds.add(book.id);
+                        warningsTrigger.classList.add('open');
+                        wTagsWrap.classList.add('open');
+                    }
+                });
+
+                warningsTrigger.appendChild(warningsHeading);
+                warningsTrigger.appendChild(warningsArrow);
+                warningsBlock.appendChild(warningsTrigger);
                 warningsBlock.appendChild(wTagsWrap);
                 detailsBox.appendChild(warningsBlock);
             }
 
+            // Блок Аннотация с сохранением абзацев
             if (book.annotation) {
                 const annBlock = document.createElement('div');
                 annBlock.className = 'detail-block';
@@ -362,11 +437,30 @@ document.addEventListener('DOMContentLoaded', () => {
                 detailsBox.appendChild(annBlock);
             }
 
+            // Кнопка покупки конкретной книги внутри раскрытых подробностей
+            const buyBookBtn = document.createElement('button');
+            buyBookBtn.type = 'button';
+            buyBookBtn.className = 'secondary-btn book-buy-btn';
+            buyBookBtn.textContent = 'Купить ранний доступ';
+            buyBookBtn.addEventListener('click', () => {
+                selectedBuyBookId = book.id;
+                if (buyAccessPanel) {
+                    buyAccessPanel.style.display = 'flex';
+                    buyAccessPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+                updateTimers();
+            });
+            detailsBox.appendChild(buyBookBtn);
+
             expandBtn.addEventListener('click', () => {
                 if (expandedBookIds.has(book.id)) {
                     expandedBookIds.delete(book.id);
                     expandBtn.classList.remove('expanded');
                     detailsBox.classList.remove('open');
+                    if (selectedBuyBookId === book.id && buyAccessPanel) {
+                        selectedBuyBookId = null;
+                        buyAccessPanel.style.display = 'none';
+                    }
                 } else {
                     expandedBookIds.add(book.id);
                     expandBtn.classList.add('expanded');
@@ -389,23 +483,29 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    function updateBuyPanelTimer(activeBooks) {
+        if (!buyAccessPanel || !buyCountdownValueEl || !buyTargetBookTitle) return;
+        const chosenBook = activeBooks.find(b => b.id === selectedBuyBookId);
+        if (!chosenBook) {
+            selectedBuyBookId = null;
+            buyAccessPanel.style.display = 'none';
+            return;
+        }
+
+        buyTargetBookTitle.textContent = `Книга: ${chosenBook.title}`;
+        const endMs = parseDateValue(chosenBook.endAtRaw);
+        const now = Date.now();
+        if (endMs !== null && endMs > now) {
+            buyCountdownValueEl.textContent = formatRemaining(endMs - now);
+        } else {
+            buyCountdownValueEl.textContent = '0 дней 0 часов 0 минут';
+        }
+    }
+
     function updateTimers() {
         const activeBooks = getActiveEarlyAccessBooks();
         renderEarlyBooks(activeBooks);
-
-        if (buyCountdownValueEl) {
-            const now = Date.now();
-            const endTimestamps = activeBooks
-                .map(b => parseDateValue(b.endAtRaw))
-                .filter(ts => ts !== null && ts > now);
-
-            if (endTimestamps.length) {
-                const nearestEnd = Math.min(...endTimestamps);
-                buyCountdownValueEl.textContent = formatRemaining(nearestEnd - now);
-            } else {
-                buyCountdownValueEl.textContent = '00:00:00';
-            }
-        }
+        updateBuyPanelTimer(activeBooks);
     }
 
     async function loadEarlyAccessBooks() {
@@ -439,6 +539,8 @@ document.addEventListener('DOMContentLoaded', () => {
             clearInterval(timerInterval);
             timerInterval = null;
         }
+        selectedBuyBookId = null;
+        if (buyAccessPanel) buyAccessPanel.style.display = 'none';
         if (earlyAccessHome) earlyAccessHome.style.display = 'none';
         if (accessGate) accessGate.style.display = 'block';
         if (appContainer) appContainer.style.justifyContent = 'center';
@@ -540,14 +642,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    if (openBuyAccessBtn && buyAccessPanel) {
-        openBuyAccessBtn.addEventListener('click', () => {
-            const isVisible = buyAccessPanel.style.display === 'flex';
-            buyAccessPanel.style.display = isVisible ? 'none' : 'flex';
-            updateTimers();
-        });
-    }
-
     if (agreeTermsCheckbox) {
         agreeTermsCheckbox.addEventListener('change', syncPaymentButtonVisibility);
     }
@@ -586,8 +680,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (proceedPaymentBtn) {
         proceedPaymentBtn.addEventListener('click', () => {
+            const chosenBook = allParsedBooks.find(b => b.id === selectedBuyBookId);
+            const label = chosenBook ? `«${chosenBook.title}»` : 'книги';
             if (tg && tg.showAlert) {
-                tg.showAlert('Переход к оплате будет подключен после указания ссылки оплаты.');
+                tg.showAlert(`Переход к оплате доступа для ${label} будет подключен после указания ссылки оплаты.`);
             }
         });
     }
