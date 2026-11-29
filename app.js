@@ -7,6 +7,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const STORAGE_KEY = 'wombooks_early_access';
+    const NICKNAME_REGISTRY_KEY = 'wombooks_nickname_registry';
     const VALID_ACCESS_CODE = 'wmbooks_early';
     const CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQofE7L59iFriQgwIJ-P0MclqfZ2QhBHR-zbk6FgaaZ7VSJ_dmtv823zjZkXBRWDodnCJ11B_Pa1oPc/pub?output=csv';
     const ERROR_WEBHOOK_URL = '';
@@ -15,9 +16,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const earlyAccessHome = document.getElementById('early-access-home');
     const accessForm = document.getElementById('access-form');
     const codeInput = document.getElementById('access-code-input');
+    const nicknameInput = document.getElementById('user-nickname-input');
     const nameInput = document.getElementById('user-name-input');
     const errorEl = document.getElementById('access-error');
-    const displayUserName = document.getElementById('display-user-name');
     const resetBtn = document.getElementById('reset-access-btn');
     const appContainer = document.getElementById('app');
 
@@ -37,6 +38,22 @@ document.addEventListener('DOMContentLoaded', () => {
     function getSilentTelegramId() {
         const tgUser = tg && tg.initDataUnsafe ? tg.initDataUnsafe.user : null;
         return tgUser && tgUser.id ? String(tgUser.id) : 'не определен';
+    }
+
+    function getNicknameRegistry() {
+        try {
+            const raw = localStorage.getItem(NICKNAME_REGISTRY_KEY);
+            const parsed = raw ? JSON.parse(raw) : {};
+            return parsed && typeof parsed === 'object' ? parsed : {};
+        } catch (e) {
+            return {};
+        }
+    }
+
+    function saveNicknameToRegistry(normalizedNickname, tgId) {
+        const registry = getNicknameRegistry();
+        registry[normalizedNickname] = tgId;
+        localStorage.setItem(NICKNAME_REGISTRY_KEY, JSON.stringify(registry));
     }
 
     function showError(msg) {
@@ -68,7 +85,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const cleaned = String(rawVal).trim();
         if (!cleaned) return null;
 
-        // Поддержка формата ДД.ММ.ГГГГ ЧЧ:ММ или ДД.ММ.ГГГГ
         const ruMatch = cleaned.match(/^(\d{2})\.(\d{2})\.(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
         if (ruMatch) {
             const day = Number(ruMatch[1]);
@@ -145,7 +161,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     seriesNumber: rowData[6] ? rowData[6].trim() : '',
                     pages: rowData[7] ? rowData[7].trim() : '',
                     warnings: rowData[8] ? rowData[8].trim() : '',
-                    earlyAccessFlag: rowData[earlyIdx] ? rowData[earlyIdx].trim() : '',
+                    earlyAccessFlag: rowData[earlyIdx] ? rowData[earlyIdx].trim().toLowerCase() : '',
                     startAtRaw: rowData[startIdx] ? rowData[startIdx].trim() : '',
                     endAtRaw: rowData[endIdx] ? rowData[endIdx].trim() : ''
                 });
@@ -157,7 +173,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function getActiveEarlyAccessBooks() {
         const now = Date.now();
         return allParsedBooks.filter((book) => {
-            if (book.earlyAccessFlag !== '+') return false;
+            if (book.earlyAccessFlag !== 'открыт') return false;
 
             const startMs = parseDateValue(book.startAtRaw);
             const endMs = parseDateValue(book.endAtRaw);
@@ -191,7 +207,7 @@ document.addEventListener('DOMContentLoaded', () => {
         earlyBooksGrid.innerHTML = '';
 
         if (!activeBooks.length) {
-            earlyBooksGrid.innerHTML = '<p class="empty-catalog-msg">Сейчас нет книг в раннем доступе.</p>';
+            earlyBooksGrid.innerHTML = '<p class="empty-catalog-msg">Сейчас нет открытых книг в раннем доступе.</p>';
             return;
         }
 
@@ -262,11 +278,10 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    function renderUnlockedState(sessionData) {
+    function renderUnlockedState() {
         if (accessGate) accessGate.style.display = 'none';
         if (earlyAccessHome) earlyAccessHome.style.display = 'block';
         if (appContainer) appContainer.style.justifyContent = 'flex-start';
-        if (displayUserName) displayUserName.textContent = sessionData.name;
         loadEarlyAccessBooks();
     }
 
@@ -285,8 +300,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (savedSessionRaw) {
         try {
             const savedSession = JSON.parse(savedSessionRaw);
-            if (savedSession && savedSession.name && savedSession.code === VALID_ACCESS_CODE) {
-                renderUnlockedState(savedSession);
+            if (savedSession && savedSession.nickname && savedSession.name && savedSession.code === VALID_ACCESS_CODE) {
+                renderUnlockedState();
             } else {
                 renderLockedState();
             }
@@ -303,10 +318,15 @@ document.addEventListener('DOMContentLoaded', () => {
             hideError();
 
             const enteredCode = codeInput ? codeInput.value.trim() : '';
+            const enteredNickname = nicknameInput ? nicknameInput.value.trim() : '';
             const enteredName = nameInput ? nameInput.value.trim() : '';
 
             if (!enteredCode) {
                 showError('Введите личный код.');
+                return;
+            }
+            if (!enteredNickname) {
+                showError('Введите никнейм.');
                 return;
             }
             if (!enteredName) {
@@ -319,8 +339,20 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             const silentTgId = getSilentTelegramId();
+            const normalizedNick = enteredNickname.toLowerCase();
+            const registry = getNicknameRegistry();
+            const ownerTgId = registry[normalizedNick];
+
+            if (ownerTgId && ownerTgId !== silentTgId) {
+                showError('Этот никнейм уже занят. Выберите другой.');
+                return;
+            }
+
+            saveNicknameToRegistry(normalizedNick, silentTgId);
+
             const sessionPayload = {
                 code: enteredCode,
+                nickname: enteredNickname,
                 name: enteredName,
                 tgId: silentTgId,
                 unlockedAt: new Date().toISOString()
@@ -328,8 +360,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
             localStorage.setItem(STORAGE_KEY, JSON.stringify(sessionPayload));
             if (codeInput) codeInput.value = '';
+            if (nicknameInput) nicknameInput.value = '';
             if (nameInput) nameInput.value = '';
-            renderUnlockedState(sessionPayload);
+            renderUnlockedState();
         });
     }
 
@@ -367,8 +400,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
+            let sessionData = {};
+            try {
+                sessionData = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+            } catch (e) {
+                sessionData = {};
+            }
+
             const userId = getSilentTelegramId();
-            const formattedBotMessage = `Пользователь ID: ${userId} сообщил об ошибке. ${reportText}`;
+            const nickname = sessionData.nickname || 'без никнейма';
+            const userName = sessionData.name || 'без имени';
+            const formattedMessage = `Пользователь ID: ${userId} (@${nickname}, имя: ${userName}) сообщил об ошибке. ${reportText}`;
 
             if (!ERROR_WEBHOOK_URL) {
                 setReportStatus('Укажите адрес обработчика в ERROR_WEBHOOK_URL.');
@@ -385,8 +427,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     body: JSON.stringify({
                         type: 'error_report',
                         userId: userId,
+                        nickname: nickname,
+                        name: userName,
                         messageText: reportText,
-                        formattedText: formattedBotMessage
+                        formattedText: formattedMessage
                     })
                 });
                 errorInput.value = '';
