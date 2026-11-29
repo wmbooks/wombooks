@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Playfair:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="style.css?ver=74">
+    <link rel="stylesheet" href="style.css?ver=75">
 </head>
 <body>
     <header class="top-header">
@@ -83,16 +83,12 @@
 
             <div class="books-list" id="early-books-list"></div>
 
-            <div class="buy-access-footer">
-                <button type="button" id="open-buy-access-btn" class="secondary-btn buy-access-trigger">
-                    Купить ранний доступ
-                </button>
-            </div>
-
             <div id="buy-access-panel" class="buy-access-card" style="display: none;">
+                <p id="buy-target-book-title" class="buy-target-book"></p>
+
                 <div class="buy-countdown-row">
                     <span class="buy-countdown-label">До окончания раннего доступа:</span>
-                    <span id="buy-countdown-value" class="buy-countdown-value">--:--:--</span>
+                    <span id="buy-countdown-value" class="buy-countdown-value">0 дней 0 часов 0 минут</span>
                 </div>
 
                 <p class="buy-prohibition-text">
@@ -140,6 +136,6 @@
         </div>
     </div>
 
-    <script src="app.js?ver=74"></script>
+    <script src="app.js?ver=75"></script>
 </body>
 </html>
