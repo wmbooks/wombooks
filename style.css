@@ -27,7 +27,6 @@ h1,
 h2,
 h3,
 h4,
-.access-status-text,
 .book-title,
 .detail-heading,
 .modal-title {
@@ -51,7 +50,13 @@ h4,
     z-index: 1000;
 }
 
-.header-error-btn {
+.header-actions-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.header-icon-btn {
     width: 34px;
     height: 34px;
     border-radius: 50%;
@@ -122,7 +127,6 @@ h4,
 }
 
 .access-card,
-.top-bar-card,
 .buy-access-card {
     background-color: var(--card-bg);
     border: 1.2px solid var(--border-color);
@@ -187,30 +191,15 @@ h4,
 }
 
 .secondary-btn {
-    padding: 8px 16px;
+    padding: 10px 18px;
     border: 1.2px solid var(--main-pink);
     border-radius: 24px;
     background-color: transparent;
     color: var(--main-pink);
     font-family: 'Public Sans', sans-serif;
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 500;
     cursor: pointer;
-    flex-shrink: 0;
-}
-
-.top-bar-card {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 20px;
-}
-
-.access-status-text {
-    font-size: 14px;
-    font-weight: 500;
-    color: var(--main-pink);
 }
 
 /* Список книг: обложка слева, текст справа */
@@ -304,7 +293,7 @@ h4,
     border-top: 1.2px solid var(--border-color);
     display: none;
     flex-direction: column;
-    align-items: flex-start;
+    align-items: stretch;
     gap: 14px;
 }
 
@@ -314,12 +303,14 @@ h4,
 
 .detail-block {
     width: 100%;
-    text-align: left;
+    text-align: justify;
 }
 
 .accordion-trigger-row {
-    display: inline-flex;
+    width: 100%;
+    display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 8px;
     background: none;
     border: none;
@@ -329,21 +320,23 @@ h4,
 }
 
 .detail-heading {
-    font-size: 16px;
+    font-size: 18px;
     font-weight: 600;
     color: var(--text-dark);
-    text-align: left;
+    text-align: justify;
+    width: 100%;
 }
 
 .mini-arrow-circle {
-    width: 22px;
-    height: 22px;
+    width: 24px;
+    height: 24px;
     border-radius: 50%;
     border: 1.2px solid var(--main-pink);
     color: var(--main-pink);
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    flex-shrink: 0;
     transition: transform 0.25s ease;
 }
 
@@ -355,22 +348,25 @@ h4,
     display: none;
     flex-wrap: wrap;
     justify-content: flex-start;
-    gap: 6px;
-    margin-top: 8px;
+    gap: 8px;
+    margin-top: 10px;
 }
 
 .detail-tags-list.open {
     display: flex;
 }
 
+/* Плашки тропов и предупреждений в стиле кнопок, цвет обводки и текста как у автора */
 .detail-tag {
-    padding: 4px 10px;
-    border: 1.2px solid var(--border-color);
+    padding: 8px 16px;
+    border: 1.2px solid var(--gray-text);
     border-radius: 24px;
-    background-color: var(--pink-light-bg);
-    color: var(--text-dark);
-    font-size: 11px;
-    text-align: left;
+    background-color: transparent;
+    color: var(--gray-text);
+    font-family: 'Public Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.2;
 }
 
 .detail-annotation-text {
@@ -383,8 +379,8 @@ h4,
 }
 
 .book-buy-btn {
-    align-self: flex-start;
-    padding: 8px 18px;
+    width: 100%;
+    padding: 12px 20px;
 }
 
 .empty-catalog-msg {
@@ -400,13 +396,6 @@ h4,
     display: flex;
     flex-direction: column;
     gap: 12px;
-}
-
-.buy-target-book {
-    font-family: 'Playfair', Georgia, serif;
-    font-size: 16px;
-    font-weight: 600;
-    color: var(--text-dark);
 }
 
 .buy-countdown-row {
@@ -433,7 +422,7 @@ h4,
 
 .buy-prohibition-text {
     font-size: 12px;
-    color: var(--text-dark);
+    color: var(--gray-text);
     line-height: 1.45;
 }
 
@@ -476,7 +465,7 @@ h4,
     margin-top: 4px;
 }
 
-/* Модальное окно документа */
+/* Модальные окна */
 .modal-backdrop {
     position: fixed;
     inset: 0;
@@ -499,6 +488,29 @@ h4,
     display: flex;
     flex-direction: column;
     gap: 14px;
+}
+
+.logout-modal-card {
+    max-width: 360px;
+    align-items: stretch;
+    text-align: center;
+}
+
+.logout-confirm-text {
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--text-dark);
+    white-space: pre-line;
+}
+
+.logout-modal-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 4px;
+}
+
+.logout-action-btn {
+    flex: 1;
 }
 
 .modal-title {
