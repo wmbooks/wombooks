@@ -23,10 +23,87 @@ body {
     -webkit-tap-highlight-color: transparent;
 }
 
+.top-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 90px;
+    padding-top: 40px;
+    background-color: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1.2px solid var(--border-color);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.header-error-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1.2px solid var(--border-color);
+    background-color: var(--card-bg);
+    color: var(--main-pink);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.error-popover {
+    position: fixed;
+    top: 98px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(100% - 32px);
+    max-width: 420px;
+    background-color: var(--card-bg);
+    border: 1.2px solid var(--border-color);
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 1100;
+}
+
+.error-textarea {
+    width: 100%;
+    min-height: 76px;
+    padding: 12px 14px;
+    border: 1.2px solid var(--border-color);
+    border-radius: 16px;
+    background-color: var(--bg-color);
+    color: var(--text-dark);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 12px;
+    line-height: 1.45;
+    resize: vertical;
+    outline: none;
+}
+
+.error-textarea:focus {
+    border-color: var(--main-pink);
+}
+
+.error-status {
+    font-size: 12px;
+    color: var(--main-pink);
+    text-align: center;
+}
+
+.error-submit-btn {
+    padding: 10px 16px;
+}
+
 #app {
     max-width: 600px;
     margin: 0 auto;
-    padding: 32px 16px;
+    padding: 105px 16px 40px 16px;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
@@ -34,20 +111,16 @@ body {
 }
 
 .access-card,
-.top-bar-card {
+.top-bar-card,
+.countdown-card {
     background-color: var(--card-bg);
     border: 1.2px solid var(--border-color);
     border-radius: 16px;
-    padding: 24px 20px;
+    padding: 20px;
 }
 
-.gate-title {
-    font-family: 'Times New Roman', Times, serif;
-    font-size: 26px;
-    font-weight: 400;
-    color: var(--main-pink);
-    text-align: center;
-    margin-bottom: 8px;
+.access-card {
+    padding: 24px 20px;
 }
 
 .gate-subtitle {
@@ -120,7 +193,30 @@ body {
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    margin-bottom: 16px;
+    margin-bottom: 12px;
+}
+
+.countdown-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 18px;
+    background-color: var(--pink-light-bg);
+    margin-bottom: 20px;
+}
+
+.countdown-label {
+    font-size: 11px;
+    color: var(--text-dark);
+    font-weight: 500;
+}
+
+.countdown-value {
+    font-size: 12px;
+    color: var(--main-pink);
+    font-weight: 600;
+    white-space: nowrap;
 }
 
 .welcome-label {
@@ -136,8 +232,65 @@ body {
     color: var(--text-dark);
 }
 
+.page-main-heading {
+    font-family: 'Times New Roman', Times, serif;
+    font-size: 22px;
+    font-weight: 400;
+    color: var(--text-dark);
+    margin-top: 8px;
+    margin-bottom: 20px;
+}
+
 .books-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 12px;
+}
+
+.book-card {
+    background-color: var(--card-bg);
+    border: 1.2px solid var(--border-color);
+    border-radius: 16px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+}
+
+.book-cover {
+    width: 100%;
+    aspect-ratio: 1 / 1.5;
+    object-fit: cover;
+    border-radius: 8px;
+    background-color: var(--pink-light-bg);
+    display: block;
+    margin-bottom: 8px;
+}
+
+.book-title {
+    font-family: 'Times New Roman', Times, serif;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--text-dark);
+    line-height: 1.25;
+    margin-bottom: 3px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.book-author {
+    font-size: 10px;
+    color: var(--gray-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.empty-catalog-msg {
+    grid-column: 1 / -1;
+    text-align: center;
+    font-size: 12px;
+    color: var(--gray-text);
+    padding: 24px 12px;
 }
