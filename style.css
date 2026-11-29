@@ -27,9 +27,9 @@ h1,
 h2,
 h3,
 .access-status-text,
-.page-main-heading,
-.book-title {
-    font-family: 'Oswald', sans-serif;
+.book-title,
+.modal-title {
+    font-family: 'Playfair', Georgia, serif;
 }
 
 .top-header {
@@ -112,7 +112,7 @@ h3,
 #app {
     max-width: 600px;
     margin: 0 auto;
-    padding: 105px 16px 40px 16px;
+    padding: 105px 16px 48px 16px;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
@@ -121,7 +121,7 @@ h3,
 
 .access-card,
 .top-bar-card,
-.countdown-card {
+.buy-access-card {
     background-color: var(--card-bg);
     border: 1.2px solid var(--border-color);
     border-radius: 16px;
@@ -202,95 +202,282 @@ h3,
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    margin-bottom: 12px;
+    margin-bottom: 20px;
 }
 
 .access-status-text {
     font-size: 20px;
     font-weight: 500;
-    color: var(--text-dark);
+    color: var(--main-pink);
 }
 
-.countdown-card {
+/* Список книг на главной: обложка слева, текст справа */
+.books-list {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 12px 18px;
-    background-color: var(--pink-light-bg);
-    margin-bottom: 20px;
-}
-
-.countdown-label {
-    font-size: 11px;
-    color: var(--text-dark);
-    font-weight: 500;
-}
-
-.countdown-value {
-    font-size: 12px;
-    color: var(--main-pink);
-    font-weight: 600;
-    white-space: nowrap;
-}
-
-.page-main-heading {
-    font-size: 24px;
-    font-weight: 500;
-    color: var(--main-pink);
-    margin-top: 8px;
-    margin-bottom: 20px;
-}
-
-.books-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    flex-direction: column;
     gap: 12px;
 }
 
-.book-card {
+.book-row-card {
     background-color: var(--card-bg);
     border: 1.2px solid var(--border-color);
     border-radius: 16px;
-    padding: 8px;
+    padding: 12px;
     display: flex;
     flex-direction: column;
 }
 
+.book-row-main {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+}
+
 .book-cover {
-    width: 100%;
+    width: 84px;
     aspect-ratio: 1 / 1.5;
     object-fit: cover;
     border-radius: 8px;
     background-color: var(--pink-light-bg);
     display: block;
-    margin-bottom: 8px;
+    flex-shrink: 0;
+}
+
+.book-right-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.book-series-line {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--main-pink);
+    margin-bottom: 2px;
+}
+
+.book-countdown-line {
+    font-size: 11px;
+    color: var(--gray-text);
+    margin-bottom: 6px;
 }
 
 .book-title {
-    font-size: 14px;
-    font-weight: 500;
+    font-size: 17px;
+    font-weight: 600;
     color: var(--text-dark);
     line-height: 1.25;
     margin-bottom: 3px;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
 }
 
 .book-author {
-    font-size: 10px;
+    font-size: 12px;
     color: var(--gray-text);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    margin-bottom: 8px;
+}
+
+.card-expand-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1.2px solid var(--main-pink);
+    background-color: transparent;
+    color: var(--main-pink);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.25s ease;
+}
+
+.card-expand-btn.expanded svg {
+    transform: rotate(90deg);
+}
+
+.card-details-expand {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1.2px solid var(--border-color);
+    display: none;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.card-details-expand.open {
+    display: flex;
+}
+
+.detail-block {
+    width: 100%;
+    text-align: left;
+}
+
+.detail-heading {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-dark);
+    text-align: left;
+    margin-bottom: 6px;
+}
+
+.detail-tags-list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 6px;
+}
+
+.detail-tag {
+    padding: 4px 10px;
+    border: 1.2px solid var(--border-color);
+    border-radius: 24px;
+    background-color: var(--pink-light-bg);
+    color: var(--text-dark);
+    font-size: 11px;
+    text-align: left;
+}
+
+.detail-annotation-text {
+    font-size: 12px;
+    line-height: 1.55;
+    color: var(--text-dark);
+    text-align: justify;
 }
 
 .empty-catalog-msg {
-    grid-column: 1 / -1;
     text-align: center;
     font-size: 12px;
     color: var(--gray-text);
     padding: 24px 12px;
+}
+
+/* Кнопка и блок покупки раннего доступа */
+.buy-access-footer {
+    margin-top: 20px;
+    display: flex;
+    justify-content: center;
+}
+
+.buy-access-trigger {
+    padding: 10px 22px;
+}
+
+.buy-access-card {
+    margin-top: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.buy-countdown-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 16px;
+    background-color: var(--pink-light-bg);
+}
+
+.buy-countdown-label {
+    font-size: 11px;
+    color: var(--text-dark);
+}
+
+.buy-countdown-value {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--main-pink);
+    white-space: nowrap;
+}
+
+.buy-prohibition-text {
+    font-size: 12px;
+    color: var(--text-dark);
+    line-height: 1.45;
+}
+
+.consent-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    cursor: pointer;
+}
+
+.consent-checkbox {
+    margin-top: 3px;
+    accent-color: var(--main-pink);
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    cursor: pointer;
+}
+
+.consent-text {
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--text-dark);
+}
+
+.doc-link-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    font-family: 'Public Sans', sans-serif;
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--main-pink);
+    text-decoration: underline;
+    cursor: pointer;
+    display: inline;
+}
+
+.proceed-payment-btn {
+    margin-top: 4px;
+}
+
+/* Модальное окно документа */
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 1200;
+}
+
+.modal-card {
+    width: 100%;
+    max-width: 480px;
+    max-height: 80vh;
+    background-color: var(--card-bg);
+    border: 1.2px solid var(--border-color);
+    border-radius: 16px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.modal-title {
+    font-size: 19px;
+    font-weight: 600;
+    color: var(--main-pink);
+}
+
+.modal-body-text {
+    overflow-y: auto;
+    font-size: 12px;
+    line-height: 1.55;
+    color: var(--text-dark);
+    text-align: justify;
+}
+
+.modal-close-btn {
+    align-self: flex-end;
 }
