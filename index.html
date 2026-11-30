@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Involve:wght@400&family=Playfair+Display+SC:wght@400&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="style.css?ver=83">
+    <link rel="stylesheet" href="style.css?ver=84">
 </head>
 <body>
     <div id="toast" class="toast"></div>
@@ -51,10 +51,7 @@
                     <div class="disclaimer-icon">
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
                     </div>
-                    <div class="disclaimer-text" id="disclaimer-text-content">
-                        <p style="margin-bottom: 6px;">Данное сообщество, как и все материалы в нем, не преследует за собой коммерческой выгоды.</p>
-                        <p>Любая публикация материалов без ссылки на телеграм-канал переводчика строго запрещена.</p>
-                    </div>
+                    <div class="disclaimer-text" id="disclaimer-text-content"></div>
                 </div>
 
                 <div class="search-container">
@@ -67,21 +64,7 @@
                     </span>
                 </div>
 
-                <div id="home-catalog-sections">
-                    <div id="recent-section" class="home-section-block">
-                        <div class="section-header">
-                            <h2 class="section-title" id="recent-section-title">Недавно добавленное</h2>
-                        </div>
-                        <div class="books-grid-3" id="recent-books-list"></div>
-                    </div>
-
-                    <div id="upcoming-section" class="home-section-block">
-                        <div class="section-header">
-                            <h2 class="section-title" id="upcoming-section-title">Скоро появится</h2>
-                        </div>
-                        <div class="books-grid-3" id="upcoming-books-list"></div>
-                    </div>
-                </div>
+                <div id="home-catalog-sections" class="home-sections-stack"></div>
 
                 <div class="books-grid-3" id="search-grid" style="display: none;"></div>
             </div>
@@ -130,9 +113,9 @@
             <!-- СТРАНИЦА: ДЕТАЛИ КНИГИ -->
             <div id="page-book-details" style="display: none;">
                 <div class="details-top-bar">
-                    <button type="button" class="back-btn" onclick="closeBook()">
+                    <button type="button" class="back-btn" id="details-back-btn" onclick="closeBook()">
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
-                        Назад
+                        <span id="details-back-label">Назад</span>
                     </button>
                     <div class="top-bar-actions">
                         <button type="button" class="action-btn fav-btn" id="details-share-btn" onclick="shareBook()">
@@ -151,44 +134,7 @@
                     <h2 class="details-title" id="details-title">Название</h2>
                     <p class="details-author" id="details-author">Автор</p>
 
-                    <!-- ГАЛЕРЕЯ -->
-                    <div class="detail-accordion-block" id="details-gallery-block" style="display: none;">
-                        <button type="button" class="accordion-trigger-row" id="details-gallery-trigger" onclick="toggleDetailsGallery()">
-                            <h4 class="detail-heading">Галерея</h4>
-                            <span class="mini-arrow-circle">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-                            </span>
-                        </button>
-                        <div class="gallery-images-grid" id="details-gallery-grid"></div>
-                    </div>
-
-                    <!-- ТРОПЫ -->
-                    <div class="detail-accordion-block" id="details-tropes-block" style="display: none;">
-                        <button type="button" class="accordion-trigger-row" id="details-tropes-trigger" onclick="toggleDetailsTropes()">
-                            <h4 class="detail-heading">Тропы</h4>
-                            <span class="mini-arrow-circle">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-                            </span>
-                        </button>
-                        <div class="detail-tags-list" id="tropes-wrapper"></div>
-                    </div>
-
-                    <!-- ПРЕДУПРЕЖДЕНИЯ -->
-                    <div class="detail-accordion-block" id="warnings-wrapper" style="display: none;">
-                        <button type="button" class="accordion-trigger-row" id="details-warnings-trigger" onclick="toggleWarnings()">
-                            <h4 class="detail-heading">Предупреждения</h4>
-                            <span class="mini-arrow-circle">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-                            </span>
-                        </button>
-                        <div class="detail-tags-list" id="warnings-content"></div>
-                    </div>
-
-                    <!-- АННОТАЦИЯ -->
-                    <div class="annotation-block">
-                        <h4 class="detail-heading">Аннотация</h4>
-                        <div class="details-annotation" id="details-annotation">Аннотация...</div>
-                    </div>
+                    <div id="details-dynamic-sections" class="details-dynamic-stack"></div>
 
                     <div class="actions-row" id="details-actions-row">
                         <button type="button" class="round-back-btn" onclick="closeBook()">
@@ -210,19 +156,19 @@
                     <div class="nav-icon">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
                     </div>
-                    <span class="nav-text">Главная</span>
+                    <span class="nav-text" id="nav-home-label">Главная</span>
                 </div>
                 <div class="nav-item" id="nav-all">
                     <div class="nav-icon">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>
                     </div>
-                    <span class="nav-text">Все</span>
+                    <span class="nav-text" id="nav-all-label">Все</span>
                 </div>
                 <div class="nav-item" id="nav-profile">
                     <div class="nav-icon">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
                     </div>
-                    <span class="nav-text">Профиль</span>
+                    <span class="nav-text" id="nav-profile-label">Профиль</span>
                 </div>
             </nav>
         </div>
@@ -237,6 +183,18 @@
             <div class="admin-tabs-row">
                 <button type="button" id="admin-tab-books" class="pill-btn active-filter">Книги</button>
                 <button type="button" id="admin-tab-appearance" class="pill-btn">Оформление и тексты</button>
+            </div>
+
+            <!-- ЖИВОЙ ПРЕДПРОСМОТР -->
+            <div class="admin-card preview-card">
+                <div class="preview-header-row">
+                    <h3 class="admin-sub-heading" style="margin-bottom: 0;">Предпросмотр</h3>
+                    <div class="preview-mode-switch">
+                        <button type="button" id="preview-mode-card" class="pill-btn active-filter preview-mini-pill">Карточка</button>
+                        <button type="button" id="preview-mode-gate" class="pill-btn preview-mini-pill">Вход</button>
+                    </div>
+                </div>
+                <div id="admin-live-preview-box" class="live-preview-box"></div>
             </div>
 
             <!-- ВКЛАДКА: КНИГИ -->
@@ -257,19 +215,19 @@
                         </div>
 
                         <div class="field-group">
-                            <label class="field-label" for="admin-cover-input">Обложка книги</label>
+                            <label class="field-label" for="admin-cover-input">Обложка книги (необязательно)</label>
                             <input type="file" id="admin-cover-input" class="file-input" accept="image/*">
                             <img id="admin-cover-preview" class="admin-cover-preview" alt="Обложка" style="display: none;">
                         </div>
 
                         <div class="field-group">
-                            <label class="field-label" for="admin-title-input">Название</label>
-                            <input type="text" id="admin-title-input" class="text-input" placeholder="Название книги" required>
+                            <label class="field-label" for="admin-title-input">Название (если пусто — будет «—»)</label>
+                            <input type="text" id="admin-title-input" class="text-input" placeholder="Название книги">
                         </div>
 
                         <div class="field-group">
-                            <label class="field-label" for="admin-author-input">Автор</label>
-                            <input type="text" id="admin-author-input" class="text-input" placeholder="Автор" required>
+                            <label class="field-label" for="admin-author-input">Автор (если пусто — будет «—»)</label>
+                            <input type="text" id="admin-author-input" class="text-input" placeholder="Автор">
                         </div>
 
                         <div class="field-group">
@@ -286,7 +244,7 @@
                         </div>
 
                         <div class="field-group">
-                            <label class="field-label" for="admin-gallery-input">Галерея (арты/картинки)</label>
+                            <label class="field-label" for="admin-gallery-input">Галерея (арты/картинки, необязательно)</label>
                             <input type="file" id="admin-gallery-input" class="file-input" accept="image/*" multiple>
                             <div id="admin-gallery-preview" class="admin-gallery-preview-grid"></div>
                         </div>
@@ -312,7 +270,7 @@
                         </div>
 
                         <div class="field-group">
-                            <label class="field-label" for="admin-book-file-input">Файл книги (необязательно для «Скоро появится»)</label>
+                            <label class="field-label" for="admin-book-file-input">Файл книги (необязательно)</label>
                             <input type="file" id="admin-book-file-input" class="file-input" accept=".epub,.fb2,.pdf,.txt,.doc,.docx">
                             <p id="admin-book-file-name" class="file-meta-hint"></p>
                         </div>
@@ -328,11 +286,11 @@
                 </div>
             </div>
 
-            <!-- ВКЛАДКА: ОФОРМЛЕНИЕ И ТЕКСТЫ -->
+            <!-- ВКЛАДКА: ОФОРМЛЕНИЕ И ТЕКСТЫ ВСЕГО ПРИЛОЖЕНИЯ -->
             <div id="admin-appearance-tab-content" class="admin-tab-content" style="display: none;">
                 <div class="admin-card">
-                    <h3 class="admin-sub-heading">Экран входа</h3>
                     <form id="admin-appearance-form" class="admin-form" novalidate>
+                        <h3 class="admin-sub-heading">Экран входа</h3>
                         <div class="field-group">
                             <label class="field-label" for="cfg-gate-image-file">Картинка на входе (файл)</label>
                             <input type="file" id="cfg-gate-image-file" class="file-input" accept="image/*">
@@ -348,44 +306,130 @@
                         </div>
 
                         <div class="field-group">
-                            <label class="field-label" for="cfg-gate-title">Заголовок на входе</label>
-                            <input type="text" id="cfg-gate-title" class="text-input" placeholder="WOMBOOKS">
+                            <label class="field-label" for="cfg-gate-title">Заголовок входа</label>
+                            <input type="text" id="cfg-gate-title" class="text-input">
                         </div>
 
                         <div class="field-group">
-                            <label class="field-label" for="cfg-gate-subtitle">Подтекст на входе</label>
-                            <textarea id="cfg-gate-subtitle" class="text-input admin-textarea" rows="2" placeholder="Короткое описание для читателей"></textarea>
+                            <label class="field-label" for="cfg-gate-subtitle">Подтекст входа</label>
+                            <textarea id="cfg-gate-subtitle" class="text-input admin-textarea" rows="2"></textarea>
                         </div>
 
                         <div class="field-group">
-                            <label class="field-label" for="cfg-gate-footer">Подпись под формой входа</label>
-                            <input type="text" id="cfg-gate-footer" class="text-input" placeholder="Ключ доступа выдается администратором канала.">
-                        </div>
-
-                        <h3 class="admin-sub-heading" style="margin-top: 8px;">Заголовки и тексты приложения</h3>
-
-                        <div class="field-group">
-                            <label class="field-label" for="cfg-recent-title">Заголовок блока новинок</label>
-                            <input type="text" id="cfg-recent-title" class="text-input" placeholder="Недавно добавленное">
+                            <label class="field-label" for="cfg-gate-placeholder">Подсказка поля пароля</label>
+                            <input type="text" id="cfg-gate-placeholder" class="text-input">
                         </div>
 
                         <div class="field-group">
-                            <label class="field-label" for="cfg-upcoming-title">Заголовок блока «Скоро появится»</label>
-                            <input type="text" id="cfg-upcoming-title" class="text-input" placeholder="Скоро появится">
+                            <label class="field-label" for="cfg-gate-login-btn">Текст кнопки входа</label>
+                            <input type="text" id="cfg-gate-login-btn" class="text-input">
                         </div>
 
                         <div class="field-group">
-                            <label class="field-label" for="cfg-translation-note">Текст под книгой в переводе</label>
-                            <input type="text" id="cfg-translation-note" class="text-input" placeholder="Книга находится в переводе и пока недоступна для скачивания.">
+                            <label class="field-label" for="cfg-gate-footer">Подпись под плашкой входа</label>
+                            <input type="text" id="cfg-gate-footer" class="text-input">
+                        </div>
+
+                        <h3 class="admin-sub-heading" style="margin-top: 8px;">Главная и поиск</h3>
+                        <div class="field-group">
+                            <label class="field-label" for="cfg-search-placeholder">Подсказка поиска</label>
+                            <input type="text" id="cfg-search-placeholder" class="text-input">
                         </div>
 
                         <div class="field-group">
-                            <label class="field-label" for="cfg-disclaimer-text">Текст дисклеймера на главной</label>
+                            <label class="field-label" for="cfg-recent-title">Заголовок «Недавно добавленное»</label>
+                            <input type="text" id="cfg-recent-title" class="text-input">
+                        </div>
+
+                        <div class="field-group">
+                            <label class="field-label" for="cfg-upcoming-title">Заголовок «Скоро появится»</label>
+                            <input type="text" id="cfg-upcoming-title" class="text-input">
+                        </div>
+
+                        <div class="field-group">
+                            <label class="field-label" for="cfg-disclaimer-text">Текст дисклеймера</label>
                             <textarea id="cfg-disclaimer-text" class="text-input admin-textarea" rows="3"></textarea>
                         </div>
 
-                        <h3 class="admin-sub-heading" style="margin-top: 8px;">Цвета и скругления</h3>
+                        <h3 class="admin-sub-heading" style="margin-top: 8px;">Вкладка «Все» и Профиль</h3>
+                        <div class="field-group">
+                            <label class="field-label" for="cfg-filter-authors-label">Плашка «Авторы»</label>
+                            <input type="text" id="cfg-filter-authors-label" class="text-input">
+                        </div>
 
+                        <div class="field-group">
+                            <label class="field-label" for="cfg-filter-standalones-label">Плашка «Одиночные»</label>
+                            <input type="text" id="cfg-filter-standalones-label" class="text-input">
+                        </div>
+
+                        <div class="field-group">
+                            <label class="field-label" for="cfg-profile-name">Имя в профиле</label>
+                            <input type="text" id="cfg-profile-name" class="text-input">
+                        </div>
+
+                        <div class="field-group">
+                            <label class="field-label" for="cfg-profile-status">Статус в профиле</label>
+                            <input type="text" id="cfg-profile-status" class="text-input">
+                        </div>
+
+                        <div class="field-group">
+                            <label class="field-label" for="cfg-tab-saved-label">Плашка «Сохранено»</label>
+                            <input type="text" id="cfg-tab-saved-label" class="text-input">
+                        </div>
+
+                        <div class="field-group">
+                            <label class="field-label" for="cfg-tab-read-label">Плашка «Прочитано»</label>
+                            <input type="text" id="cfg-tab-read-label" class="text-input">
+                        </div>
+
+                        <h3 class="admin-sub-heading" style="margin-top: 8px;">Страница книги и навигация</h3>
+                        <div class="field-group">
+                            <label class="field-label" for="cfg-back-btn-label">Кнопка «Назад»</label>
+                            <input type="text" id="cfg-back-btn-label" class="text-input">
+                        </div>
+
+                        <div class="field-group">
+                            <label class="field-label" for="cfg-download-btn-label">Кнопка «Скачать»</label>
+                            <input type="text" id="cfg-download-btn-label" class="text-input">
+                        </div>
+
+                        <div class="field-group">
+                            <label class="field-label" for="cfg-mark-read-btn-label">Кнопка «Прочитано» в книге</label>
+                            <input type="text" id="cfg-mark-read-btn-label" class="text-input">
+                        </div>
+
+                        <div class="field-group">
+                            <label class="field-label" for="cfg-translation-note">Текст при книге в переводе</label>
+                            <input type="text" id="cfg-translation-note" class="text-input">
+                        </div>
+
+                        <div class="field-group">
+                            <label class="field-label" for="cfg-nav-home-label">Меню: Главная</label>
+                            <input type="text" id="cfg-nav-home-label" class="text-input">
+                        </div>
+
+                        <div class="field-group">
+                            <label class="field-label" for="cfg-nav-all-label">Меню: Все</label>
+                            <input type="text" id="cfg-nav-all-label" class="text-input">
+                        </div>
+
+                        <div class="field-group">
+                            <label class="field-label" for="cfg-nav-profile-label">Меню: Профиль</label>
+                            <input type="text" id="cfg-nav-profile-label" class="text-input">
+                        </div>
+
+                        <h3 class="admin-sub-heading" style="margin-top: 8px;">Перемещение блоков</h3>
+                        <div class="field-group">
+                            <label class="field-label">Порядок разделов на главной</label>
+                            <div id="admin-home-order-list" class="order-controls-list"></div>
+                        </div>
+
+                        <div class="field-group">
+                            <label class="field-label">Порядок разделов внутри книги</label>
+                            <div id="admin-details-order-list" class="order-controls-list"></div>
+                        </div>
+
+                        <h3 class="admin-sub-heading" style="margin-top: 8px;">Цвета и скругления</h3>
                         <div class="field-group">
                             <label class="field-label" for="cfg-accent-color">Акцентный цвет (HEX)</label>
                             <div class="color-picker-row">
@@ -395,13 +439,34 @@
                         </div>
 
                         <div class="field-group">
-                            <label class="field-label" for="cfg-card-radius">Скругление карточек (px)</label>
+                            <label class="field-label" for="cfg-card-bg">Цвет плашек и карточек (HEX)</label>
+                            <div class="color-picker-row">
+                                <input type="color" id="cfg-card-bg" class="color-swatch-input" value="#FFFFFF">
+                                <input type="text" id="cfg-card-bg-hex" class="text-input" value="#FFFFFF" maxlength="7">
+                            </div>
+                        </div>
+
+                        <div class="field-group">
+                            <label class="field-label" for="cfg-border-color">Цвет обводки плашек (HEX)</label>
+                            <div class="color-picker-row">
+                                <input type="color" id="cfg-border-color" class="color-swatch-input" value="#F0F0F0">
+                                <input type="text" id="cfg-border-hex" class="text-input" value="#F0F0F0" maxlength="7">
+                            </div>
+                        </div>
+
+                        <div class="field-group">
+                            <label class="field-label" for="cfg-card-radius">Скругление карточек и плашек (px)</label>
                             <input type="number" id="cfg-card-radius" class="text-input" min="4" max="28" value="16">
+                        </div>
+
+                        <div class="field-group">
+                            <label class="field-label" for="cfg-btn-radius">Скругление кнопок (px)</label>
+                            <input type="number" id="cfg-btn-radius" class="text-input" min="4" max="32" value="24">
                         </div>
 
                         <p id="admin-appearance-status" class="form-status" style="display: none;"></p>
                         <div class="admin-inline-actions">
-                            <button type="submit" class="primary-btn">Сохранить оформление</button>
+                            <button type="submit" class="primary-btn">Сохранить все настройки</button>
                             <button type="button" id="reset-appearance-btn" class="secondary-btn">Сбросить</button>
                         </div>
                     </form>
@@ -410,6 +475,6 @@
         </section>
     </div>
 
-    <script src="app.js?ver=83"></script>
+    <script src="app.js?ver=84"></script>
 </body>
 </html>
