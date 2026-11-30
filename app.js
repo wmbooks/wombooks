@@ -8,9 +8,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const STORAGE_KEY = 'wombooks_early_access';
     const NICKNAME_REGISTRY_KEY = 'wombooks_nickname_registry';
+    const ADMIN_BOOKS_KEY = 'wombooks_admin_early_books';
+    const PURCHASE_NOTIFS_KEY = 'wombooks_purchase_notifications';
+
     const VALID_ACCESS_CODE = 'wmbooks_early';
+    const ADMIN_PASSWORD = 'wmadmin';
+
     const CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQofE7L59iFriQgwIJ-P0MclqfZ2QhBHR-zbk6FgaaZ7VSJ_dmtv823zjZkXBRWDodnCJ11B_Pa1oPc/pub?output=csv';
-    const ERROR_WEBHOOK_URL = '';
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxF_KGJfmq8npELJDMecB1QxRl0zew1W6K8S18vRQ9CP4lf_DWc_RIdstdCqk_v1auX/exec';
 
     const TERMS_TEXT = 'Текст документа «Условия предоставления раннего доступа» будет добавлен после загрузки файла.';
     const PRIVACY_TEXT = 'Текст документа «Политика обработки персональных данных» будет добавлен после загрузки файла.';
@@ -19,12 +24,45 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const accessGate = document.getElementById('access-gate');
     const earlyAccessHome = document.getElementById('early-access-home');
+    const adminPanel = document.getElementById('admin-panel');
     const accessForm = document.getElementById('access-form');
     const codeInput = document.getElementById('access-code-input');
     const nicknameInput = document.getElementById('user-nickname-input');
     const nameInput = document.getElementById('user-name-input');
     const errorEl = document.getElementById('access-error');
     const appContainer = document.getElementById('app');
+
+    const adminToggleBtn = document.getElementById('admin-toggle-btn');
+    const adminAuthModal = document.getElementById('admin-auth-modal');
+    const adminPasswordInput = document.getElementById('admin-password-input');
+    const adminAuthError = document.getElementById('admin-auth-error');
+    const cancelAdminAuthBtn = document.getElementById('cancel-admin-auth-btn');
+    const submitAdminAuthBtn = document.getElementById('submit-admin-auth-btn');
+    const closeAdminPanelBtn = document.getElementById('close-admin-panel-btn');
+
+    const adminTabAddBook = document.getElementById('admin-tab-add-book');
+    const adminTabNotifications = document.getElementById('admin-tab-notifications');
+    const adminAddBookView = document.getElementById('admin-add-book-view');
+    const adminNotificationsView = document.getElementById('admin-notifications-view');
+    const adminNotifBadge = document.getElementById('admin-notif-badge');
+    const adminNotificationsList = document.getElementById('admin-notifications-list');
+
+    const addBookForm = document.getElementById('add-book-form');
+    const adminCoverInput = document.getElementById('admin-cover-input');
+    const adminCoverPreview = document.getElementById('admin-cover-preview');
+    const adminTitleInput = document.getElementById('admin-title-input');
+    const adminAuthorInput = document.getElementById('admin-author-input');
+    const adminSeriesMode = document.getElementById('admin-series-mode');
+    const adminSeriesFields = document.getElementById('admin-series-fields');
+    const adminSeriesNameInput = document.getElementById('admin-series-name-input');
+    const adminSeriesNumInput = document.getElementById('admin-series-num-input');
+    const adminTropesInput = document.getElementById('admin-tropes-input');
+    const adminWarningsInput = document.getElementById('admin-warnings-input');
+    const adminAnnotationInput = document.getElementById('admin-annotation-input');
+    const adminBookFileInput = document.getElementById('admin-book-file-input');
+    const adminBookFileName = document.getElementById('admin-book-file-name');
+    const adminEndDateInput = document.getElementById('admin-end-date-input');
+    const adminFormStatus = document.getElementById('admin-form-status');
 
     const logoutToggleBtn = document.getElementById('logout-toggle-btn');
     const logoutModal = document.getElementById('logout-modal');
@@ -51,16 +89,52 @@ document.addEventListener('DOMContentLoaded', () => {
     const errorStatus = document.getElementById('error-report-status');
     const sendErrorBtn = document.getElementById('send-error-report-btn');
 
-    let allParsedBooks = [];
+    let sheetBooks = [];
+    let adminAddedBooks = [];
+    let purchaseNotifications = [];
+    let uploadedCoverDataUrl = '';
+    let uploadedBookFileName = '';
+
     let expandedBookIds = new Set();
     let openTropesBookIds = new Set();
     let openWarningsBookIds = new Set();
     let selectedBuyBookId = null;
     let timerInterval = null;
+    let isAdminUnlocked = false;
+    let previousViewMode = 'locked';
+
+    function loadJsonArray(key) {
+        try {
+            const raw = localStorage.getItem(key);
+            const parsed = raw ? JSON.parse(raw) : [];
+            return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+            return [];
+        }
+    }
+
+    function saveJsonArray(key, arr) {
+        localStorage.setItem(key, JSON.stringify(arr));
+    }
+
+    adminAddedBooks = loadJsonArray(ADMIN_BOOKS_KEY);
+    purchaseNotifications = loadJsonArray(PURCHASE_NOTIFS_KEY);
+
+    function getCurrentSession() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            return raw ? JSON.parse(raw) : null;
+        } catch (e) {
+            return null;
+        }
+    }
 
     function getSilentTelegramId() {
         const tgUser = tg && tg.initDataUnsafe ? tg.initDataUnsafe.user : null;
-        return tgUser && tgUser.id ? String(tgUser.id) : 'не определен';
+        if (tgUser && tgUser.id) return String(tgUser.id);
+        const session = getCurrentSession();
+        if (session && session.tgId && session.tgId !== 'не определен') return String(session.tgId);
+        return 'не определен';
     }
 
     function getNicknameRegistry() {
@@ -77,6 +151,22 @@ document.addEventListener('DOMContentLoaded', () => {
         const registry = getNicknameRegistry();
         registry[normalizedNickname] = tgId;
         localStorage.setItem(NICKNAME_REGISTRY_KEY, JSON.stringify(registry));
+    }
+
+    async function postToReviewsSheet(payload) {
+        if (!SCRIPT_URL) return;
+        try {
+            await fetch(SCRIPT_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({
+                    targetSheet: 'reviews',
+                    ...payload
+                })
+            });
+        } catch (e) {
+            // Ошибка сети не блокирует локальную работу интерфейса
+        }
     }
 
     function showError(msg) {
@@ -103,6 +193,18 @@ document.addEventListener('DOMContentLoaded', () => {
         errorStatus.style.display = 'none';
     }
 
+    function setAdminFormStatus(msg) {
+        if (!adminFormStatus) return;
+        adminFormStatus.textContent = msg;
+        adminFormStatus.style.display = 'block';
+    }
+
+    function clearAdminFormStatus() {
+        if (!adminFormStatus) return;
+        adminFormStatus.textContent = '';
+        adminFormStatus.style.display = 'none';
+    }
+
     function formatRemainingShort(ms) {
         const totalMinutes = Math.max(0, Math.floor(ms / 60000));
         const days = Math.floor(totalMinutes / (60 * 24));
@@ -116,7 +218,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const cleaned = String(rawVal).replace(/\s+/g, ' ').trim();
         if (!cleaned) return null;
 
-        // Поддержка дд/мм/гггг или дд.мм.гггг (с опциональным временем)
         const dmyMatch = cleaned.match(/^(\d{1,2})[./](\d{1,2})[./](\d{4})(?:[\s,]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
         if (dmyMatch) {
             const day = Number(dmyMatch[1]);
@@ -129,7 +230,6 @@ document.addEventListener('DOMContentLoaded', () => {
             return Number.isNaN(dt.getTime()) ? null : dt.getTime();
         }
 
-        // Поддержка гггг-мм-дд
         const ymdMatch = cleaned.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T\s]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
         if (ymdMatch) {
             const year = Number(ymdMatch[1]);
@@ -212,16 +312,22 @@ document.addEventListener('DOMContentLoaded', () => {
                     warnings: rowData[8] ? rowData[8].trim() : '',
                     earlyAccessFlag: rowData[earlyIdx] ? rowData[earlyIdx].replace(/\s+/g, ' ').trim().toLowerCase() : '',
                     startAtRaw: rowData[startIdx] ? rowData[startIdx].trim() : '',
-                    endAtRaw: rowData[endIdx] ? rowData[endIdx].trim() : ''
+                    endAtRaw: rowData[endIdx] ? rowData[endIdx].trim() : '',
+                    customCoverDataUrl: '',
+                    bookFileName: ''
                 });
             }
         }
         return books;
     }
 
+    function getAllCombinedBooks() {
+        return [...sheetBooks, ...adminAddedBooks];
+    }
+
     function getActiveEarlyAccessBooks() {
         const now = Date.now();
-        return allParsedBooks.filter((book) => {
+        return getAllCombinedBooks().filter((book) => {
             if (book.earlyAccessFlag !== 'открыт') return false;
 
             const startMs = parseDateValue(book.startAtRaw);
@@ -282,7 +388,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const img = document.createElement('img');
             img.className = 'book-cover';
-            img.src = `covers/${book.id}.PNG`;
+            img.src = book.customCoverDataUrl || `covers/${book.id}.PNG`;
             img.alt = book.title;
             img.onerror = function onCoverError() {
                 this.src = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg'><rect width='100%' height='100%' fill='%23F8EBF0'/></svg>";
@@ -316,7 +422,6 @@ document.addEventListener('DOMContentLoaded', () => {
             const detailsBox = document.createElement('div');
             detailsBox.className = isExpanded ? 'card-details-expand open' : 'card-details-expand';
 
-            // Блок Тропы
             const tropesList = splitCommaList(book.tropes);
             if (tropesList.length) {
                 const tropesBlock = document.createElement('div');
@@ -362,7 +467,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 detailsBox.appendChild(tropesBlock);
             }
 
-            // Блок Предупреждения
             const warningsList = splitCommaList(book.warnings);
             if (warningsList.length) {
                 const warningsBlock = document.createElement('div');
@@ -408,7 +512,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 detailsBox.appendChild(warningsBlock);
             }
 
-            // Блок Аннотация с сохранением абзацев
             if (book.annotation) {
                 const annBlock = document.createElement('div');
                 annBlock.className = 'detail-block';
@@ -426,7 +529,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 detailsBox.appendChild(annBlock);
             }
 
-            // Кнопка покупки конкретной книги внутри раскрытых подробностей
             const buyBookBtn = document.createElement('button');
             buyBookBtn.type = 'button';
             buyBookBtn.className = 'secondary-btn book-buy-btn';
@@ -503,20 +605,96 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             const res = await fetch(CSV_URL);
             const csvText = await res.text();
-            allParsedBooks = parseCSV(csvText);
+            sheetBooks = parseCSV(csvText);
             updateTimers();
 
             if (timerInterval) clearInterval(timerInterval);
             timerInterval = setInterval(updateTimers, 1000);
         } catch (err) {
-            if (earlyBooksList) {
-                earlyBooksList.innerHTML = '<p class="empty-catalog-msg">Не удалось загрузить книги.</p>';
-            }
+            sheetBooks = [];
+            updateTimers();
+            if (timerInterval) clearInterval(timerInterval);
+            timerInterval = setInterval(updateTimers, 1000);
         }
     }
 
-    function renderUnlockedState() {
+    function renderNotificationsList() {
+        if (adminNotifBadge) {
+            adminNotifBadge.textContent = String(purchaseNotifications.length);
+        }
+        if (!adminNotificationsList) return;
+        adminNotificationsList.innerHTML = '';
+
+        if (!purchaseNotifications.length) {
+            adminNotificationsList.innerHTML = '<p class="empty-catalog-msg">Уведомлений о покупках пока нет.</p>';
+            return;
+        }
+
+        [...purchaseNotifications].reverse().forEach((item) => {
+            const box = document.createElement('div');
+            box.className = 'notification-item';
+
+            const titleEl = document.createElement('p');
+            titleEl.className = 'notification-title';
+            titleEl.textContent = `Покупка: ${item.bookTitle}`;
+
+            const buyerEl = document.createElement('p');
+            buyerEl.className = 'notification-meta';
+            buyerEl.textContent = `Покупатель: ${item.userName || 'Без имени'} (@${item.userNickname || 'без никнейма'}) · ID: ${item.userId}`;
+
+            const fileEl = document.createElement('p');
+            fileEl.className = 'notification-meta';
+            fileEl.textContent = item.bookFileName ? `Файл: ${item.bookFileName}` : 'Файл книги: уточните по ID книги';
+
+            const timeEl = document.createElement('p');
+            timeEl.className = 'notification-time';
+            timeEl.textContent = item.createdAtText || '';
+
+            const actionsRow = document.createElement('div');
+            actionsRow.className = 'notification-actions';
+
+            const copyBtn = document.createElement('button');
+            copyBtn.type = 'button';
+            copyBtn.className = 'notif-mini-btn notif-copy-btn';
+            copyBtn.textContent = 'Копировать ID';
+            copyBtn.addEventListener('click', () => {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(String(item.userId));
+                }
+                copyBtn.textContent = 'Скопировано';
+                setTimeout(() => {
+                    copyBtn.textContent = 'Копировать ID';
+                }, 1200);
+            });
+
+            if (item.userId && /^\d+$/.test(String(item.userId))) {
+                const tgLink = document.createElement('a');
+                tgLink.className = 'notif-mini-btn notif-tg-link';
+                tgLink.href = `tg://user?id=${item.userId}`;
+                tgLink.textContent = 'Открыть чат в Telegram';
+                actionsRow.appendChild(tgLink);
+            }
+
+            actionsRow.appendChild(copyBtn);
+
+            box.appendChild(titleEl);
+            box.appendChild(buyerEl);
+            box.appendChild(fileEl);
+            box.appendChild(timeEl);
+            box.appendChild(actionsRow);
+            adminNotificationsList.appendChild(box);
+        });
+    }
+
+    function hideAllMainScreens() {
         if (accessGate) accessGate.style.display = 'none';
+        if (earlyAccessHome) earlyAccessHome.style.display = 'none';
+        if (adminPanel) adminPanel.style.display = 'none';
+    }
+
+    function renderUnlockedState() {
+        hideAllMainScreens();
+        isAdminUnlocked = false;
         if (earlyAccessHome) earlyAccessHome.style.display = 'block';
         if (logoutToggleBtn) logoutToggleBtn.style.display = 'inline-flex';
         if (appContainer) appContainer.style.justifyContent = 'flex-start';
@@ -528,14 +706,22 @@ document.addEventListener('DOMContentLoaded', () => {
             clearInterval(timerInterval);
             timerInterval = null;
         }
+        isAdminUnlocked = false;
         selectedBuyBookId = null;
+        hideAllMainScreens();
         if (buyAccessPanel) buyAccessPanel.style.display = 'none';
         if (logoutModal) logoutModal.style.display = 'none';
         if (logoutToggleBtn) logoutToggleBtn.style.display = 'none';
-        if (earlyAccessHome) earlyAccessHome.style.display = 'none';
         if (accessGate) accessGate.style.display = 'block';
         if (appContainer) appContainer.style.justifyContent = 'center';
         hideError();
+    }
+
+    function renderAdminPanelState() {
+        hideAllMainScreens();
+        if (adminPanel) adminPanel.style.display = 'flex';
+        if (appContainer) appContainer.style.justifyContent = 'flex-start';
+        renderNotificationsList();
     }
 
     function syncPaymentButtonVisibility() {
@@ -556,6 +742,8 @@ document.addEventListener('DOMContentLoaded', () => {
         docModal.style.display = 'flex';
     }
 
+    renderNotificationsList();
+
     const savedSessionRaw = localStorage.getItem(STORAGE_KEY);
     if (savedSessionRaw) {
         try {
@@ -573,7 +761,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (accessForm) {
-        accessForm.addEventListener('submit', (event) => {
+        accessForm.addEventListener('submit', async (event) => {
             event.preventDefault();
             hideError();
 
@@ -622,7 +810,213 @@ document.addEventListener('DOMContentLoaded', () => {
             if (codeInput) codeInput.value = '';
             if (nicknameInput) nicknameInput.value = '';
             if (nameInput) nameInput.value = '';
+
+            await postToReviewsSheet({
+                action: 'register',
+                userId: silentTgId,
+                userName: enteredName,
+                userNickname: enteredNickname,
+                reviewText: `Регистрация в раннем доступе (@${enteredNickname}, ${enteredName})`
+            });
+
             renderUnlockedState();
+        });
+    }
+
+    // Открытие модального окна пароля администратора
+    if (adminToggleBtn && adminAuthModal) {
+        adminToggleBtn.addEventListener('click', (event) => {
+            event.stopPropagation();
+            if (errorPopover) errorPopover.style.display = 'none';
+            if (isAdminUnlocked) {
+                renderAdminPanelState();
+                return;
+            }
+            if (adminAuthError) {
+                adminAuthError.textContent = '';
+                adminAuthError.style.display = 'none';
+            }
+            if (adminPasswordInput) adminPasswordInput.value = '';
+            adminAuthModal.style.display = 'flex';
+        });
+    }
+
+    if (cancelAdminAuthBtn && adminAuthModal) {
+        cancelAdminAuthBtn.addEventListener('click', () => {
+            adminAuthModal.style.display = 'none';
+        });
+
+        adminAuthModal.addEventListener('click', (event) => {
+            if (event.target === adminAuthModal) {
+                adminAuthModal.style.display = 'none';
+            }
+        });
+    }
+
+    if (submitAdminAuthBtn) {
+        submitAdminAuthBtn.addEventListener('click', () => {
+            const enteredPass = adminPasswordInput ? adminPasswordInput.value.trim() : '';
+            if (enteredPass !== ADMIN_PASSWORD) {
+                if (adminAuthError) {
+                    adminAuthError.textContent = 'Неверный пароль администратора.';
+                    adminAuthError.style.display = 'block';
+                }
+                return;
+            }
+            isAdminUnlocked = true;
+            if (adminAuthModal) adminAuthModal.style.display = 'none';
+            renderAdminPanelState();
+        });
+    }
+
+    if (closeAdminPanelBtn) {
+        closeAdminPanelBtn.addEventListener('click', () => {
+            const hasSession = Boolean(getCurrentSession());
+            if (hasSession) {
+                renderUnlockedState();
+            } else {
+                renderLockedState();
+            }
+        });
+    }
+
+    if (adminTabAddBook && adminTabNotifications) {
+        adminTabAddBook.addEventListener('click', () => {
+            adminTabAddBook.classList.add('active');
+            adminTabNotifications.classList.remove('active');
+            if (adminAddBookView) adminAddBookView.style.display = 'block';
+            if (adminNotificationsView) adminNotificationsView.style.display = 'none';
+        });
+
+        adminTabNotifications.addEventListener('click', () => {
+            adminTabNotifications.classList.add('active');
+            adminTabAddBook.classList.remove('active');
+            if (adminNotificationsView) adminNotificationsView.style.display = 'block';
+            if (adminAddBookView) adminAddBookView.style.display = 'none';
+            renderNotificationsList();
+        });
+    }
+
+    if (adminSeriesMode && adminSeriesFields) {
+        adminSeriesMode.addEventListener('change', () => {
+            adminSeriesFields.style.display = adminSeriesMode.value === 'series' ? 'flex' : 'none';
+        });
+    }
+
+    if (adminCoverInput) {
+        adminCoverInput.addEventListener('change', () => {
+            const file = adminCoverInput.files && adminCoverInput.files[0];
+            if (!file) {
+                uploadedCoverDataUrl = '';
+                if (adminCoverPreview) adminCoverPreview.style.display = 'none';
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = () => {
+                uploadedCoverDataUrl = typeof reader.result === 'string' ? reader.result : '';
+                if (adminCoverPreview && uploadedCoverDataUrl) {
+                    adminCoverPreview.src = uploadedCoverDataUrl;
+                    adminCoverPreview.style.display = 'block';
+                }
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+
+    if (adminBookFileInput) {
+        adminBookFileInput.addEventListener('change', () => {
+            const file = adminBookFileInput.files && adminBookFileInput.files[0];
+            uploadedBookFileName = file ? file.name : '';
+            if (adminBookFileName) {
+                adminBookFileName.textContent = uploadedBookFileName ? `Выбран файл: ${uploadedBookFileName}` : '';
+            }
+        });
+    }
+
+    if (addBookForm) {
+        addBookForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            clearAdminFormStatus();
+
+            const title = adminTitleInput ? adminTitleInput.value.trim() : '';
+            const author = adminAuthorInput ? adminAuthorInput.value.trim() : '';
+            const seriesMode = adminSeriesMode ? adminSeriesMode.value : 'standalone';
+            const seriesName = seriesMode === 'series' && adminSeriesNameInput ? adminSeriesNameInput.value.trim() : '';
+            const seriesNumber = seriesMode === 'series' && adminSeriesNumInput ? adminSeriesNumInput.value.trim() : '';
+            const tropes = adminTropesInput ? adminTropesInput.value.trim() : '';
+            const warnings = adminWarningsInput ? adminWarningsInput.value.trim() : '';
+            const annotation = adminAnnotationInput ? adminAnnotationInput.value.trim() : '';
+            const endDateValue = adminEndDateInput ? adminEndDateInput.value.trim() : '';
+
+            if (!title) {
+                setAdminFormStatus('Укажите название книги.');
+                return;
+            }
+            if (!author) {
+                setAdminFormStatus('Укажите автора книги.');
+                return;
+            }
+            if (!endDateValue) {
+                setAdminFormStatus('Укажите дату и время окончания раннего доступа.');
+                return;
+            }
+
+            const newBook = {
+                id: `early_${Date.now()}`,
+                title: title,
+                author: author,
+                series: seriesMode === 'series' ? (seriesName || 'Без серии') : '',
+                tropes: tropes,
+                annotation: annotation,
+                seriesNumber: seriesNumber,
+                pages: '',
+                warnings: warnings,
+                earlyAccessFlag: 'открыт',
+                startAtRaw: '',
+                endAtRaw: endDateValue,
+                customCoverDataUrl: uploadedCoverDataUrl,
+                bookFileName: uploadedBookFileName
+            };
+
+            adminAddedBooks.push(newBook);
+            saveJsonArray(ADMIN_BOOKS_KEY, adminAddedBooks);
+
+            if (SCRIPT_URL) {
+                try {
+                    await fetch(SCRIPT_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({
+                            action: 'add_early_book',
+                            book: {
+                                id: newBook.id,
+                                title: newBook.title,
+                                author: newBook.author,
+                                series: newBook.series,
+                                seriesNumber: newBook.seriesNumber,
+                                tropes: newBook.tropes,
+                                warnings: newBook.warnings,
+                                annotation: newBook.annotation,
+                                bookFileName: newBook.bookFileName,
+                                earlyAccess: 'открыт',
+                                endAt: newBook.endAtRaw
+                            }
+                        })
+                    });
+                } catch (e) {
+                    // Игнорируем ошибку сети при офлайн-сохранении
+                }
+            }
+
+            addBookForm.reset();
+            uploadedCoverDataUrl = '';
+            uploadedBookFileName = '';
+            if (adminSeriesFields) adminSeriesFields.style.display = 'none';
+            if (adminCoverPreview) adminCoverPreview.style.display = 'none';
+            if (adminBookFileName) adminBookFileName.textContent = '';
+
+            setAdminFormStatus('Книга добавлена в ранний доступ.');
+            updateTimers();
         });
     }
 
@@ -690,11 +1084,42 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (proceedPaymentBtn) {
-        proceedPaymentBtn.addEventListener('click', () => {
-            const chosenBook = allParsedBooks.find(b => b.id === selectedBuyBookId);
-            const label = chosenBook ? `«${chosenBook.title}»` : 'книги';
+        proceedPaymentBtn.addEventListener('click', async () => {
+            const chosenBook = getAllCombinedBooks().find(b => b.id === selectedBuyBookId);
+            const session = getCurrentSession() || {};
+            const buyerId = getSilentTelegramId();
+            const buyerName = session.name || 'Без имени';
+            const buyerNickname = session.nickname || 'без никнейма';
+            const bookTitle = chosenBook ? chosenBook.title : 'Неизвестная книга';
+            const bookFile = chosenBook ? chosenBook.bookFileName : '';
+
+            const notifEntry = {
+                id: `notif_${Date.now()}`,
+                userId: buyerId,
+                userName: buyerName,
+                userNickname: buyerNickname,
+                bookId: chosenBook ? chosenBook.id : '',
+                bookTitle: bookTitle,
+                bookFileName: bookFile,
+                createdAtText: new Date().toLocaleString('ru-RU')
+            };
+
+            purchaseNotifications.push(notifEntry);
+            saveJsonArray(PURCHASE_NOTIFS_KEY, purchaseNotifications);
+            renderNotificationsList();
+
+            await postToReviewsSheet({
+                action: 'purchase',
+                bookId: notifEntry.bookId,
+                bookTitle: bookTitle,
+                userId: buyerId,
+                userName: buyerName,
+                userNickname: buyerNickname,
+                reviewText: `Покупка раннего доступа: «${bookTitle}» (${buyerName}, @${buyerNickname})`
+            });
+
             if (tg && tg.showAlert) {
-                tg.showAlert(`Переход к оплате доступа для ${label} будет подключен после указания ссылки оплаты.`);
+                tg.showAlert(`Заявка на покупку книги «${bookTitle}» зафиксирована. Уведомление отправлено в панель администратора.`);
             }
         });
     }
@@ -726,20 +1151,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
-            let sessionData = {};
-            try {
-                sessionData = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-            } catch (e) {
-                sessionData = {};
-            }
-
+            const sessionData = getCurrentSession() || {};
             const userId = getSilentTelegramId();
             const nickname = sessionData.nickname || 'без никнейма';
             const userName = sessionData.name || 'без имени';
             const formattedMessage = `Пользователь ID: ${userId} (@${nickname}, имя: ${userName}) сообщил об ошибке. ${reportText}`;
 
-            if (!ERROR_WEBHOOK_URL) {
-                setReportStatus('Укажите адрес обработчика в ERROR_WEBHOOK_URL.');
+            if (!SCRIPT_URL) {
+                setReportStatus('Укажите адрес обработчика в SCRIPT_URL.');
                 return;
             }
 
@@ -747,7 +1166,7 @@ document.addEventListener('DOMContentLoaded', () => {
             setReportStatus('Отправляем...');
 
             try {
-                await fetch(ERROR_WEBHOOK_URL, {
+                await fetch(SCRIPT_URL, {
                     method: 'POST',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                     body: JSON.stringify({
