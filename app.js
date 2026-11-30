@@ -11,10 +11,24 @@ document.addEventListener('DOMContentLoaded', () => {
     const BOOKS_STORE_KEY = 'wombooks_catalog_books_v1';
     const SAVED_STORE_KEY = 'wombooks_saved_books_v1';
     const READ_STORE_KEY = 'wombooks_read_books_v1';
+    const APPEARANCE_STORE_KEY = 'wombooks_appearance_settings_v1';
 
     const READER_PASSWORD = 'wmbooks';
     const ADMIN_PASSWORD = 'wmadmin';
     const CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQofE7L59iFriQgwIJ-P0MclqfZ2QhBHR-zbk6FgaaZ7VSJ_dmtv823zjZkXBRWDodnCJ11B_Pa1oPc/pub?output=csv';
+
+    const DEFAULT_APPEARANCE = {
+        gateImage: '',
+        gateTitle: 'WOMBOOKS',
+        gateSubtitle: 'Закрытая библиотека переводов и новинок',
+        gateFooter: 'Ключ доступа выдается администратором канала.',
+        recentTitle: 'Недавно добавленное',
+        upcomingTitle: 'Скоро появится',
+        translationNote: 'Книга находится в переводе и пока недоступна для скачивания.',
+        disclaimerText: 'Данное сообщество, как и все материалы в нем, не преследует за собой коммерческой выгоды.\nЛюбая публикация материалов без ссылки на телеграм-канал переводчика строго запрещена.',
+        accentColor: '#D673AB',
+        cardRadius: 16
+    };
 
     const heartEmpty = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>';
     const heartFilled = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>';
@@ -33,6 +47,129 @@ document.addEventListener('DOMContentLoaded', () => {
             toast.classList.remove('show');
         }, 2200);
     };
+
+    function loadAppearanceSettings() {
+        try {
+            const raw = localStorage.getItem(APPEARANCE_STORE_KEY);
+            const parsed = raw ? JSON.parse(raw) : {};
+            return { ...DEFAULT_APPEARANCE, ...(parsed && typeof parsed === 'object' ? parsed : {}) };
+        } catch (e) {
+            return { ...DEFAULT_APPEARANCE };
+        }
+    }
+
+    let appearance = loadAppearanceSettings();
+
+    const gateHeroImage = document.getElementById('gate-hero-image');
+    const gateTitleEl = document.getElementById('gate-title');
+    const gateSubtitleEl = document.getElementById('gate-subtitle');
+    const gateFooterNoteEl = document.getElementById('gate-footer-note');
+    const disclaimerTextContentEl = document.getElementById('disclaimer-text-content');
+    const recentSectionTitleEl = document.getElementById('recent-section-title');
+    const upcomingSectionTitleEl = document.getElementById('upcoming-section-title');
+    const detailsTranslationNoteEl = document.getElementById('details-translation-note');
+
+    const cfgGateImageFile = document.getElementById('cfg-gate-image-file');
+    const cfgGateImageUrl = document.getElementById('cfg-gate-image-url');
+    const cfgGateImagePreview = document.getElementById('cfg-gate-image-preview');
+    const cfgClearGateImageBtn = document.getElementById('cfg-clear-gate-image-btn');
+    const cfgGateTitle = document.getElementById('cfg-gate-title');
+    const cfgGateSubtitle = document.getElementById('cfg-gate-subtitle');
+    const cfgGateFooter = document.getElementById('cfg-gate-footer');
+    const cfgRecentTitle = document.getElementById('cfg-recent-title');
+    const cfgUpcomingTitle = document.getElementById('cfg-upcoming-title');
+    const cfgTranslationNote = document.getElementById('cfg-translation-note');
+    const cfgDisclaimerText = document.getElementById('cfg-disclaimer-text');
+    const cfgAccentColor = document.getElementById('cfg-accent-color');
+    const cfgAccentHex = document.getElementById('cfg-accent-hex');
+    const cfgCardRadius = document.getElementById('cfg-card-radius');
+    const adminAppearanceForm = document.getElementById('admin-appearance-form');
+    const adminAppearanceStatus = document.getElementById('admin-appearance-status');
+    const resetAppearanceBtn = document.getElementById('reset-appearance-btn');
+
+    function isValidHex(val) {
+        return /^#[0-9A-Fa-f]{6}$/.test(String(val || '').trim());
+    }
+
+    function applyAppearanceToUI() {
+        const accent = isValidHex(appearance.accentColor) ? appearance.accentColor.trim() : DEFAULT_APPEARANCE.accentColor;
+        const radiusNum = Math.min(28, Math.max(4, Number(appearance.cardRadius) || 16));
+
+        document.documentElement.style.setProperty('--main-pink', accent);
+        document.documentElement.style.setProperty('--shadow-pink', accent);
+        document.documentElement.style.setProperty('--card-radius', `${radiusNum}px`);
+
+        if (gateTitleEl) {
+            gateTitleEl.textContent = appearance.gateTitle || '';
+            gateTitleEl.style.display = appearance.gateTitle ? 'block' : 'none';
+        }
+        if (gateSubtitleEl) {
+            gateSubtitleEl.textContent = appearance.gateSubtitle || '';
+            gateSubtitleEl.style.display = appearance.gateSubtitle ? 'block' : 'none';
+        }
+        if (gateFooterNoteEl) {
+            gateFooterNoteEl.textContent = appearance.gateFooter || '';
+            gateFooterNoteEl.style.display = appearance.gateFooter ? 'block' : 'none';
+        }
+        if (gateHeroImage) {
+            if (appearance.gateImage) {
+                gateHeroImage.src = appearance.gateImage;
+                gateHeroImage.style.display = 'block';
+            } else {
+                gateHeroImage.removeAttribute('src');
+                gateHeroImage.style.display = 'none';
+            }
+        }
+        if (recentSectionTitleEl) {
+            recentSectionTitleEl.textContent = appearance.recentTitle || 'Недавно добавленное';
+        }
+        if (upcomingSectionTitleEl) {
+            upcomingSectionTitleEl.textContent = appearance.upcomingTitle || 'Скоро появится';
+        }
+        if (detailsTranslationNoteEl) {
+            detailsTranslationNoteEl.textContent = appearance.translationNote || DEFAULT_APPEARANCE.translationNote;
+        }
+        if (disclaimerTextContentEl) {
+            const lines = String(appearance.disclaimerText || '').split('\n').filter(l => l.trim() !== '');
+            if (lines.length) {
+                disclaimerTextContentEl.innerHTML = lines.map((line, idx) =>
+                    `<p style="${idx === 0 ? 'margin-bottom: 6px;' : ''}">${line}</p>`
+                ).join('');
+            } else {
+                disclaimerTextContentEl.innerHTML = '';
+            }
+        }
+    }
+
+    function syncAppearanceFormInputs() {
+        if (cfgGateTitle) cfgGateTitle.value = appearance.gateTitle || '';
+        if (cfgGateSubtitle) cfgGateSubtitle.value = appearance.gateSubtitle || '';
+        if (cfgGateFooter) cfgGateFooter.value = appearance.gateFooter || '';
+        if (cfgRecentTitle) cfgRecentTitle.value = appearance.recentTitle || '';
+        if (cfgUpcomingTitle) cfgUpcomingTitle.value = appearance.upcomingTitle || '';
+        if (cfgTranslationNote) cfgTranslationNote.value = appearance.translationNote || '';
+        if (cfgDisclaimerText) cfgDisclaimerText.value = appearance.disclaimerText || '';
+
+        const accent = isValidHex(appearance.accentColor) ? appearance.accentColor : DEFAULT_APPEARANCE.accentColor;
+        if (cfgAccentColor) cfgAccentColor.value = accent;
+        if (cfgAccentHex) cfgAccentHex.value = accent;
+        if (cfgCardRadius) cfgCardRadius.value = String(appearance.cardRadius || 16);
+
+        const isUrl = appearance.gateImage && /^https?:\/\//i.test(appearance.gateImage);
+        if (cfgGateImageUrl) cfgGateImageUrl.value = isUrl ? appearance.gateImage : '';
+        if (cfgGateImagePreview) {
+            if (appearance.gateImage) {
+                cfgGateImagePreview.src = appearance.gateImage;
+                cfgGateImagePreview.style.display = 'block';
+            } else {
+                cfgGateImagePreview.removeAttribute('src');
+                cfgGateImagePreview.style.display = 'none';
+            }
+        }
+    }
+
+    applyAppearanceToUI();
+    syncAppearanceFormInputs();
 
     const savedTheme = localStorage.getItem('wombooks_theme');
     const themeBtn = document.getElementById('theme-btn');
@@ -80,6 +217,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Элементы панели администратора
     const exitAdminBtn = document.getElementById('exit-admin-btn');
+    const adminTabBooks = document.getElementById('admin-tab-books');
+    const adminTabAppearance = document.getElementById('admin-tab-appearance');
+    const adminBooksTabContent = document.getElementById('admin-books-tab-content');
+    const adminAppearanceTabContent = document.getElementById('admin-appearance-tab-content');
+
     const adminBookForm = document.getElementById('admin-book-form');
     const adminBookStatus = document.getElementById('admin-book-status');
     const adminCoverInput = document.getElementById('admin-cover-input');
@@ -152,6 +294,7 @@ document.addEventListener('DOMContentLoaded', () => {
             ensureCatalogReady();
         } else if (mode === 'admin') {
             if (adminPanel) adminPanel.style.display = 'flex';
+            syncAppearanceFormInputs();
             ensureCatalogReady().then(() => {
                 renderAdminBooksList();
             });
@@ -763,6 +906,122 @@ document.addEventListener('DOMContentLoaded', () => {
         const fileUrl = new URL(`books/${book.id}.epub`, window.location.href).href;
         if (tg && tg.openLink) tg.openLink(fileUrl);
     };
+
+    // ВКЛАДКИ В ПАНЕЛИ АДМИНИСТРАТОРА
+    if (adminTabBooks && adminTabAppearance) {
+        adminTabBooks.addEventListener('click', () => {
+            adminTabBooks.classList.add('active-filter');
+            adminTabAppearance.classList.remove('active-filter');
+            if (adminBooksTabContent) adminBooksTabContent.style.display = 'flex';
+            if (adminAppearanceTabContent) adminAppearanceTabContent.style.display = 'none';
+        });
+
+        adminTabAppearance.addEventListener('click', () => {
+            adminTabAppearance.classList.add('active-filter');
+            adminTabBooks.classList.remove('active-filter');
+            if (adminAppearanceTabContent) adminAppearanceTabContent.style.display = 'flex';
+            if (adminBooksTabContent) adminBooksTabContent.style.display = 'none';
+            if (adminAppearanceStatus) adminAppearanceStatus.style.display = 'none';
+            syncAppearanceFormInputs();
+        });
+    }
+
+    // НАСТРОЙКИ ОФОРМЛЕНИЯ И ТЕКСТОВ
+    if (cfgAccentColor && cfgAccentHex) {
+        cfgAccentColor.addEventListener('input', () => {
+            cfgAccentHex.value = cfgAccentColor.value.toUpperCase();
+        });
+        cfgAccentHex.addEventListener('input', () => {
+            if (isValidHex(cfgAccentHex.value)) {
+                cfgAccentColor.value = cfgAccentHex.value;
+            }
+        });
+    }
+
+    if (cfgGateImageFile) {
+        cfgGateImageFile.addEventListener('change', () => {
+            const file = cfgGateImageFile.files && cfgGateImageFile.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                if (typeof reader.result === 'string') {
+                    appearance.gateImage = reader.result;
+                    if (cfgGateImageUrl) cfgGateImageUrl.value = '';
+                    if (cfgGateImagePreview) {
+                        cfgGateImagePreview.src = appearance.gateImage;
+                        cfgGateImagePreview.style.display = 'block';
+                    }
+                }
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+
+    if (cfgClearGateImageBtn) {
+        cfgClearGateImageBtn.addEventListener('click', () => {
+            appearance.gateImage = '';
+            if (cfgGateImageFile) cfgGateImageFile.value = '';
+            if (cfgGateImageUrl) cfgGateImageUrl.value = '';
+            if (cfgGateImagePreview) {
+                cfgGateImagePreview.removeAttribute('src');
+                cfgGateImagePreview.style.display = 'none';
+            }
+        });
+    }
+
+    if (adminAppearanceForm) {
+        adminAppearanceForm.addEventListener('submit', (event) => {
+            event.preventDefault();
+            const urlVal = cfgGateImageUrl ? cfgGateImageUrl.value.trim() : '';
+            if (urlVal) {
+                appearance.gateImage = urlVal;
+            }
+
+            const hexCandidate = cfgAccentHex ? cfgAccentHex.value.trim() : (cfgAccentColor ? cfgAccentColor.value : DEFAULT_APPEARANCE.accentColor);
+            if (!isValidHex(hexCandidate)) {
+                if (adminAppearanceStatus) {
+                    adminAppearanceStatus.textContent = 'Укажите корректный HEX-цвет, например #D673AB.';
+                    adminAppearanceStatus.style.display = 'block';
+                }
+                return;
+            }
+
+            appearance = {
+                ...appearance,
+                gateTitle: cfgGateTitle ? cfgGateTitle.value.trim() : DEFAULT_APPEARANCE.gateTitle,
+                gateSubtitle: cfgGateSubtitle ? cfgGateSubtitle.value.trim() : '',
+                gateFooter: cfgGateFooter ? cfgGateFooter.value.trim() : '',
+                recentTitle: cfgRecentTitle ? cfgRecentTitle.value.trim() : DEFAULT_APPEARANCE.recentTitle,
+                upcomingTitle: cfgUpcomingTitle ? cfgUpcomingTitle.value.trim() : DEFAULT_APPEARANCE.upcomingTitle,
+                translationNote: cfgTranslationNote ? cfgTranslationNote.value.trim() : DEFAULT_APPEARANCE.translationNote,
+                disclaimerText: cfgDisclaimerText ? cfgDisclaimerText.value : DEFAULT_APPEARANCE.disclaimerText,
+                accentColor: hexCandidate.toUpperCase(),
+                cardRadius: cfgCardRadius ? (Number(cfgCardRadius.value) || 16) : 16
+            };
+
+            localStorage.setItem(APPEARANCE_STORE_KEY, JSON.stringify(appearance));
+            applyAppearanceToUI();
+            if (adminAppearanceStatus) {
+                adminAppearanceStatus.textContent = 'Настройки оформления сохранены.';
+                adminAppearanceStatus.style.display = 'block';
+            }
+            showToast('Оформление обновлено');
+        });
+    }
+
+    if (resetAppearanceBtn) {
+        resetAppearanceBtn.addEventListener('click', () => {
+            appearance = { ...DEFAULT_APPEARANCE };
+            localStorage.removeItem(APPEARANCE_STORE_KEY);
+            applyAppearanceToUI();
+            syncAppearanceFormInputs();
+            if (adminAppearanceStatus) {
+                adminAppearanceStatus.textContent = 'Возвращены настройки по умолчанию.';
+                adminAppearanceStatus.style.display = 'block';
+            }
+            showToast('Оформление сброшено');
+        });
+    }
 
     // АДМИН-ПАНЕЛЬ: СОХРАНЕНИЕ, РЕДАКТИРОВАНИЕ И УДАЛЕНИЕ КНИГ
     function renderAdminGalleryThumbs() {
