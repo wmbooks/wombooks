@@ -27,8 +27,10 @@ h1,
 h2,
 h3,
 h4,
+.access-status-text,
 .book-title,
 .detail-heading,
+.admin-heading,
 .modal-title {
     font-family: 'Playfair', Georgia, serif;
 }
@@ -127,7 +129,8 @@ h4,
 }
 
 .access-card,
-.buy-access-card {
+.buy-access-card,
+.admin-card {
     background-color: var(--card-bg);
     border: 1.2px solid var(--border-color);
     border-radius: 16px;
@@ -356,7 +359,6 @@ h4,
     display: flex;
 }
 
-/* Плашки тропов и предупреждений в стиле кнопок, цвет обводки и текста как у автора */
 .detail-tag {
     padding: 8px 16px;
     border: 1.2px solid var(--gray-text);
@@ -463,6 +465,188 @@ h4,
 
 .proceed-payment-btn {
     margin-top: 4px;
+}
+
+/* Панель администратора */
+.admin-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.admin-top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.admin-heading {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--main-pink);
+}
+
+.admin-tabs {
+    display: flex;
+    gap: 10px;
+}
+
+.admin-tab-btn {
+    flex: 1;
+    padding: 10px 14px;
+    border: 1.2px solid var(--border-color);
+    border-radius: 24px;
+    background-color: var(--card-bg);
+    color: var(--gray-text);
+    font-family: 'Public Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.admin-tab-btn.active {
+    background-color: var(--pink-light-bg);
+    border-color: var(--main-pink);
+    color: var(--main-pink);
+    font-weight: 600;
+}
+
+.notif-badge {
+    padding: 2px 7px;
+    border-radius: 24px;
+    background-color: var(--main-pink);
+    color: #FFFFFF;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.admin-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.field-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-dark);
+}
+
+.select-input {
+    appearance: auto;
+}
+
+.series-extra-row {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.annotation-textarea {
+    min-height: 96px;
+}
+
+.file-input {
+    font-family: 'Public Sans', sans-serif;
+    font-size: 12px;
+    color: var(--text-dark);
+}
+
+.file-meta-hint {
+    font-size: 11px;
+    color: var(--gray-text);
+}
+
+.admin-cover-preview {
+    width: 84px;
+    aspect-ratio: 1 / 1.5;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1.2px solid var(--border-color);
+    margin-top: 4px;
+}
+
+.notif-helper-text {
+    font-size: 12px;
+    color: var(--gray-text);
+    line-height: 1.45;
+    margin-bottom: 14px;
+}
+
+.notifications-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.notification-item {
+    border: 1.2px solid var(--border-color);
+    border-radius: 16px;
+    padding: 14px;
+    background-color: var(--bg-color);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.notification-title {
+    font-family: 'Playfair', Georgia, serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-dark);
+}
+
+.notification-meta {
+    font-size: 12px;
+    color: var(--text-dark);
+    line-height: 1.4;
+}
+
+.notification-time {
+    font-size: 11px;
+    color: var(--gray-text);
+}
+
+.notification-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+.notif-mini-btn {
+    padding: 7px 14px;
+    border-radius: 24px;
+    border: 1.2px solid var(--main-pink);
+    font-family: 'Public Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.notif-tg-link {
+    background-color: var(--main-pink);
+    color: #FFFFFF;
+}
+
+.notif-copy-btn {
+    background-color: transparent;
+    color: var(--main-pink);
 }
 
 /* Модальные окна */
