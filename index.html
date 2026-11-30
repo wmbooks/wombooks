@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Playfair:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="style.css?ver=77">
+    <link rel="stylesheet" href="style.css?ver=78">
 </head>
 <body>
     <header class="top-header">
@@ -164,6 +164,12 @@
                     </div>
 
                     <div class="field-group">
+                        <label class="field-label" for="admin-gallery-input">Галерея (арты и картинки к книге)</label>
+                        <input type="file" id="admin-gallery-input" class="file-input" accept="image/*" multiple>
+                        <div id="admin-gallery-preview" class="admin-gallery-preview-grid"></div>
+                    </div>
+
+                    <div class="field-group">
                         <label class="field-label" for="admin-title-input">Название</label>
                         <input type="text" id="admin-title-input" class="text-input" placeholder="Название книги" required>
                     </div>
@@ -272,6 +278,6 @@
         </div>
     </div>
 
-    <script src="app.js?ver=77"></script>
+    <script src="app.js?ver=78"></script>
 </body>
 </html>
