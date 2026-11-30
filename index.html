@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Playfair:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="style.css?ver=79">
+    <link rel="stylesheet" href="style.css?ver=80">
 </head>
 <body>
     <header class="top-header">
@@ -169,8 +169,14 @@
                         <label class="field-label" for="admin-book-status">Статус публикации</label>
                         <select id="admin-book-status" class="text-input select-input">
                             <option value="published">Выложить в ранний доступ</option>
+                            <option value="upcoming">Скоро появится в раннем доступе</option>
                             <option value="draft">Сохранить как черновик</option>
                         </select>
+                    </div>
+
+                    <div id="admin-start-date-group" class="field-group" style="display: none;">
+                        <label class="field-label" for="admin-start-date-input">Когда откроется ранний доступ</label>
+                        <input type="datetime-local" id="admin-start-date-input" class="text-input">
                     </div>
 
                     <div class="field-group">
@@ -247,7 +253,7 @@
             <!-- ВКЛАДКА: ЧЕРНОВИКИ И ДОБАВЛЕННЫЕ КНИГИ -->
             <div id="admin-drafts-view" class="admin-card" style="display: none;">
                 <p class="notif-helper-text">
-                    Черновики скрыты от читателей до публикации. Любую запись можно открыть для редактирования, дополнить файлом или галереей и перевести в ранний доступ.
+                    Черновики скрыты от читателей до публикации. Книги со статусом «Скоро появится» видны в каталоге, но недоступны для покупки до старта.
                 </p>
                 <div id="admin-drafts-list" class="notifications-list"></div>
             </div>
@@ -302,6 +308,6 @@
         </div>
     </div>
 
-    <script src="app.js?ver=79"></script>
+    <script src="app.js?ver=80"></script>
 </body>
 </html>
