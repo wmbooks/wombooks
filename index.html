@@ -10,304 +10,279 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Playfair:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="style.css?ver=80">
+    <link rel="stylesheet" href="style.css?ver=81">
 </head>
 <body>
-    <header class="top-header">
-        <div class="header-actions-group">
-            <button
-                type="button"
-                id="error-report-toggle-btn"
-                class="header-icon-btn"
-                aria-label="Сообщить об ошибке"
-            >
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
-            </button>
+    <div id="toast" class="toast"></div>
 
-            <button
-                type="button"
-                id="admin-toggle-btn"
-                class="header-icon-btn"
-                aria-label="Панель администратора"
-            >
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-            </button>
-
-            <button
-                type="button"
-                id="logout-toggle-btn"
-                class="header-icon-btn"
-                aria-label="Выйти из профиля"
-                style="display: none;"
-            >
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
-            </button>
-        </div>
-
-        <div id="error-report-popover" class="error-popover" style="display: none;">
-            <textarea
-                id="error-report-input"
-                class="error-textarea"
-                placeholder="Опишите, какая произошла ошибка..."
-                rows="3"
-            ></textarea>
-            <p id="error-report-status" class="error-status" style="display: none;"></p>
-            <button type="button" id="send-error-report-btn" class="primary-btn error-submit-btn">
-                Сообщить об ошибке
-            </button>
-        </div>
-    </header>
+    <header class="top-header"></header>
 
     <div id="app">
-        <!-- ЭКРАН ВХОДА ПО КОДУ -->
-        <section id="access-gate" class="access-card">
-            <p class="gate-subtitle">Введите личный код, уникальный никнейм и имя</p>
+        <!-- ЭКРАН РЕГИСТРАЦИИ И ВХОДА -->
+        <section id="auth-gate" class="auth-wrapper">
+            <div class="access-card">
+                <h1 id="auth-title" class="gate-title">Регистрация</h1>
+                <p id="auth-subtitle" class="gate-subtitle">Введите уникальный никнейм и код доступа</p>
 
-            <form id="access-form" class="gate-form" novalidate>
-                <input
-                    type="text"
-                    id="access-code-input"
-                    class="text-input"
-                    placeholder="Личный код"
-                    autocomplete="off"
-                    required
-                >
-                <input
-                    type="text"
-                    id="user-nickname-input"
-                    class="text-input"
-                    placeholder="Никнейм"
-                    maxlength="30"
-                    autocomplete="username"
-                    required
-                >
-                <input
-                    type="text"
-                    id="user-name-input"
-                    class="text-input"
-                    placeholder="Имя"
-                    maxlength="40"
-                    autocomplete="name"
-                    required
-                >
-                <p id="access-error" class="error-message" style="display: none;"></p>
-                <button type="submit" class="primary-btn">Войти</button>
-            </form>
-        </section>
-
-        <!-- ГЛАВНАЯ СТРАНИЦА ПОСЛЕ ВХОДА -->
-        <section id="early-access-home" style="display: none;">
-            <div class="books-list" id="early-books-list"></div>
-
-            <div id="buy-access-panel" class="buy-access-card" style="display: none;">
-                <div class="buy-countdown-row">
-                    <span class="buy-countdown-label">До закрытия доступа на покупку:</span>
-                    <span id="buy-countdown-value" class="buy-countdown-value">0дн 0ч 0мин</span>
-                </div>
-
-                <p class="buy-prohibition-text">
-                    Распространять и продавать файл книги запрещено.
-                </p>
-
-                <label class="consent-row">
-                    <input type="checkbox" id="agree-terms-checkbox" class="consent-checkbox">
-                    <span class="consent-text">
-                        Я принимаю
-                        <button type="button" id="open-terms-btn" class="doc-link-btn">
-                            Условия предоставления раннего доступа
-                        </button>
-                    </span>
-                </label>
-
-                <label class="consent-row">
-                    <input type="checkbox" id="agree-privacy-checkbox" class="consent-checkbox">
-                    <span class="consent-text">
-                        Я ознакомилась с
-                        <button type="button" id="open-privacy-btn" class="doc-link-btn">
-                            Политикой обработки персональных данных
-                        </button>
-                    </span>
-                </label>
-
-                <button
-                    type="button"
-                    id="proceed-payment-btn"
-                    class="primary-btn proceed-payment-btn"
-                    style="display: none;"
-                >
-                    Перейти к оплате
-                </button>
-            </div>
-        </section>
-
-        <!-- ПАНЕЛЬ АДМИНИСТРАТОРА -->
-        <section id="admin-panel" class="admin-panel" style="display: none;">
-            <div class="admin-top-bar">
-                <h2 class="admin-heading">Панель администратора</h2>
-                <button type="button" id="close-admin-panel-btn" class="secondary-btn">Закрыть</button>
-            </div>
-
-            <div class="admin-tabs">
-                <button type="button" id="admin-tab-add-book" class="admin-tab-btn active">Книга / Форма</button>
-                <button type="button" id="admin-tab-drafts" class="admin-tab-btn">
-                    Черновики и книги <span id="admin-drafts-badge" class="notif-badge">0</span>
-                </button>
-                <button type="button" id="admin-tab-notifications" class="admin-tab-btn">
-                    Покупки <span id="admin-notif-badge" class="notif-badge">0</span>
-                </button>
-            </div>
-
-            <!-- ВКЛАДКА: ДОБАВЛЕНИЕ / РЕДАКТИРОВАНИЕ КНИГИ -->
-            <div id="admin-add-book-view" class="admin-card">
-                <div id="admin-edit-banner" class="edit-mode-banner" style="display: none;">
-                    <span id="admin-edit-banner-text" class="edit-mode-text"></span>
-                    <button type="button" id="cancel-edit-book-btn" class="secondary-btn mini-cancel-btn">Отменить</button>
-                </div>
-
-                <form id="add-book-form" class="admin-form" novalidate>
-                    <div class="field-group">
-                        <label class="field-label" for="admin-book-status">Статус публикации</label>
-                        <select id="admin-book-status" class="text-input select-input">
-                            <option value="published">Выложить в ранний доступ</option>
-                            <option value="upcoming">Скоро появится в раннем доступе</option>
-                            <option value="draft">Сохранить как черновик</option>
-                        </select>
-                    </div>
-
-                    <div id="admin-start-date-group" class="field-group" style="display: none;">
-                        <label class="field-label" for="admin-start-date-input">Когда откроется ранний доступ</label>
-                        <input type="datetime-local" id="admin-start-date-input" class="text-input">
-                    </div>
-
-                    <div class="field-group">
-                        <label class="field-label" for="admin-cover-input">Обложка книги (необязательно)</label>
-                        <input type="file" id="admin-cover-input" class="file-input" accept="image/*">
-                        <img id="admin-cover-preview" class="admin-cover-preview" alt="Предпросмотр обложки" style="display: none;">
-                    </div>
-
-                    <div class="field-group">
-                        <label class="field-label" for="admin-gallery-input">Галерея — арты и картинки (необязательно)</label>
-                        <input type="file" id="admin-gallery-input" class="file-input" accept="image/*" multiple>
-                        <div id="admin-gallery-preview" class="admin-gallery-preview-grid"></div>
-                    </div>
-
-                    <div class="field-group">
-                        <label class="field-label" for="admin-title-input">Название</label>
-                        <input type="text" id="admin-title-input" class="text-input" placeholder="Название книги" required>
-                    </div>
-
-                    <div class="field-group">
-                        <label class="field-label" for="admin-author-input">Автор</label>
-                        <input type="text" id="admin-author-input" class="text-input" placeholder="Имя автора" required>
-                    </div>
-
-                    <div class="field-group">
-                        <label class="field-label" for="admin-series-mode">Серия или одиночная книга</label>
-                        <select id="admin-series-mode" class="text-input select-input">
-                            <option value="standalone">Одиночная книга (без серии)</option>
-                            <option value="series">Входит в серию</option>
-                        </select>
-                    </div>
-
-                    <div id="admin-series-fields" class="series-extra-row" style="display: none;">
-                        <input type="text" id="admin-series-name-input" class="text-input" placeholder="Название серии">
-                        <input type="text" id="admin-series-num-input" class="text-input" placeholder="Номер в серии (например, 1)">
-                    </div>
-
-                    <div class="field-group">
-                        <label class="field-label" for="admin-tropes-input">Тропы (через запятую)</label>
-                        <input type="text" id="admin-tropes-input" class="text-input" placeholder="Например: мафия, от ненависти до любви">
-                    </div>
-
-                    <div class="field-group">
-                        <label class="field-label" for="admin-warnings-input">Предупреждения (через запятую)</label>
-                        <input type="text" id="admin-warnings-input" class="text-input" placeholder="Например: 18+, насилие">
-                    </div>
-
-                    <div class="field-group">
-                        <label class="field-label" for="admin-annotation-input">Аннотация</label>
-                        <textarea
-                            id="admin-annotation-input"
-                            class="error-textarea annotation-textarea"
-                            placeholder="Введите аннотацию с сохранением абзацев..."
-                            rows="4"
-                        ></textarea>
-                    </div>
-
-                    <div class="field-group">
-                        <label class="field-label" for="admin-book-file-input">Файл книги (необязательно, можно добавить позже)</label>
-                        <input type="file" id="admin-book-file-input" class="file-input" accept=".epub,.fb2,.pdf,.txt,.doc,.docx">
-                        <p id="admin-book-file-name" class="file-meta-hint"></p>
-                    </div>
-
-                    <div class="field-group">
-                        <label class="field-label" for="admin-end-date-input">Когда закончится ранний доступ</label>
-                        <input type="datetime-local" id="admin-end-date-input" class="text-input">
-                    </div>
-
-                    <p id="admin-form-status" class="error-status" style="display: none;"></p>
-                    <button type="submit" id="admin-submit-book-btn" class="primary-btn">Сохранить книгу</button>
+                <form id="auth-form" class="gate-form" novalidate>
+                    <input
+                        type="text"
+                        id="auth-nickname-input"
+                        class="text-input"
+                        placeholder="Никнейм"
+                        maxlength="30"
+                        autocomplete="username"
+                        required
+                    >
+                    <p id="nickname-policy-hint" class="field-hint">
+                        Указанный никнейм закрепляется исключительно за вашим профилем и используется для последующей авторизации; его повторное использование другими читателями исключено.
+                    </p>
+                    <input
+                        type="password"
+                        id="auth-password-input"
+                        class="text-input"
+                        placeholder="Код доступа"
+                        autocomplete="current-password"
+                        required
+                    >
+                    <p id="auth-error" class="error-message" style="display: none;"></p>
+                    <button type="submit" id="auth-submit-btn" class="primary-btn">Зарегистрироваться</button>
                 </form>
             </div>
 
-            <!-- ВКЛАДКА: ЧЕРНОВИКИ И ДОБАВЛЕННЫЕ КНИГИ -->
-            <div id="admin-drafts-view" class="admin-card" style="display: none;">
-                <p class="notif-helper-text">
-                    Черновики скрыты от читателей до публикации. Книги со статусом «Скоро появится» видны в каталоге, но недоступны для покупки до старта.
-                </p>
-                <div id="admin-drafts-list" class="notifications-list"></div>
-            </div>
-
-            <!-- ВКЛАДКА: УВЕДОМЛЕНИЯ О ПОКУПКАХ -->
-            <div id="admin-notifications-view" class="admin-card" style="display: none;">
-                <p class="notif-helper-text">
-                    Здесь отображаются оплаты раннего доступа. Используйте Telegram ID покупателя, чтобы отправить ему файл книги в Telegram.
-                </p>
-                <div id="admin-notifications-list" class="notifications-list"></div>
+            <div class="auth-switch-row">
+                <button type="button" id="auth-mode-switch-btn" class="auth-switch-link">
+                    Войти в аккаунт
+                </button>
             </div>
         </section>
+
+        <!-- ОСНОВНОЕ ПРИЛОЖЕНИЕ (БИБЛИОТЕКА) -->
+        <div id="main-library" style="display: none;">
+            <!-- СТРАНИЦА: ГЛАВНАЯ -->
+            <div id="page-home">
+                <div class="disclaimer-container" id="disclaimer-box">
+                    <div class="disclaimer-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                    </div>
+                    <div class="disclaimer-text">
+                        <p style="margin-bottom: 6px;">Данное сообщество, как и все материалы в нем, не преследует за собой коммерческой выгоды.</p>
+                        <p>Любая публикация материалов без ссылки на телеграм-канал переводчика строго запрещена.</p>
+                    </div>
+                </div>
+
+                <div class="search-container">
+                    <input type="text" class="search-input" id="main-search-input" placeholder="Найти книгу или автора">
+                    <span class="search-clear" id="search-clear-btn" style="display: none;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                    </span>
+                    <span class="search-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    </span>
+                </div>
+
+                <div id="recent-section">
+                    <div class="section-header">
+                        <h2 class="section-title">Недавно добавленное</h2>
+                    </div>
+                    <div class="books-list" id="recent-books-list"></div>
+                </div>
+
+                <div class="books-list" id="search-grid" style="display: none;"></div>
+            </div>
+
+            <!-- СТРАНИЦА: ВСЕ КНИГИ -->
+            <div id="page-all" style="display: none;">
+                <div class="category-filters-container">
+                    <div class="category-filters-row" style="justify-content: center;">
+                        <button type="button" class="pill-btn active-filter" id="filter-authors">Авторы</button>
+                        <button type="button" class="pill-btn" id="filter-tropes">Тропы</button>
+                        <button type="button" class="pill-btn" id="filter-standalones">Одиночные</button>
+                    </div>
+                </div>
+
+                <div class="authors-list-container" id="authors-container"></div>
+                <div id="tropes-container" style="display: none;">
+                    <div class="tropes-menu" id="tropes-menu"></div>
+                    <div class="books-list" id="tropes-books-grid" style="display: none;"></div>
+                </div>
+                <div class="books-list" id="standalones-container" style="display: none;"></div>
+            </div>
+
+            <!-- СТРАНИЦА: ПРОФИЛЬ -->
+            <div id="page-profile" style="display: none;">
+                <div class="profile-card">
+                    <div class="profile-header-info">
+                        <div class="profile-avatar">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                        </div>
+                        <div class="profile-text-info">
+                            <h3 class="profile-name" id="profile-display-name">Читатель</h3>
+                            <p class="profile-status" id="profile-status-text">Новичок</p>
+                        </div>
+                        <div class="profile-header-actions">
+                            <button type="button" class="theme-toggle-btn" id="theme-btn" onclick="toggleTheme()" aria-label="Сменить тему"></button>
+                            <button type="button" class="theme-toggle-btn" id="logout-btn" onclick="logoutAccount()" aria-label="Выйти">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="profile-progress-block">
+                        <p class="progress-title">Развернутые отзывы (от 5 слов): <span id="review-count-text">0/5</span></p>
+                        <div class="progress-bar-bg"><div class="progress-bar-fill" id="review-progress-fill"></div></div>
+                        <p class="progress-hint" id="progress-hint-text">Напишите 5 развернутых отзывов, чтобы получить статус книжного эксперта!</p>
+                    </div>
+                </div>
+
+                <div class="profile-tabs-row">
+                    <button type="button" class="pill-btn active-filter" id="tab-saved" onclick="selectProfileTab('saved')">Сохранено</button>
+                    <button type="button" class="pill-btn" id="tab-read" onclick="selectProfileTab('read')">Прочитано</button>
+                </div>
+
+                <div class="books-list" id="profile-books-grid"></div>
+            </div>
+
+            <!-- СТРАНИЦА: ДЕТАЛИ КНИГИ -->
+            <div id="page-book-details" style="display: none;">
+                <div class="details-top-bar">
+                    <button type="button" class="back-btn" onclick="closeBook()">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                        Назад
+                    </button>
+                    <div class="top-bar-actions">
+                        <button type="button" class="action-btn fav-btn" id="details-share-btn" onclick="shareBook()">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                        </button>
+                        <button type="button" class="action-btn fav-btn" id="details-fav-btn" onclick="toggleSaveFromDetails()"></button>
+                    </div>
+                </div>
+
+                <div class="details-content">
+                    <div class="details-cover-wrapper">
+                        <img src="" alt="" class="details-cover" id="details-cover">
+                    </div>
+
+                    <div class="details-series-wrapper" id="details-series-container"></div>
+                    <h2 class="details-title" id="details-title">Название</h2>
+                    <p class="details-author" id="details-author">Автор</p>
+
+                    <div class="details-rating-wrapper">
+                        <div class="details-rating-box" id="details-rating-box" onclick="openReviewsListModal()">0.00</div>
+                    </div>
+
+                    <!-- ГАЛЕРЕЯ -->
+                    <div class="detail-accordion-block" id="details-gallery-block" style="display: none;">
+                        <button type="button" class="accordion-trigger-row" id="details-gallery-trigger" onclick="toggleDetailsGallery()">
+                            <h4 class="detail-heading">Галерея</h4>
+                            <span class="mini-arrow-circle">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                            </span>
+                        </button>
+                        <div class="gallery-images-grid" id="details-gallery-grid"></div>
+                    </div>
+
+                    <!-- ТРОПЫ -->
+                    <div class="detail-accordion-block" id="details-tropes-block" style="display: none;">
+                        <button type="button" class="accordion-trigger-row" id="details-tropes-trigger" onclick="toggleDetailsTropes()">
+                            <h4 class="detail-heading">Тропы</h4>
+                            <span class="mini-arrow-circle">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                            </span>
+                        </button>
+                        <div class="detail-tags-list" id="tropes-wrapper"></div>
+                    </div>
+
+                    <!-- ПРЕДУПРЕЖДЕНИЯ -->
+                    <div class="detail-accordion-block" id="warnings-wrapper" style="display: none;">
+                        <button type="button" class="accordion-trigger-row" id="details-warnings-trigger" onclick="toggleWarnings()">
+                            <h4 class="detail-heading">Предупреждения</h4>
+                            <span class="mini-arrow-circle">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                            </span>
+                        </button>
+                        <div class="detail-tags-list" id="warnings-content"></div>
+                    </div>
+
+                    <!-- АННОТАЦИЯ -->
+                    <div class="annotation-block">
+                        <h4 class="detail-heading">Аннотация</h4>
+                        <div class="details-annotation" id="details-annotation">Аннотация...</div>
+                    </div>
+
+                    <div class="actions-row">
+                        <button type="button" class="round-back-btn" onclick="closeBook()">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                        </button>
+                        <button type="button" class="download-btn" id="details-download" onclick="downloadBook()">Скачать</button>
+
+                        <div class="combo-btn">
+                            <button type="button" class="combo-main" onclick="openReviewModal()">Оценить</button>
+                            <button type="button" class="combo-arrow" id="read-arrow-btn" onclick="toggleReadAccordion()">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="read-accordion-wrapper" id="read-accordion">
+                        <button type="button" class="mark-read-btn" id="details-mark-read-btn" onclick="toggleReadFromDetails()">Прочитано</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ОСТРОВОК НАВИГАЦИИ -->
+            <nav class="floating-nav" id="bottom-nav">
+                <div class="nav-item active-pill" id="nav-home">
+                    <div class="nav-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                    </div>
+                    <span class="nav-text">Главная</span>
+                </div>
+                <div class="nav-item" id="nav-all">
+                    <div class="nav-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>
+                    </div>
+                    <span class="nav-text">Все</span>
+                </div>
+                <div class="nav-item" id="nav-profile">
+                    <div class="nav-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                    </div>
+                    <span class="nav-text">Профиль</span>
+                </div>
+            </nav>
+        </div>
     </div>
 
-    <!-- МОДАЛЬНОЕ ОКНО ВВОДА ПАРОЛЯ АДМИНИСТРАТОРА -->
-    <div id="admin-auth-modal" class="modal-backdrop" style="display: none;">
-        <div class="modal-card logout-modal-card">
-            <h3 class="modal-title">Вход администратора</h3>
-            <input
-                type="password"
-                id="admin-password-input"
-                class="text-input"
-                placeholder="Введите пароль"
-                autocomplete="off"
-            >
-            <p id="admin-auth-error" class="error-message" style="display: none;"></p>
-            <div class="logout-modal-actions">
-                <button type="button" id="cancel-admin-auth-btn" class="secondary-btn logout-action-btn">Отмена</button>
-                <button type="button" id="submit-admin-auth-btn" class="primary-btn logout-action-btn">Войти</button>
+    <!-- МОДАЛЬНЫЕ ОКНА ОТЗЫВОВ -->
+    <div id="review-modal" class="modal-overlay" style="display: none;">
+        <div class="modal-content">
+            <h3 class="modal-title">Оценить книгу</h3>
+            <div class="stars-container" id="stars-container">
+                <span class="star" data-val="1"><svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></span>
+                <span class="star" data-val="2"><svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></span>
+                <span class="star" data-val="3"><svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></span>
+                <span class="star" data-val="4"><svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></span>
+                <span class="star" data-val="5"><svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></span>
+            </div>
+            <textarea id="review-text" class="review-textarea" placeholder="Напишите пару слов о книге... (необязательно)"></textarea>
+            <div class="modal-actions">
+                <button type="button" class="modal-btn cancel-btn" onclick="closeReviewModal()">Отмена</button>
+                <button type="button" class="modal-btn submit-btn" onclick="submitReview()">Отправить</button>
             </div>
         </div>
     </div>
 
-    <!-- МОДАЛЬНОЕ ОКНО ПОДТВЕРЖДЕНИЯ ВЫХОДА -->
-    <div id="logout-modal" class="modal-backdrop" style="display: none;">
-        <div class="modal-card logout-modal-card">
-            <p class="logout-confirm-text">Вы точно хотите выйти?
-Сохраните или запомните свой никнейм на случай, если снова решите заглянуть</p>
-            <div class="logout-modal-actions">
-                <button type="button" id="cancel-logout-btn" class="secondary-btn logout-action-btn">Отмена</button>
-                <button type="button" id="confirm-logout-btn" class="primary-btn logout-action-btn">Выйти</button>
+    <div id="reviews-list-modal" class="modal-overlay" style="display: none;">
+        <div class="modal-content reviews-list-content">
+            <h3 class="modal-title">Отзывы читателей</h3>
+            <div id="reviews-list-container"></div>
+            <div class="modal-actions">
+                <button type="button" class="modal-btn cancel-btn" onclick="closeReviewsListModal()">Закрыть</button>
             </div>
         </div>
     </div>
 
-    <!-- МОДАЛЬНОЕ ОКНО ПРОСМОТРА ДОКУМЕНТА -->
-    <div id="doc-modal" class="modal-backdrop" style="display: none;">
-        <div class="modal-card">
-            <h3 id="doc-modal-title" class="modal-title"></h3>
-            <div id="doc-modal-body" class="modal-body-text"></div>
-            <button type="button" id="close-doc-modal-btn" class="secondary-btn modal-close-btn">Закрыть</button>
-        </div>
-    </div>
-
-    <script src="app.js?ver=80"></script>
+    <script src="app.js?ver=81"></script>
 </body>
 </html>
