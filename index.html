@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Playfair:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="style.css?ver=81">
+    <link rel="stylesheet" href="style.css?ver=82">
 </head>
 <body>
     <div id="toast" class="toast"></div>
@@ -18,43 +18,23 @@
     <header class="top-header"></header>
 
     <div id="app">
-        <!-- ЭКРАН РЕГИСТРАЦИИ И ВХОДА -->
+        <!-- ЭКРАН ВХОДА ПО ИНДИВИДУАЛЬНОМУ ПАРОЛЮ / WMADMIN -->
         <section id="auth-gate" class="auth-wrapper">
             <div class="access-card">
-                <h1 id="auth-title" class="gate-title">Регистрация</h1>
-                <p id="auth-subtitle" class="gate-subtitle">Введите уникальный никнейм и код доступа</p>
-
                 <form id="auth-form" class="gate-form" novalidate>
-                    <input
-                        type="text"
-                        id="auth-nickname-input"
-                        class="text-input"
-                        placeholder="Никнейм"
-                        maxlength="30"
-                        autocomplete="username"
-                        required
-                    >
-                    <p id="nickname-policy-hint" class="field-hint">
-                        Указанный никнейм закрепляется исключительно за вашим профилем и используется для последующей авторизации; его повторное использование другими читателями исключено.
-                    </p>
                     <input
                         type="password"
                         id="auth-password-input"
                         class="text-input"
-                        placeholder="Код доступа"
-                        autocomplete="current-password"
+                        placeholder="Индивидуальный пароль"
+                        autocomplete="off"
                         required
                     >
                     <p id="auth-error" class="error-message" style="display: none;"></p>
-                    <button type="submit" id="auth-submit-btn" class="primary-btn">Зарегистрироваться</button>
+                    <button type="submit" id="auth-submit-btn" class="primary-btn">Войти</button>
                 </form>
             </div>
-
-            <div class="auth-switch-row">
-                <button type="button" id="auth-mode-switch-btn" class="auth-switch-link">
-                    Войти в аккаунт
-                </button>
-            </div>
+            <p class="gate-footer-note">Ключ доступа выдается администратором канала.</p>
         </section>
 
         <!-- ОСНОВНОЕ ПРИЛОЖЕНИЕ (БИБЛИОТЕКА) -->
@@ -81,14 +61,23 @@
                     </span>
                 </div>
 
-                <div id="recent-section">
-                    <div class="section-header">
-                        <h2 class="section-title">Недавно добавленное</h2>
+                <div id="home-catalog-sections">
+                    <div id="recent-section" class="home-section-block">
+                        <div class="section-header">
+                            <h2 class="section-title">Недавно добавленное</h2>
+                        </div>
+                        <div class="books-grid-3" id="recent-books-list"></div>
                     </div>
-                    <div class="books-list" id="recent-books-list"></div>
+
+                    <div id="upcoming-section" class="home-section-block">
+                        <div class="section-header">
+                            <h2 class="section-title">Скоро появится</h2>
+                        </div>
+                        <div class="books-grid-3" id="upcoming-books-list"></div>
+                    </div>
                 </div>
 
-                <div class="books-list" id="search-grid" style="display: none;"></div>
+                <div class="books-grid-3" id="search-grid" style="display: none;"></div>
             </div>
 
             <!-- СТРАНИЦА: ВСЕ КНИГИ -->
@@ -96,17 +85,12 @@
                 <div class="category-filters-container">
                     <div class="category-filters-row" style="justify-content: center;">
                         <button type="button" class="pill-btn active-filter" id="filter-authors">Авторы</button>
-                        <button type="button" class="pill-btn" id="filter-tropes">Тропы</button>
                         <button type="button" class="pill-btn" id="filter-standalones">Одиночные</button>
                     </div>
                 </div>
 
                 <div class="authors-list-container" id="authors-container"></div>
-                <div id="tropes-container" style="display: none;">
-                    <div class="tropes-menu" id="tropes-menu"></div>
-                    <div class="books-list" id="tropes-books-grid" style="display: none;"></div>
-                </div>
-                <div class="books-list" id="standalones-container" style="display: none;"></div>
+                <div class="books-grid-3" id="standalones-container" style="display: none;"></div>
             </div>
 
             <!-- СТРАНИЦА: ПРОФИЛЬ -->
@@ -118,7 +102,7 @@
                         </div>
                         <div class="profile-text-info">
                             <h3 class="profile-name" id="profile-display-name">Читатель</h3>
-                            <p class="profile-status" id="profile-status-text">Новичок</p>
+                            <p class="profile-status" id="profile-status-text">Активный доступ</p>
                         </div>
                         <div class="profile-header-actions">
                             <button type="button" class="theme-toggle-btn" id="theme-btn" onclick="toggleTheme()" aria-label="Сменить тему"></button>
@@ -127,12 +111,6 @@
                             </button>
                         </div>
                     </div>
-
-                    <div class="profile-progress-block">
-                        <p class="progress-title">Развернутые отзывы (от 5 слов): <span id="review-count-text">0/5</span></p>
-                        <div class="progress-bar-bg"><div class="progress-bar-fill" id="review-progress-fill"></div></div>
-                        <p class="progress-hint" id="progress-hint-text">Напишите 5 развернутых отзывов, чтобы получить статус книжного эксперта!</p>
-                    </div>
                 </div>
 
                 <div class="profile-tabs-row">
@@ -140,7 +118,7 @@
                     <button type="button" class="pill-btn" id="tab-read" onclick="selectProfileTab('read')">Прочитано</button>
                 </div>
 
-                <div class="books-list" id="profile-books-grid"></div>
+                <div class="books-grid-3" id="profile-books-grid"></div>
             </div>
 
             <!-- СТРАНИЦА: ДЕТАЛИ КНИГИ -->
@@ -166,10 +144,6 @@
                     <div class="details-series-wrapper" id="details-series-container"></div>
                     <h2 class="details-title" id="details-title">Название</h2>
                     <p class="details-author" id="details-author">Автор</p>
-
-                    <div class="details-rating-wrapper">
-                        <div class="details-rating-box" id="details-rating-box" onclick="openReviewsListModal()">0.00</div>
-                    </div>
 
                     <!-- ГАЛЕРЕЯ -->
                     <div class="detail-accordion-block" id="details-gallery-block" style="display: none;">
@@ -210,23 +184,17 @@
                         <div class="details-annotation" id="details-annotation">Аннотация...</div>
                     </div>
 
-                    <div class="actions-row">
+                    <div class="actions-row" id="details-actions-row">
                         <button type="button" class="round-back-btn" onclick="closeBook()">
                             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
                         </button>
                         <button type="button" class="download-btn" id="details-download" onclick="downloadBook()">Скачать</button>
-
-                        <div class="combo-btn">
-                            <button type="button" class="combo-main" onclick="openReviewModal()">Оценить</button>
-                            <button type="button" class="combo-arrow" id="read-arrow-btn" onclick="toggleReadAccordion()">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-                            </button>
-                        </div>
+                        <button type="button" class="mark-read-inline-btn" id="details-mark-read-btn" onclick="toggleReadFromDetails()">Прочитано</button>
                     </div>
 
-                    <div class="read-accordion-wrapper" id="read-accordion">
-                        <button type="button" class="mark-read-btn" id="details-mark-read-btn" onclick="toggleReadFromDetails()">Прочитано</button>
-                    </div>
+                    <p id="details-translation-note" class="translation-note" style="display: none;">
+                        Книга находится в переводе и пока недоступна для скачивания.
+                    </p>
                 </div>
             </div>
 
@@ -252,37 +220,102 @@
                 </div>
             </nav>
         </div>
+
+        <!-- ПАНЕЛЬ АДМИНИСТРАТОРА (ВХОД ПО WMADMIN) -->
+        <section id="admin-panel" class="admin-panel" style="display: none;">
+            <div class="admin-top-bar">
+                <h2 class="admin-heading">Панель администратора</h2>
+                <button type="button" id="exit-admin-btn" class="secondary-btn">Выйти</button>
+            </div>
+
+            <div class="admin-card">
+                <div id="admin-edit-banner" class="edit-mode-banner" style="display: none;">
+                    <span id="admin-edit-banner-text" class="edit-mode-text"></span>
+                    <button type="button" id="cancel-edit-btn" class="secondary-btn mini-btn">Отменить</button>
+                </div>
+
+                <form id="admin-book-form" class="admin-form" novalidate>
+                    <div class="field-group">
+                        <label class="field-label" for="admin-book-status">Раздел книги</label>
+                        <select id="admin-book-status" class="text-input select-input">
+                            <option value="published">В доступе (библиотека и новинки)</option>
+                            <option value="upcoming">Скоро появится (в переводе)</option>
+                        </select>
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label" for="admin-cover-input">Обложка книги</label>
+                        <input type="file" id="admin-cover-input" class="file-input" accept="image/*">
+                        <img id="admin-cover-preview" class="admin-cover-preview" alt="Обложка" style="display: none;">
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label" for="admin-title-input">Название</label>
+                        <input type="text" id="admin-title-input" class="text-input" placeholder="Название книги" required>
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label" for="admin-author-input">Автор</label>
+                        <input type="text" id="admin-author-input" class="text-input" placeholder="Автор" required>
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label" for="admin-series-mode">Серия или одиночная</label>
+                        <select id="admin-series-mode" class="text-input select-input">
+                            <option value="standalone">Одиночная книга</option>
+                            <option value="series">Входит в серию</option>
+                        </select>
+                    </div>
+
+                    <div id="admin-series-fields" class="series-extra-row" style="display: none;">
+                        <input type="text" id="admin-series-name-input" class="text-input" placeholder="Название серии">
+                        <input type="text" id="admin-series-num-input" class="text-input" placeholder="Номер в серии (например, 1)">
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label" for="admin-gallery-input">Галерея (арты/картинки)</label>
+                        <input type="file" id="admin-gallery-input" class="file-input" accept="image/*" multiple>
+                        <div id="admin-gallery-preview" class="admin-gallery-preview-grid"></div>
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label" for="admin-tropes-input">Тропы (через запятую)</label>
+                        <input type="text" id="admin-tropes-input" class="text-input" placeholder="Например: мафия, брак по договоренности">
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label" for="admin-warnings-input">Предупреждения (через запятую)</label>
+                        <input type="text" id="admin-warnings-input" class="text-input" placeholder="Например: 18+, насилие">
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label" for="admin-annotation-input">Аннотация</label>
+                        <textarea
+                            id="admin-annotation-input"
+                            class="text-input admin-textarea"
+                            placeholder="Аннотация с сохранением абзацев..."
+                            rows="4"
+                        ></textarea>
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label" for="admin-book-file-input">Файл книги (необязательно для «Скоро появится»)</label>
+                        <input type="file" id="admin-book-file-input" class="file-input" accept=".epub,.fb2,.pdf,.txt,.doc,.docx">
+                        <p id="admin-book-file-name" class="file-meta-hint"></p>
+                    </div>
+
+                    <p id="admin-form-status" class="form-status" style="display: none;"></p>
+                    <button type="submit" id="admin-save-book-btn" class="primary-btn">Добавить книгу</button>
+                </form>
+            </div>
+
+            <div class="admin-card">
+                <h3 class="admin-sub-heading">Книги в приложении (<span id="admin-books-count">0</span>)</h3>
+                <div id="admin-books-list" class="admin-books-list"></div>
+            </div>
+        </section>
     </div>
 
-    <!-- МОДАЛЬНЫЕ ОКНА ОТЗЫВОВ -->
-    <div id="review-modal" class="modal-overlay" style="display: none;">
-        <div class="modal-content">
-            <h3 class="modal-title">Оценить книгу</h3>
-            <div class="stars-container" id="stars-container">
-                <span class="star" data-val="1"><svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></span>
-                <span class="star" data-val="2"><svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></span>
-                <span class="star" data-val="3"><svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></span>
-                <span class="star" data-val="4"><svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></span>
-                <span class="star" data-val="5"><svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></span>
-            </div>
-            <textarea id="review-text" class="review-textarea" placeholder="Напишите пару слов о книге... (необязательно)"></textarea>
-            <div class="modal-actions">
-                <button type="button" class="modal-btn cancel-btn" onclick="closeReviewModal()">Отмена</button>
-                <button type="button" class="modal-btn submit-btn" onclick="submitReview()">Отправить</button>
-            </div>
-        </div>
-    </div>
-
-    <div id="reviews-list-modal" class="modal-overlay" style="display: none;">
-        <div class="modal-content reviews-list-content">
-            <h3 class="modal-title">Отзывы читателей</h3>
-            <div id="reviews-list-container"></div>
-            <div class="modal-actions">
-                <button type="button" class="modal-btn cancel-btn" onclick="closeReviewsListModal()">Закрыть</button>
-            </div>
-        </div>
-    </div>
-
-    <script src="app.js?ver=81"></script>
+    <script src="app.js?ver=82"></script>
 </body>
 </html>
