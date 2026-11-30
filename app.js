@@ -50,6 +50,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const addBookForm = document.getElementById('add-book-form');
     const adminCoverInput = document.getElementById('admin-cover-input');
     const adminCoverPreview = document.getElementById('admin-cover-preview');
+    const adminGalleryInput = document.getElementById('admin-gallery-input');
+    const adminGalleryPreview = document.getElementById('admin-gallery-preview');
     const adminTitleInput = document.getElementById('admin-title-input');
     const adminAuthorInput = document.getElementById('admin-author-input');
     const adminSeriesMode = document.getElementById('admin-series-mode');
@@ -93,15 +95,16 @@ document.addEventListener('DOMContentLoaded', () => {
     let adminAddedBooks = [];
     let purchaseNotifications = [];
     let uploadedCoverDataUrl = '';
+    let uploadedGalleryImages = [];
     let uploadedBookFileName = '';
 
     let expandedBookIds = new Set();
+    let openGalleryBookIds = new Set();
     let openTropesBookIds = new Set();
     let openWarningsBookIds = new Set();
     let selectedBuyBookId = null;
     let timerInterval = null;
     let isAdminUnlocked = false;
-    let previousViewMode = 'locked';
 
     function loadJsonArray(key) {
         try {
@@ -314,6 +317,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     startAtRaw: rowData[startIdx] ? rowData[startIdx].trim() : '',
                     endAtRaw: rowData[endIdx] ? rowData[endIdx].trim() : '',
                     customCoverDataUrl: '',
+                    galleryImages: [],
                     bookFileName: ''
                 });
             }
@@ -359,6 +363,18 @@ document.addEventListener('DOMContentLoaded', () => {
         return rawStr.split(',').map(item => item.trim()).filter(Boolean);
     }
 
+    function renderGalleryPreviewThumbs() {
+        if (!adminGalleryPreview) return;
+        adminGalleryPreview.innerHTML = '';
+        uploadedGalleryImages.forEach((src) => {
+            const thumb = document.createElement('img');
+            thumb.className = 'admin-gallery-thumb';
+            thumb.src = src;
+            thumb.alt = 'Арт книги';
+            adminGalleryPreview.appendChild(thumb);
+        });
+    }
+
     function renderEarlyBooks(activeBooks) {
         if (!earlyBooksList) return;
         earlyBooksList.innerHTML = '';
@@ -372,6 +388,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         activeBooks.forEach((book) => {
             const isExpanded = expandedBookIds.has(book.id);
+            const isGalleryOpen = openGalleryBookIds.has(book.id);
             const isTropesOpen = openTropesBookIds.has(book.id);
             const isWarningsOpen = openWarningsBookIds.has(book.id);
 
@@ -422,6 +439,54 @@ document.addEventListener('DOMContentLoaded', () => {
             const detailsBox = document.createElement('div');
             detailsBox.className = isExpanded ? 'card-details-expand open' : 'card-details-expand';
 
+            // Блок Галерея
+            const galleryList = Array.isArray(book.galleryImages) ? book.galleryImages : [];
+            if (galleryList.length) {
+                const galleryBlock = document.createElement('div');
+                galleryBlock.className = 'detail-block';
+
+                const galleryTrigger = document.createElement('button');
+                galleryTrigger.type = 'button';
+                galleryTrigger.className = isGalleryOpen ? 'accordion-trigger-row open' : 'accordion-trigger-row';
+
+                const galleryHeading = document.createElement('h4');
+                galleryHeading.className = 'detail-heading';
+                galleryHeading.textContent = 'Галерея';
+
+                const galleryArrow = document.createElement('span');
+                galleryArrow.className = 'mini-arrow-circle';
+                galleryArrow.innerHTML = arrowRightSvg;
+
+                const galleryGrid = document.createElement('div');
+                galleryGrid.className = isGalleryOpen ? 'gallery-images-grid open' : 'gallery-images-grid';
+                galleryList.forEach((src) => {
+                    const artImg = document.createElement('img');
+                    artImg.className = 'gallery-art-img';
+                    artImg.src = src;
+                    artImg.alt = `Арт к книге ${book.title}`;
+                    galleryGrid.appendChild(artImg);
+                });
+
+                galleryTrigger.addEventListener('click', () => {
+                    if (openGalleryBookIds.has(book.id)) {
+                        openGalleryBookIds.delete(book.id);
+                        galleryTrigger.classList.remove('open');
+                        galleryGrid.classList.remove('open');
+                    } else {
+                        openGalleryBookIds.add(book.id);
+                        galleryTrigger.classList.add('open');
+                        galleryGrid.classList.add('open');
+                    }
+                });
+
+                galleryTrigger.appendChild(galleryHeading);
+                galleryTrigger.appendChild(galleryArrow);
+                galleryBlock.appendChild(galleryTrigger);
+                galleryBlock.appendChild(galleryGrid);
+                detailsBox.appendChild(galleryBlock);
+            }
+
+            // Блок Тропы
             const tropesList = splitCommaList(book.tropes);
             if (tropesList.length) {
                 const tropesBlock = document.createElement('div');
@@ -467,6 +532,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 detailsBox.appendChild(tropesBlock);
             }
 
+            // Блок Предупреждения
             const warningsList = splitCommaList(book.warnings);
             if (warningsList.length) {
                 const warningsBlock = document.createElement('div');
@@ -512,9 +578,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 detailsBox.appendChild(warningsBlock);
             }
 
+            // Блок Аннотация с разделительной черточкой сверху и сохранением абзацев
             if (book.annotation) {
                 const annBlock = document.createElement('div');
-                annBlock.className = 'detail-block';
+                annBlock.className = 'detail-block annotation-block';
 
                 const annHeading = document.createElement('h4');
                 annHeading.className = 'detail-heading';
@@ -823,7 +890,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Открытие модального окна пароля администратора
     if (adminToggleBtn && adminAuthModal) {
         adminToggleBtn.addEventListener('click', (event) => {
             event.stopPropagation();
@@ -923,6 +989,31 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    if (adminGalleryInput) {
+        adminGalleryInput.addEventListener('change', () => {
+            const files = adminGalleryInput.files ? Array.from(adminGalleryInput.files) : [];
+            uploadedGalleryImages = [];
+            renderGalleryPreviewThumbs();
+
+            if (!files.length) return;
+
+            let loadedCount = 0;
+            files.forEach((file) => {
+                const reader = new FileReader();
+                reader.onload = () => {
+                    if (typeof reader.result === 'string') {
+                        uploadedGalleryImages.push(reader.result);
+                    }
+                    loadedCount += 1;
+                    if (loadedCount === files.length) {
+                        renderGalleryPreviewThumbs();
+                    }
+                };
+                reader.readAsDataURL(file);
+            });
+        });
+    }
+
     if (adminBookFileInput) {
         adminBookFileInput.addEventListener('change', () => {
             const file = adminBookFileInput.files && adminBookFileInput.files[0];
@@ -975,6 +1066,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 startAtRaw: '',
                 endAtRaw: endDateValue,
                 customCoverDataUrl: uploadedCoverDataUrl,
+                galleryImages: [...uploadedGalleryImages],
                 bookFileName: uploadedBookFileName
             };
 
@@ -997,6 +1089,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                 tropes: newBook.tropes,
                                 warnings: newBook.warnings,
                                 annotation: newBook.annotation,
+                                galleryCount: newBook.galleryImages.length,
                                 bookFileName: newBook.bookFileName,
                                 earlyAccess: 'открыт',
                                 endAt: newBook.endAtRaw
@@ -1010,9 +1103,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
             addBookForm.reset();
             uploadedCoverDataUrl = '';
+            uploadedGalleryImages = [];
             uploadedBookFileName = '';
             if (adminSeriesFields) adminSeriesFields.style.display = 'none';
             if (adminCoverPreview) adminCoverPreview.style.display = 'none';
+            renderGalleryPreviewThumbs();
             if (adminBookFileName) adminBookFileName.textContent = '';
 
             setAdminFormStatus('Книга добавлена в ранний доступ.');
