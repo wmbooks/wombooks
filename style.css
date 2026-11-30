@@ -9,6 +9,7 @@
     --gray-text: #8E8E93;
     --pink-light-bg: #F8EBF0;
     --error-color: #C93B6B;
+    --card-radius: 16px;
 
     --space-sm: 10px;
     --space-lg: 20px;
@@ -17,8 +18,7 @@
 body.dark-theme {
     --bg-color: #121212;
     --card-bg: #1E1E1E;
-    --main-pink: #D673AB;
-    --shadow-pink: #D673AB;
+    --shadow-pink: var(--main-pink);
     --text-dark: #E0E0E0;
     --border-light: #333333;
     --gray-bg: #2C2C2C;
@@ -36,7 +36,8 @@ body.dark-theme {
 body {
     background-color: var(--bg-color);
     color: var(--text-dark);
-    font-family: 'Public Sans', sans-serif;
+    font-family: 'Involve', sans-serif;
+    font-weight: 400;
     -webkit-tap-highlight-color: transparent;
 }
 
@@ -44,13 +45,16 @@ h1,
 h2,
 h3,
 h4,
+.gate-title,
+.section-title,
 .book-title,
 .details-title,
 .detail-heading,
 .profile-name,
 .admin-heading,
 .admin-sub-heading {
-    font-family: 'Playfair', Georgia, serif;
+    font-family: 'Playfair Display SC', Georgia, serif;
+    font-weight: 400;
 }
 
 .toast {
@@ -64,9 +68,8 @@ h4,
     border-radius: 24px;
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
     border: 1.2px solid var(--border-light);
-    font-family: 'Public Sans', sans-serif;
+    font-family: 'Involve', sans-serif;
     font-size: 13px;
-    font-weight: 500;
     text-align: center;
     z-index: 2000;
     transition: top 0.35s ease;
@@ -123,9 +126,39 @@ body.dark-theme .top-header {
     width: 100%;
     background-color: var(--card-bg);
     border: 1.2px solid var(--border-light);
-    border-radius: 16px;
+    border-radius: var(--card-radius);
     padding: 24px 18px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.gate-hero-block {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    margin-bottom: 18px;
+}
+
+.gate-hero-image {
+    width: 112px;
+    aspect-ratio: 1 / 1.35;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1.2px solid var(--border-light);
+    background-color: var(--pink-light-bg);
+    margin-bottom: 12px;
+}
+
+.gate-title {
+    font-size: 24px;
+    color: var(--main-pink);
+    margin-bottom: 6px;
+}
+
+.gate-subtitle {
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--gray-text);
 }
 
 .gate-form {
@@ -141,7 +174,7 @@ body.dark-theme .top-header {
     border-radius: 24px;
     background-color: var(--bg-color);
     color: var(--text-dark);
-    font-family: 'Public Sans', sans-serif;
+    font-family: 'Involve', sans-serif;
     font-size: 13px;
     outline: none;
 }
@@ -167,9 +200,8 @@ body.dark-theme .top-header {
     border-radius: 24px;
     background-color: var(--main-pink);
     color: #FFFFFF;
-    font-family: 'Public Sans', sans-serif;
+    font-family: 'Involve', sans-serif;
     font-size: 13px;
-    font-weight: 500;
     cursor: pointer;
 }
 
@@ -179,9 +211,8 @@ body.dark-theme .top-header {
     border-radius: 24px;
     background-color: transparent;
     color: var(--main-pink);
-    font-family: 'Public Sans', sans-serif;
+    font-family: 'Involve', sans-serif;
     font-size: 12px;
-    font-weight: 500;
     cursor: pointer;
 }
 
@@ -204,7 +235,7 @@ body.dark-theme .top-header {
     border: 1.2px solid var(--border-light);
     border-radius: 24px;
     background-color: var(--card-bg);
-    font-family: 'Public Sans', sans-serif;
+    font-family: 'Involve', sans-serif;
     font-size: 13px;
     color: var(--text-dark);
     outline: none;
@@ -245,9 +276,7 @@ body.dark-theme .top-header {
 }
 
 .section-title {
-    font-family: 'Public Sans', sans-serif;
-    font-size: 14px;
-    font-weight: 600;
+    font-size: 16px;
     color: var(--text-dark);
 }
 
@@ -267,7 +296,7 @@ body.dark-theme .top-header {
     border-radius: 24px;
     background: var(--card-bg);
     color: var(--gray-text);
-    font-family: 'Public Sans', sans-serif;
+    font-family: 'Involve', sans-serif;
     font-size: 12px;
     white-space: nowrap;
     cursor: pointer;
@@ -289,7 +318,7 @@ body.dark-theme .top-header {
 .book-tile-card {
     background-color: var(--card-bg);
     border: 1.2px solid var(--border-light);
-    border-radius: 16px;
+    border-radius: var(--card-radius);
     padding: 6px;
     display: flex;
     align-items: flex-start;
@@ -332,7 +361,6 @@ body.dark-theme .top-header {
 .tile-series {
     width: 100%;
     font-size: 8px;
-    font-weight: 500;
     color: var(--main-pink);
     line-height: 1.2;
     white-space: nowrap;
@@ -343,7 +371,6 @@ body.dark-theme .top-header {
 .tile-title {
     width: 100%;
     font-size: 11px;
-    font-weight: 600;
     color: var(--text-dark);
     line-height: 1.15;
     display: -webkit-box;
@@ -384,7 +411,7 @@ body.dark-theme .top-header {
 /* ПРОФИЛЬ */
 .profile-card {
     background-color: var(--card-bg);
-    border-radius: 16px;
+    border-radius: var(--card-radius);
     padding: var(--space-lg);
     margin-bottom: var(--space-lg);
     border: 1.2px solid var(--border-light);
@@ -420,7 +447,6 @@ body.dark-theme .top-header {
 .profile-name {
     font-size: 18px;
     color: var(--text-dark);
-    font-weight: 600;
 }
 
 .profile-status {
@@ -447,7 +473,7 @@ body.dark-theme .top-header {
     padding: 14px;
     margin-bottom: var(--space-lg);
     border: 1.2px solid var(--border-light);
-    border-radius: 16px;
+    border-radius: var(--card-radius);
     background-color: var(--card-bg);
     align-items: flex-start;
 }
@@ -465,8 +491,9 @@ body.dark-theme .top-header {
 .disclaimer-text {
     font-size: 11px;
     color: var(--gray-text);
-    line-height: 1.4;
+    line-height: 1.45;
     text-align: justify;
+    white-space: pre-line;
 }
 
 /* ОСТРОВОК НАВИГАЦИИ */
@@ -504,7 +531,7 @@ body.dark-theme .floating-nav {
 }
 .nav-text {
     font-size: 10px;
-    font-weight: 600;
+    font-family: 'Involve', sans-serif;
 }
 .nav-icon svg {
     width: 22px;
@@ -537,9 +564,8 @@ body.dark-theme .floating-nav {
     background: transparent;
     border: none;
     color: var(--shadow-pink);
-    font-family: 'Public Sans', sans-serif;
+    font-family: 'Involve', sans-serif;
     font-size: 14px;
-    font-weight: 500;
     cursor: pointer;
     display: flex;
     align-items: center;
@@ -587,7 +613,6 @@ body.dark-theme .floating-nav {
 .details-series {
     color: var(--main-pink);
     font-size: 12px;
-    font-weight: 500;
     text-align: center;
 }
 
@@ -596,7 +621,6 @@ body.dark-theme .floating-nav {
     color: var(--text-dark);
     text-align: center;
     margin-bottom: 6px;
-    font-weight: 600;
 }
 
 .details-author {
@@ -626,7 +650,6 @@ body.dark-theme .floating-nav {
 
 .detail-heading {
     font-size: 18px;
-    font-weight: 600;
     color: var(--text-dark);
     text-align: center;
 }
@@ -666,7 +689,6 @@ body.dark-theme .floating-nav {
     background-color: transparent;
     color: var(--gray-text);
     font-size: 12px;
-    font-weight: 500;
 }
 
 .gallery-images-grid {
@@ -733,9 +755,8 @@ body.dark-theme .floating-nav {
     background-color: var(--main-pink);
     color: #FFFFFF;
     border-radius: 24px;
-    font-family: 'Public Sans', sans-serif;
+    font-family: 'Involve', sans-serif;
     font-size: 13px;
-    font-weight: 500;
     border: none;
     cursor: pointer;
 }
@@ -752,9 +773,8 @@ body.dark-theme .floating-nav {
     border-radius: 24px;
     background-color: transparent;
     color: var(--main-pink);
-    font-family: 'Public Sans', sans-serif;
+    font-family: 'Involve', sans-serif;
     font-size: 12px;
-    font-weight: 500;
     cursor: pointer;
     white-space: nowrap;
 }
@@ -769,7 +789,7 @@ body.dark-theme .floating-nav {
 /* АВТОРЫ И СЕРИИ */
 .author-item {
     background: var(--card-bg);
-    border-radius: 16px;
+    border-radius: var(--card-radius);
     border: 1.2px solid var(--border-light);
     margin-bottom: var(--space-sm);
     overflow: hidden;
@@ -781,7 +801,6 @@ body.dark-theme .floating-nav {
     align-items: center;
     padding: 14px 18px;
     font-size: 14px;
-    font-weight: 600;
     cursor: pointer;
 }
 
@@ -800,4 +819,165 @@ body.dark-theme .floating-nav {
 
 .author-item.open .author-header {
     background-color: var(--main-pink);
-    color: #FFFFFF
+    color: #FFFFFF;
+}
+
+.author-item.open .author-header .round-arrow {
+    border-color: #FFFFFF;
+    color: #FFFFFF;
+    transform: rotate(90deg);
+}
+
+.author-series-list {
+    display: none;
+    flex-direction: column;
+    padding: 12px 14px;
+    gap: var(--space-sm);
+}
+
+.author-item.open .author-series-list {
+    display: flex;
+}
+
+.series-item {
+    display: flex;
+    flex-direction: column;
+}
+
+.series-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 14px;
+    font-size: 13px;
+    cursor: pointer;
+    background-color: var(--bg-color);
+    border-radius: var(--card-radius);
+    border: 1.2px solid var(--border-light);
+}
+
+.series-item.open .series-header {
+    border-color: var(--main-pink);
+}
+
+.series-item.open .series-header .round-arrow {
+    transform: rotate(90deg);
+    color: var(--shadow-pink);
+    border-color: var(--shadow-pink);
+}
+
+.series-books-grid {
+    display: none;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    padding: 12px 0 4px 0;
+}
+
+.series-item.open .series-books-grid {
+    display: grid;
+}
+
+.authors-divider {
+    height: 1px;
+    background-color: var(--border-light);
+    margin: 6px 0 14px 0;
+}
+
+/* ПАНЕЛЬ АДМИНИСТРАТОРА */
+.admin-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.admin-top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.admin-heading {
+    font-size: 20px;
+    color: var(--main-pink);
+}
+
+.admin-tabs-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.admin-tab-content {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.admin-sub-heading {
+    font-size: 16px;
+    color: var(--text-dark);
+    margin-bottom: 12px;
+}
+
+.admin-card {
+    background-color: var(--card-bg);
+    border: 1.2px solid var(--border-light);
+    border-radius: var(--card-radius);
+    padding: 16px;
+}
+
+.edit-mode-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 16px;
+    background-color: var(--pink-light-bg);
+    margin-bottom: 14px;
+}
+
+.edit-mode-text {
+    font-size: 12px;
+    color: var(--main-pink);
+}
+
+.mini-btn {
+    padding: 6px 12px;
+    font-size: 11px;
+}
+
+.admin-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.field-label {
+    font-size: 12px;
+    color: var(--text-dark);
+}
+
+.series-extra-row {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.admin-textarea {
+    border-radius: 16px;
+    min-height: 84px;
+    resize: vertical;
+}
+
+.file-input {
+    font-size: 12px;
+    color: var(--text-dark);
+}
