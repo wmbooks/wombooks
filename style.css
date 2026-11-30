@@ -419,6 +419,20 @@ h4,
     padding: 12px 20px;
 }
 
+.upcoming-status-btn {
+    width: 100%;
+    padding: 12px 20px;
+    border: 1.2px solid var(--border-color);
+    border-radius: 24px;
+    background-color: var(--pink-light-bg);
+    color: var(--gray-text);
+    font-family: 'Public Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    text-align: center;
+    cursor: default;
+}
+
 .empty-catalog-msg {
     text-align: center;
     font-size: 12px;
@@ -720,6 +734,12 @@ h4,
 .notif-copy-btn {
     background-color: transparent;
     color: var(--main-pink);
+}
+
+.notif-delete-btn {
+    background-color: transparent;
+    border-color: var(--error-color);
+    color: var(--error-color);
 }
 
 /* Модальные окна */
