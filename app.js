@@ -17,6 +17,31 @@ document.addEventListener('DOMContentLoaded', () => {
     const ADMIN_PASSWORD = 'wmadmin';
     const CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQofE7L59iFriQgwIJ-P0MclqfZ2QhBHR-zbk6FgaaZ7VSJ_dmtv823zjZkXBRWDodnCJ11B_Pa1oPc/pub?output=csv';
 
+    const TYPO_TARGETS = [
+        { id: 'gateTitle', label: 'Заголовок входа', fsVar: '--fs-gate-title', fwVar: '--fw-gate-title', taVar: '--ta-gate-title', defaultFs: 24, defaultFw: '400', defaultTa: 'center' },
+        { id: 'gateSubtitle', label: 'Подтекст входа', fsVar: '--fs-gate-subtitle', fwVar: '--fw-gate-subtitle', taVar: '--ta-gate-subtitle', defaultFs: 13, defaultFw: '400', defaultTa: 'center' },
+        { id: 'sectionTitle', label: 'Заголовки блоков главной', fsVar: '--fs-section-title', fwVar: '--fw-section-title', taVar: '--ta-section-title', defaultFs: 16, defaultFw: '400', defaultTa: 'left' },
+        { id: 'disclaimer', label: 'Текст дисклеймера', fsVar: '--fs-disclaimer', fwVar: '--fw-disclaimer', taVar: '--ta-disclaimer', defaultFs: 11, defaultFw: '400', defaultTa: 'justify' },
+        { id: 'bookTitle', label: 'Название в карточке книги', fsVar: '--fs-book-title', fwVar: '--fw-book-title', taVar: '--ta-book-title', defaultFs: 11, defaultFw: '400', defaultTa: 'center' },
+        { id: 'bookAuthor', label: 'Автор в карточке книги', fsVar: '--fs-book-author', fwVar: '--fw-book-author', taVar: '--ta-book-author', defaultFs: 9, defaultFw: '400', defaultTa: 'center' },
+        { id: 'detailsTitle', label: 'Название на странице книги', fsVar: '--fs-details-title', fwVar: '--fw-details-title', taVar: '--ta-details-title', defaultFs: 22, defaultFw: '400', defaultTa: 'center' },
+        { id: 'detailsAuthor', label: 'Автор на странице книги', fsVar: '--fs-details-author', fwVar: '--fw-details-author', taVar: '--ta-details-author', defaultFs: 12, defaultFw: '400', defaultTa: 'center' },
+        { id: 'detailHeading', label: 'Заголовки внутри книги', fsVar: '--fs-detail-heading', fwVar: '--fw-detail-heading', taVar: '--ta-detail-heading', defaultFs: 18, defaultFw: '400', defaultTa: 'center' },
+        { id: 'annotation', label: 'Текст аннотации', fsVar: '--fs-annotation', fwVar: '--fw-annotation', taVar: '--ta-annotation', defaultFs: 12, defaultFw: '400', defaultTa: 'justify' }
+    ];
+
+    function buildDefaultTypo() {
+        const obj = {};
+        TYPO_TARGETS.forEach((t) => {
+            obj[t.id] = {
+                fontSize: t.defaultFs,
+                fontWeight: t.defaultFw,
+                textAlign: t.defaultTa
+            };
+        });
+        return obj;
+    }
+
     const DEFAULT_APPEARANCE = {
         gateImage: '',
         gateTitle: 'WOMBOOKS',
@@ -30,19 +55,15 @@ document.addEventListener('DOMContentLoaded', () => {
         disclaimerText: 'Данное сообщество, как и все материалы в нем, не преследует за собой коммерческой выгоды.\nЛюбая публикация материалов без ссылки на телеграм-канал переводчика строго запрещена.',
         filterAuthorsLabel: 'Авторы',
         filterStandalonesLabel: 'Одиночные',
-        profileName: 'Читатель',
-        profileStatus: 'Активный доступ',
-        tabSavedLabel: 'Сохранено',
-        tabReadLabel: 'Прочитано',
         backBtnLabel: 'Назад',
         downloadBtnLabel: 'Скачать',
         markReadBtnLabel: 'Прочитано',
         translationNote: 'Книга находится в переводе и пока недоступна для скачивания.',
         navHomeLabel: 'Главная',
         navAllLabel: 'Все',
-        navProfileLabel: 'Профиль',
         homeOrder: ['recent', 'upcoming'],
         detailsOrder: ['gallery', 'tropes', 'warnings', 'annotation'],
+        typo: buildDefaultTypo(),
         accentColor: '#D673AB',
         cardBg: '#FFFFFF',
         borderColor: '#F0F0F0',
@@ -128,18 +149,39 @@ document.addEventListener('DOMContentLoaded', () => {
             const detailsOrder = Array.isArray(parsed.detailsOrder) && parsed.detailsOrder.length === 4
                 ? parsed.detailsOrder
                 : [...DEFAULT_APPEARANCE.detailsOrder];
+            const mergedTypo = buildDefaultTypo();
+            if (parsed.typo && typeof parsed.typo === 'object') {
+                TYPO_TARGETS.forEach((t) => {
+                    if (parsed.typo[t.id] && typeof parsed.typo[t.id] === 'object') {
+                        mergedTypo[t.id] = {
+                            fontSize: Number(parsed.typo[t.id].fontSize) || t.defaultFs,
+                            fontWeight: String(parsed.typo[t.id].fontWeight || t.defaultFw),
+                            textAlign: String(parsed.typo[t.id].textAlign || t.defaultTa)
+                        };
+                    }
+                });
+            }
             return {
                 ...DEFAULT_APPEARANCE,
                 ...(parsed && typeof parsed === 'object' ? parsed : {}),
                 homeOrder,
-                detailsOrder
+                detailsOrder,
+                typo: mergedTypo
             };
         } catch (e) {
-            return { ...DEFAULT_APPEARANCE };
+            return {
+                ...DEFAULT_APPEARANCE,
+                homeOrder: [...DEFAULT_APPEARANCE.homeOrder],
+                detailsOrder: [...DEFAULT_APPEARANCE.detailsOrder],
+                typo: buildDefaultTypo()
+            };
         }
     }
 
     let appearance = loadAppearanceSettings();
+
+    const headerCenterControls = document.getElementById('header-center-controls');
+    const headerThemeBtn = document.getElementById('header-theme-btn');
 
     const gateHeroImage = document.getElementById('gate-hero-image');
     const gateTitleEl = document.getElementById('gate-title');
@@ -150,9 +192,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const detailsBackLabelEl = document.getElementById('details-back-label');
     const navHomeLabelEl = document.getElementById('nav-home-label');
     const navAllLabelEl = document.getElementById('nav-all-label');
-    const navProfileLabelEl = document.getElementById('nav-profile-label');
-    const profileDisplayNameEl = document.getElementById('profile-display-name');
-    const profileStatusTextEl = document.getElementById('profile-status-text');
 
     const cfgGateImageFile = document.getElementById('cfg-gate-image-file');
     const cfgGateImageUrl = document.getElementById('cfg-gate-image-url');
@@ -169,17 +208,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const cfgDisclaimerText = document.getElementById('cfg-disclaimer-text');
     const cfgFilterAuthorsLabel = document.getElementById('cfg-filter-authors-label');
     const cfgFilterStandalonesLabel = document.getElementById('cfg-filter-standalones-label');
-    const cfgProfileName = document.getElementById('cfg-profile-name');
-    const cfgProfileStatus = document.getElementById('cfg-profile-status');
-    const cfgTabSavedLabel = document.getElementById('cfg-tab-saved-label');
-    const cfgTabReadLabel = document.getElementById('cfg-tab-read-label');
     const cfgBackBtnLabel = document.getElementById('cfg-back-btn-label');
     const cfgDownloadBtnLabel = document.getElementById('cfg-download-btn-label');
     const cfgMarkReadBtnLabel = document.getElementById('cfg-mark-read-btn-label');
     const cfgTranslationNote = document.getElementById('cfg-translation-note');
     const cfgNavHomeLabel = document.getElementById('cfg-nav-home-label');
     const cfgNavAllLabel = document.getElementById('cfg-nav-all-label');
-    const cfgNavProfileLabel = document.getElementById('cfg-nav-profile-label');
+    const adminTypoControls = document.getElementById('admin-typo-controls');
     const adminHomeOrderList = document.getElementById('admin-home-order-list');
     const adminDetailsOrderList = document.getElementById('admin-details-order-list');
 
@@ -195,10 +230,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const adminAppearanceStatus = document.getElementById('admin-appearance-status');
     const resetAppearanceBtn = document.getElementById('reset-appearance-btn');
 
-    const adminLivePreviewBox = document.getElementById('admin-live-preview-box');
-    const previewModeCardBtn = document.getElementById('preview-mode-card');
-    const previewModeGateBtn = document.getElementById('preview-mode-gate');
-    let previewMode = 'card';
+    const openFullscreenPreviewBtn = document.getElementById('open-fullscreen-preview-btn');
+    const fullscreenPreviewOverlay = document.getElementById('fullscreen-preview-overlay');
+    const fullscreenPreviewStage = document.getElementById('fullscreen-preview-stage');
+    const closeFullscreenPreviewBtn = document.getElementById('close-fullscreen-preview-btn');
+    const fsScreenHomeBtn = document.getElementById('fs-screen-home');
+    const fsScreenDetailsBtn = document.getElementById('fs-screen-details');
+    const fsScreenGateBtn = document.getElementById('fs-screen-gate');
+    let fsPreviewScreen = 'home';
 
     function isValidHex(val) {
         return /^#[0-9A-Fa-f]{6}$/.test(String(val || '').trim());
@@ -209,10 +248,25 @@ document.addEventListener('DOMContentLoaded', () => {
     const mainSearchInput = document.getElementById('main-search-input');
     const filterAuthorsBtn = document.getElementById('filter-authors');
     const filterStandalonesBtn = document.getElementById('filter-standalones');
-    const tabSavedBtn = document.getElementById('tab-saved');
-    const tabReadBtn = document.getElementById('tab-read');
     const detailsDownloadBtn = document.getElementById('details-download');
     const detailsMarkReadBtn = document.getElementById('details-mark-read-btn');
+
+    function applyTypographyVars() {
+        TYPO_TARGETS.forEach((target) => {
+            const cfg = (appearance.typo && appearance.typo[target.id]) || {
+                fontSize: target.defaultFs,
+                fontWeight: target.defaultFw,
+                textAlign: target.defaultTa
+            };
+            const fs = Math.min(40, Math.max(8, Number(cfg.fontSize) || target.defaultFs));
+            const fw = ['400', '500', '600', '700'].includes(String(cfg.fontWeight)) ? String(cfg.fontWeight) : target.defaultFw;
+            const ta = ['left', 'center', 'right', 'justify'].includes(String(cfg.textAlign)) ? String(cfg.textAlign) : target.defaultTa;
+
+            document.documentElement.style.setProperty(target.fsVar, `${fs}px`);
+            document.documentElement.style.setProperty(target.fwVar, fw);
+            document.documentElement.style.setProperty(target.taVar, ta);
+        });
+    }
 
     function applyAppearanceToUI() {
         const accent = isValidHex(appearance.accentColor) ? appearance.accentColor.trim() : DEFAULT_APPEARANCE.accentColor;
@@ -227,6 +281,7 @@ document.addEventListener('DOMContentLoaded', () => {
         document.documentElement.style.setProperty('--border-light', borderVal);
         document.documentElement.style.setProperty('--card-radius', `${cardRad}px`);
         document.documentElement.style.setProperty('--btn-radius', `${btnRad}px`);
+        applyTypographyVars();
 
         if (gateTitleEl) {
             gateTitleEl.textContent = appearance.gateTitle || '';
@@ -254,15 +309,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (mainSearchInput) mainSearchInput.placeholder = appearance.searchPlaceholder || DEFAULT_APPEARANCE.searchPlaceholder;
         if (filterAuthorsBtn) filterAuthorsBtn.textContent = appearance.filterAuthorsLabel || DEFAULT_APPEARANCE.filterAuthorsLabel;
         if (filterStandalonesBtn) filterStandalonesBtn.textContent = appearance.filterStandalonesLabel || DEFAULT_APPEARANCE.filterStandalonesLabel;
-        if (profileDisplayNameEl) profileDisplayNameEl.textContent = appearance.profileName || DEFAULT_APPEARANCE.profileName;
-        if (profileStatusTextEl) profileStatusTextEl.textContent = appearance.profileStatus || DEFAULT_APPEARANCE.profileStatus;
-        if (tabSavedBtn) tabSavedBtn.textContent = appearance.tabSavedLabel || DEFAULT_APPEARANCE.tabSavedLabel;
-        if (tabReadBtn) tabReadBtn.textContent = appearance.tabReadLabel || DEFAULT_APPEARANCE.tabReadLabel;
         if (detailsBackLabelEl) detailsBackLabelEl.textContent = appearance.backBtnLabel || DEFAULT_APPEARANCE.backBtnLabel;
         if (detailsTranslationNoteEl) detailsTranslationNoteEl.textContent = appearance.translationNote || DEFAULT_APPEARANCE.translationNote;
         if (navHomeLabelEl) navHomeLabelEl.textContent = appearance.navHomeLabel || DEFAULT_APPEARANCE.navHomeLabel;
         if (navAllLabelEl) navAllLabelEl.textContent = appearance.navAllLabel || DEFAULT_APPEARANCE.navAllLabel;
-        if (navProfileLabelEl) navProfileLabelEl.textContent = appearance.navProfileLabel || DEFAULT_APPEARANCE.navProfileLabel;
 
         if (disclaimerTextContentEl) {
             const lines = String(appearance.disclaimerText || '').split('\n').filter(l => l.trim() !== '');
@@ -274,7 +324,93 @@ document.addEventListener('DOMContentLoaded', () => {
         if (typeof renderHomeSections === 'function') renderHomeSections();
         if (typeof updateDetailsReadState === 'function') updateDetailsReadState();
         renderOrderControls();
-        renderAdminLivePreview();
+        if (fullscreenPreviewOverlay && fullscreenPreviewOverlay.style.display === 'flex') {
+            renderFullscreenPreview();
+        }
+    }
+
+    function renderTypographyControls() {
+        if (!adminTypoControls) return;
+        adminTypoControls.innerHTML = '';
+
+        TYPO_TARGETS.forEach((target) => {
+            const cfg = (appearance.typo && appearance.typo[target.id]) || {
+                fontSize: target.defaultFs,
+                fontWeight: target.defaultFw,
+                textAlign: target.defaultTa
+            };
+
+            const card = document.createElement('div');
+            card.className = 'typo-item-card';
+
+            const title = document.createElement('p');
+            title.className = 'typo-item-title';
+            title.textContent = target.label;
+
+            const row = document.createElement('div');
+            row.className = 'typo-fields-row';
+
+            const sizeInput = document.createElement('input');
+            sizeInput.type = 'number';
+            sizeInput.min = '8';
+            sizeInput.max = '40';
+            sizeInput.className = 'text-input';
+            sizeInput.value = String(cfg.fontSize);
+            sizeInput.title = 'Размер шрифта (px)';
+
+            const weightSelect = document.createElement('select');
+            weightSelect.className = 'text-input select-input';
+            [
+                { v: '400', t: 'Обычный' },
+                { v: '500', t: 'Средний' },
+                { v: '600', t: 'Полужирный' },
+                { v: '700', t: 'Жирный' }
+            ].forEach((opt) => {
+                const o = document.createElement('option');
+                o.value = opt.v;
+                o.textContent = opt.t;
+                if (String(cfg.fontWeight) === opt.v) o.selected = true;
+                weightSelect.appendChild(o);
+            });
+
+            const alignSelect = document.createElement('select');
+            alignSelect.className = 'text-input select-input';
+            [
+                { v: 'left', t: 'Слева' },
+                { v: 'center', t: 'По центру' },
+                { v: 'right', t: 'Справа' },
+                { v: 'justify', t: 'По ширине' }
+            ].forEach((opt) => {
+                const o = document.createElement('option');
+                o.value = opt.v;
+                o.textContent = opt.t;
+                if (String(cfg.textAlign) === opt.v) o.selected = true;
+                alignSelect.appendChild(o);
+            });
+
+            const updateLive = () => {
+                appearance.typo[target.id] = {
+                    fontSize: Number(sizeInput.value) || target.defaultFs,
+                    fontWeight: weightSelect.value,
+                    textAlign: alignSelect.value
+                };
+                applyTypographyVars();
+                if (fullscreenPreviewOverlay && fullscreenPreviewOverlay.style.display === 'flex') {
+                    renderFullscreenPreview();
+                }
+            };
+
+            sizeInput.addEventListener('input', updateLive);
+            weightSelect.addEventListener('change', updateLive);
+            alignSelect.addEventListener('change', updateLive);
+
+            row.appendChild(sizeInput);
+            row.appendChild(weightSelect);
+            row.appendChild(alignSelect);
+            card.appendChild(title);
+            card.appendChild(row);
+            adminTypoControls.appendChild(card);
+        });
     }
 
     function syncAppearanceFormInputs() {
@@ -289,17 +425,12 @@ document.addEventListener('DOMContentLoaded', () => {
         if (cfgDisclaimerText) cfgDisclaimerText.value = appearance.disclaimerText || '';
         if (cfgFilterAuthorsLabel) cfgFilterAuthorsLabel.value = appearance.filterAuthorsLabel || '';
         if (cfgFilterStandalonesLabel) cfgFilterStandalonesLabel.value = appearance.filterStandalonesLabel || '';
-        if (cfgProfileName) cfgProfileName.value = appearance.profileName || '';
-        if (cfgProfileStatus) cfgProfileStatus.value = appearance.profileStatus || '';
-        if (cfgTabSavedLabel) cfgTabSavedLabel.value = appearance.tabSavedLabel || '';
-        if (cfgTabReadLabel) cfgTabReadLabel.value = appearance.tabReadLabel || '';
         if (cfgBackBtnLabel) cfgBackBtnLabel.value = appearance.backBtnLabel || '';
         if (cfgDownloadBtnLabel) cfgDownloadBtnLabel.value = appearance.downloadBtnLabel || '';
         if (cfgMarkReadBtnLabel) cfgMarkReadBtnLabel.value = appearance.markReadBtnLabel || '';
         if (cfgTranslationNote) cfgTranslationNote.value = appearance.translationNote || '';
         if (cfgNavHomeLabel) cfgNavHomeLabel.value = appearance.navHomeLabel || '';
         if (cfgNavAllLabel) cfgNavAllLabel.value = appearance.navAllLabel || '';
-        if (cfgNavProfileLabel) cfgNavProfileLabel.value = appearance.navProfileLabel || '';
 
         const accent = isValidHex(appearance.accentColor) ? appearance.accentColor : DEFAULT_APPEARANCE.accentColor;
         const cardBg = isValidHex(appearance.cardBg) ? appearance.cardBg : DEFAULT_APPEARANCE.cardBg;
@@ -325,6 +456,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 cfgGateImagePreview.style.display = 'none';
             }
         }
+        renderTypographyControls();
         renderOrderControls();
     }
 
@@ -423,15 +555,16 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const savedTheme = localStorage.getItem('wombooks_theme');
-    const themeBtn = document.getElementById('theme-btn');
     const isDarkInitial = savedTheme === 'dark';
+
+    function syncThemeIcons(isDark) {
+        if (headerThemeBtn) headerThemeBtn.innerHTML = isDark ? sunSvg : moonSvg;
+    }
 
     if (isDarkInitial) {
         document.body.classList.add('dark-theme');
-        if (themeBtn) themeBtn.innerHTML = sunSvg;
-    } else {
-        if (themeBtn) themeBtn.innerHTML = moonSvg;
     }
+    syncThemeIcons(isDarkInitial);
 
     if (tg && tg.setHeaderColor) tg.setHeaderColor(isDarkInitial ? '#121212' : '#FFFFFF');
     if (tg && tg.setBackgroundColor) tg.setBackgroundColor(isDarkInitial ? '#121212' : '#FFFFFF');
@@ -451,7 +584,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const pageHome = document.getElementById('page-home');
     const pageAll = document.getElementById('page-all');
-    const pageProfile = document.getElementById('page-profile');
     const pageDetails = document.getElementById('page-book-details');
     const bottomNav = document.getElementById('bottom-nav');
 
@@ -459,9 +591,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const filterStandalones = document.getElementById('filter-standalones');
     const navHome = document.getElementById('nav-home');
     const navAll = document.getElementById('nav-all');
-    const navProfile = document.getElementById('nav-profile');
-    const tabSaved = document.getElementById('tab-saved');
-    const tabRead = document.getElementById('tab-read');
 
     const exitAdminBtn = document.getElementById('exit-admin-btn');
     const adminTabBooks = document.getElementById('admin-tab-books');
@@ -497,7 +626,6 @@ document.addEventListener('DOMContentLoaded', () => {
     let allBooks = [];
     let savedBookIds = JSON.parse(localStorage.getItem(SAVED_STORE_KEY)) || [];
     let readBookIds = JSON.parse(localStorage.getItem(READ_STORE_KEY)) || [];
-    let currentProfileTab = 'saved';
     let currentOpenBookId = null;
     let editingBookId = null;
     let uploadedCoverDataUrl = '';
@@ -536,6 +664,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (mainLibrary) mainLibrary.style.display = 'none';
         if (adminPanel) adminPanel.style.display = 'none';
 
+        if (headerCenterControls) {
+            headerCenterControls.style.display = mode === 'reader' ? 'inline-flex' : 'none';
+        }
+
         if (mode === 'reader') {
             if (mainLibrary) mainLibrary.style.display = 'block';
             ensureCatalogReady();
@@ -544,7 +676,6 @@ document.addEventListener('DOMContentLoaded', () => {
             syncAppearanceFormInputs();
             ensureCatalogReady().then(() => {
                 renderAdminBooksList();
-                renderAdminLivePreview();
             });
         } else {
             if (authGate) authGate.style.display = 'flex';
@@ -604,14 +735,12 @@ document.addEventListener('DOMContentLoaded', () => {
             catalogLoaded = true;
             renderHomeSections();
             renderAuthorsList();
-            renderProfileBooks();
             return;
         }
 
         if (catalogLoaded) {
             renderHomeSections();
             renderAuthorsList();
-            renderProfileBooks();
             return;
         }
 
@@ -628,7 +757,6 @@ document.addEventListener('DOMContentLoaded', () => {
         catalogLoaded = true;
         renderHomeSections();
         renderAuthorsList();
-        renderProfileBooks();
     }
 
     function getCoverSrc(book) {
@@ -665,9 +793,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const iconHtml = isSaved ? heartFilled : heartEmpty;
         const coverClass = isRead ? 'tile-cover-img read-opacity' : 'tile-cover-img';
         const seriesText = formatSeriesLabel(book);
-        const statusSubtext = isUpcoming
+        const statusText = isUpcoming
             ? '<span class="tile-status-tag">Скоро появится</span>'
-            : (isRead ? '<span class="tile-status-tag">Прочитано</span>' : '');
+            : (isRead ? '<span class="tile-status-tag">Прочитано</span>' : '<span></span>');
 
         return `
             <div class="book-tile-card" onclick="openBook('${book.id}')">
@@ -683,13 +811,15 @@ document.addEventListener('DOMContentLoaded', () => {
                     <p class="tile-series">${seriesText}</p>
                     <h3 class="tile-title">${book.title || '—'}</h3>
                     <p class="tile-author">${book.author || '—'}</p>
-                    ${statusSubtext}
-                    <button
-                        type="button"
-                        class="tile-fav-btn"
-                        onclick="toggleSaveFromCard(event, this, '${book.id}')"
-                        aria-label="Сохранить"
-                    >${iconHtml}</button>
+                    <div class="tile-footer-row">
+                        ${statusText}
+                        <button
+                            type="button"
+                            class="tile-fav-btn"
+                            onclick="toggleSaveFromCard(event, this, '${book.id}')"
+                            aria-label="Сохранить"
+                        >${iconHtml}</button>
+                    </div>
                 </div>
             </div>
         `;
@@ -834,28 +964,6 @@ document.addEventListener('DOMContentLoaded', () => {
         renderBooksGrid3(standalones.slice().reverse(), standalonesContainer, 'Одиночных книг пока нет.');
     }
 
-    window.selectProfileTab = function(tab) {
-        currentProfileTab = tab;
-        if (tab === 'saved') {
-            tabSaved.classList.add('active-filter');
-            tabRead.classList.remove('active-filter');
-        } else {
-            tabRead.classList.add('active-filter');
-            tabSaved.classList.remove('active-filter');
-        }
-        renderProfileBooks();
-    };
-
-    function renderProfileBooks() {
-        const grid = document.getElementById('profile-books-grid');
-        if (!grid) return;
-        if (currentProfileTab === 'saved') {
-            renderBooksGrid3(allBooks.filter(b => savedBookIds.includes(b.id)), grid, 'Сохраненных книг пока нет.');
-        } else {
-            renderBooksGrid3(allBooks.filter(b => readBookIds.includes(b.id)), grid, 'Прочитанных книг пока нет.');
-        }
-    }
-
     if (searchClearBtn && searchInput) {
         searchClearBtn.addEventListener('click', () => {
             searchInput.value = '';
@@ -913,7 +1021,16 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         safeStorageSet(SAVED_STORE_KEY, JSON.stringify(savedBookIds));
         renderHomeSections();
-        renderProfileBooks();
+    };
+
+    window.toggleTheme = function() {
+        document.body.classList.toggle('dark-theme');
+        const isDark = document.body.classList.contains('dark-theme');
+        localStorage.setItem('wombooks_theme', isDark ? 'dark' : 'light');
+        syncThemeIcons(isDark);
+
+        if (tg && tg.setHeaderColor) tg.setHeaderColor(isDark ? '#121212' : '#FFFFFF');
+        if (tg && tg.setBackgroundColor) tg.setBackgroundColor(isDark ? '#121212' : '#FFFFFF');
     };
 
     window.toggleAuthor = function(headerElement) {
@@ -924,9 +1041,9 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     function switchTab(activeNavBtn, activePage) {
-        [navHome, navAll, navProfile].forEach(btn => { if (btn) btn.classList.remove('active-pill'); });
+        [navHome, navAll].forEach(btn => { if (btn) btn.classList.remove('active-pill'); });
         activeNavBtn.classList.add('active-pill');
-        [pageHome, pageAll, pageProfile, pageDetails].forEach(page => { if (page) page.style.display = 'none'; });
+        [pageHome, pageAll, pageDetails].forEach(page => { if (page) page.style.display = 'none'; });
         activePage.style.display = 'block';
     }
 
@@ -945,13 +1062,6 @@ document.addEventListener('DOMContentLoaded', () => {
             authorsContainer.style.display = 'block';
             standalonesContainer.style.display = 'none';
             renderAuthorsList();
-        });
-    }
-
-    if (navProfile) {
-        navProfile.addEventListener('click', () => {
-            switchTab(navProfile, pageProfile);
-            renderProfileBooks();
         });
     }
 
@@ -1198,7 +1308,7 @@ document.addEventListener('DOMContentLoaded', () => {
         buildDetailsDynamicSections(book);
         updateDetailsReadState();
 
-        [pageHome, pageAll, pageProfile, bottomNav].forEach(el => { if (el) el.style.display = 'none'; });
+        [pageHome, pageAll, bottomNav].forEach(el => { if (el) el.style.display = 'none'; });
         if (pageDetails) pageDetails.style.display = 'block';
         window.scrollTo(0, 0);
     };
@@ -1210,13 +1320,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (navHome.classList.contains('active-pill')) {
             pageHome.style.display = 'block';
             renderHomeSections();
-        } else if (navAll.classList.contains('active-pill')) {
+        } else {
             pageAll.style.display = 'block';
             renderAuthorsList();
             renderStandalonesList();
-        } else {
-            pageProfile.style.display = 'block';
-            renderProfileBooks();
         }
     };
 
@@ -1228,75 +1335,169 @@ document.addEventListener('DOMContentLoaded', () => {
         if (tg && tg.openLink) tg.openLink(fileUrl);
     };
 
-    // ЖИВОЙ ПРЕДПРОСМОТР В АДМИНКЕ
-    function renderAdminLivePreview() {
-        if (!adminLivePreviewBox) return;
+    // ПОЛНОЭКРАННЫЙ ПРЕДПРОСМОТР ВСЕГО ЭКРАНА
+    function renderFullscreenPreview() {
+        if (!fullscreenPreviewStage) return;
 
-        if (previewMode === 'gate') {
-            const titleVal = cfgGateTitle ? cfgGateTitle.value : (appearance.gateTitle || '');
-            const subVal = cfgGateSubtitle ? cfgGateSubtitle.value : (appearance.gateSubtitle || '');
-            const btnVal = cfgGateLoginBtn ? cfgGateLoginBtn.value : (appearance.gateLoginBtn || 'Войти');
-            const footVal = cfgGateFooter ? cfgGateFooter.value : (appearance.gateFooter || '');
-            const imgSrc = appearance.gateImage || (cfgGateImageUrl && cfgGateImageUrl.value.trim()) || '';
-
-            adminLivePreviewBox.innerHTML = `
-                <div style="text-align:center; padding: 10px 6px;">
-                    ${imgSrc ? `<img src="${imgSrc}" alt="" style="width:74px; aspect-ratio:1/1.35; object-fit:cover; border-radius:8px; margin:0 auto 8px; display:block; border:1.2px solid var(--border-light);">` : ''}
-                    <div style="font-family:'Playfair Display SC',serif; font-size:18px; color:var(--main-pink); margin-bottom:4px;">${titleVal || '—'}</div>
-                    <div style="font-size:11px; color:var(--gray-text); margin-bottom:10px;">${subVal || '—'}</div>
-                    <button type="button" class="primary-btn" style="padding:8px 14px; font-size:12px;">${btnVal || 'Войти'}</button>
-                    <div style="font-size:10px; color:var(--gray-text); margin-top:8px;">${footVal || '—'}</div>
+        if (fsPreviewScreen === 'gate') {
+            const imgHtml = appearance.gateImage
+                ? `<img src="${appearance.gateImage}" alt="" class="gate-hero-image">`
+                : '';
+            fullscreenPreviewStage.innerHTML = `
+                <div class="auth-wrapper" style="min-height: auto; padding-top: 20px;">
+                    <div class="access-card">
+                        <div class="gate-hero-block">
+                            ${imgHtml}
+                            <h1 class="gate-title">${appearance.gateTitle || '—'}</h1>
+                            <p class="gate-subtitle">${appearance.gateSubtitle || '—'}</p>
+                        </div>
+                        <div class="gate-form">
+                            <input type="password" class="text-input" placeholder="${appearance.gatePlaceholder || ''}" disabled>
+                            <button type="button" class="primary-btn">${appearance.gateLoginBtn || 'Войти'}</button>
+                        </div>
+                    </div>
+                    <p class="gate-footer-note">${appearance.gateFooter || ''}</p>
                 </div>
             `;
             return;
         }
 
-        const draftTitle = adminTitleInput && adminTitleInput.value.trim() ? adminTitleInput.value.trim() : '—';
-        const draftAuthor = adminAuthorInput && adminAuthorInput.value.trim() ? adminAuthorInput.value.trim() : '—';
-        const isSeries = adminSeriesMode && adminSeriesMode.value === 'series';
-        const draftSeries = isSeries
-            ? ((adminSeriesNameInput && adminSeriesNameInput.value.trim()) || '—') +
-              ((adminSeriesNumInput && adminSeriesNumInput.value.trim()) ? `, #${adminSeriesNumInput.value.trim().replace(/^#/, '')}` : '')
-            : 'Одиночная';
-        const isUpcoming = adminBookStatus && adminBookStatus.value === 'upcoming';
-        const coverSrc = uploadedCoverDataUrl || "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg'><rect width='100%' height='100%' fill='%23F8EBF0'/></svg>";
+        const sampleBook = allBooks[0] || {
+            id: 'sample_1',
+            title: (adminTitleInput && adminTitleInput.value.trim()) || 'Пример книги',
+            author: (adminAuthorInput && adminAuthorInput.value.trim()) || 'Автор',
+            series: 'Одиночная',
+            tropes: 'мафия, брак по договоренности',
+            warnings: '18+',
+            annotation: 'Первый абзац аннотации книги.\n\nВторой абзац аннотации книги.',
+            status: 'published',
+            customCoverDataUrl: uploadedCoverDataUrl || '',
+            gallery: uploadedGalleryImages
+        };
 
-        adminLivePreviewBox.innerHTML = `
-            <div class="book-tile-card" style="max-width: 195px; margin: 0 auto; cursor: default;">
-                <div class="tile-cover-box">
-                    <img src="${coverSrc}" alt="" class="tile-cover-img">
+        if (fsPreviewScreen === 'details') {
+            const tropes = splitCommaList(sampleBook.tropes);
+            const warnings = splitCommaList(sampleBook.warnings);
+            const gallery = Array.isArray(sampleBook.gallery) ? sampleBook.gallery : [];
+
+            const blocksHtml = appearance.detailsOrder.map((k) => {
+                if (k === 'gallery' && gallery.length) {
+                    return `
+                        <div class="detail-accordion-block">
+                            <div class="accordion-trigger-row open"><h4 class="detail-heading">${DETAILS_SECTION_LABELS.gallery}</h4><span class="mini-arrow-circle">${arrowRightSvg}</span></div>
+                            <div class="gallery-images-grid open">${gallery.map(src => `<img src="${src}" class="gallery-art-img" alt="">`).join('')}</div>
+                        </div>
+                    `;
+                }
+                if (k === 'tropes' && tropes.length) {
+                    return `
+                        <div class="detail-accordion-block">
+                            <div class="accordion-trigger-row open"><h4 class="detail-heading">${DETAILS_SECTION_LABELS.tropes}</h4><span class="mini-arrow-circle">${arrowRightSvg}</span></div>
+                            <div class="detail-tags-list open">${tropes.map(t => `<span class="detail-tag">${t}</span>`).join('')}</div>
+                        </div>
+                    `;
+                }
+                if (k === 'warnings' && warnings.length) {
+                    return `
+                        <div class="detail-accordion-block">
+                            <div class="accordion-trigger-row open"><h4 class="detail-heading">${DETAILS_SECTION_LABELS.warnings}</h4><span class="mini-arrow-circle">${arrowRightSvg}</span></div>
+                            <div class="detail-tags-list open">${warnings.map(w => `<span class="detail-tag">${w}</span>`).join('')}</div>
+                        </div>
+                    `;
+                }
+                if (k === 'annotation') {
+                    return `
+                        <div class="annotation-block">
+                            <h4 class="detail-heading">${DETAILS_SECTION_LABELS.annotation}</h4>
+                            <div class="details-annotation">${sampleBook.annotation || '—'}</div>
+                        </div>
+                    `;
+                }
+                return '';
+            }).join('');
+
+            fullscreenPreviewStage.innerHTML = `
+                <div>
+                    <div class="details-top-bar">
+                        <span class="back-btn">${appearance.backBtnLabel || 'Назад'}</span>
+                    </div>
+                    <div class="details-cover-wrapper">
+                        <img src="${getCoverSrc(sampleBook)}" alt="" class="details-cover" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\\'http://www.w3.org/2000/svg\\'><rect width=\\'100%\\' height=\\'100%\\' fill=\\'%23F8EBF0\\'/></svg>'">
+                    </div>
+                    <div class="details-series-wrapper"><div class="details-series">${formatSeriesLabel(sampleBook)}</div></div>
+                    <h2 class="details-title">${sampleBook.title || '—'}</h2>
+                    <p class="details-author">${sampleBook.author || '—'}</p>
+                    ${blocksHtml}
+                    <div class="actions-row">
+                        <button type="button" class="round-back-btn">${arrowRightSvg}</button>
+                        <button type="button" class="download-btn">${appearance.downloadBtnLabel || 'Скачать'}</button>
+                        <button type="button" class="mark-read-inline-btn">${appearance.markReadBtnLabel || 'Прочитано'}</button>
+                    </div>
                 </div>
-                <div class="tile-info-col">
-                    <p class="tile-series">${draftSeries}</p>
-                    <h3 class="tile-title">${draftTitle}</h3>
-                    <p class="tile-author">${draftAuthor}</p>
-                    ${isUpcoming ? '<span class="tile-status-tag">Скоро появится</span>' : ''}
+            `;
+            return;
+        }
+
+        const publishedBooks = allBooks.filter(b => b.status !== 'upcoming').slice(-3).reverse();
+        const upcomingBooks = allBooks.filter(b => b.status === 'upcoming');
+        const disclaimerLines = String(appearance.disclaimerText || '').split('\n').filter(l => l.trim() !== '');
+
+        const sectionsHtml = appearance.homeOrder.map((secKey) => {
+            const titleText = secKey === 'upcoming'
+                ? (appearance.upcomingTitle || DEFAULT_APPEARANCE.upcomingTitle)
+                : (appearance.recentTitle || DEFAULT_APPEARANCE.recentTitle);
+            const items = secKey === 'upcoming' ? upcomingBooks : publishedBooks;
+            const cardsHtml = items.length
+                ? items.map(b => createTileCardHTML(b)).join('')
+                : '<p style="grid-column:1/-1; text-align:center; font-size:12px; color:var(--gray-text); padding:10px 0;">—</p>';
+            return `
+                <div class="home-section-block">
+                    <div class="section-header"><h2 class="section-title">${titleText}</h2></div>
+                    <div class="books-grid-3">${cardsHtml}</div>
                 </div>
+            `;
+        }).join('');
+
+        fullscreenPreviewStage.innerHTML = `
+            <div>
+                <div class="disclaimer-container">
+                    <div class="disclaimer-text">${disclaimerLines.map((line, idx) => `<p style="${idx === 0 ? 'margin-bottom:6px;' : ''}">${line}</p>`).join('')}</div>
+                </div>
+                <div class="search-container">
+                    <input type="text" class="search-input" placeholder="${appearance.searchPlaceholder || ''}" disabled>
+                </div>
+                <div class="home-sections-stack">${sectionsHtml}</div>
             </div>
         `;
     }
 
-    if (previewModeCardBtn && previewModeGateBtn) {
-        previewModeCardBtn.addEventListener('click', () => {
-            previewMode = 'card';
-            previewModeCardBtn.classList.add('active-filter');
-            previewModeGateBtn.classList.remove('active-filter');
-            renderAdminLivePreview();
+    function setFsPreviewScreen(screenName) {
+        fsPreviewScreen = screenName;
+        [fsScreenHome, fsScreenDetails, fsScreenGate].forEach((btn) => {
+            if (btn) btn.classList.remove('active-filter');
         });
-        previewModeGateBtn.addEventListener('click', () => {
-            previewMode = 'gate';
-            previewModeGateBtn.classList.add('active-filter');
-            previewModeCardBtn.classList.remove('active-filter');
-            renderAdminLivePreview();
+        if (screenName === 'details' && fsScreenDetails) fsScreenDetails.classList.add('active-filter');
+        else if (screenName === 'gate' && fsScreenGate) fsScreenGate.classList.add('active-filter');
+        else if (fsScreenHome) fsScreenHome.classList.add('active-filter');
+        renderFullscreenPreview();
+    }
+
+    if (openFullscreenPreviewBtn && fullscreenPreviewOverlay) {
+        openFullscreenPreviewBtn.addEventListener('click', () => {
+            fullscreenPreviewOverlay.style.display = 'flex';
+            setFsPreviewScreen(fsPreviewScreen);
         });
     }
 
-    [
-        adminTitleInput, adminAuthorInput, adminSeriesMode, adminSeriesNameInput, adminSeriesNumInput, adminBookStatus,
-        cfgGateTitle, cfgGateSubtitle, cfgGateLoginBtn, cfgGateFooter, cfgGateImageUrl
-    ].forEach((el) => {
-        if (el) el.addEventListener('input', renderAdminLivePreview);
-    });
+    if (closeFullscreenPreviewBtn && fullscreenPreviewOverlay) {
+        closeFullscreenPreviewBtn.addEventListener('click', () => {
+            fullscreenPreviewOverlay.style.display = 'none';
+        });
+    }
+
+    if (fsScreenHome) fsScreenHome.addEventListener('click', () => setFsPreviewScreen('home'));
+    if (fsScreenDetails) fsScreenDetails.addEventListener('click', () => setFsPreviewScreen('details'));
+    if (fsScreenGate) fsScreenGate.addEventListener('click', () => setFsPreviewScreen('gate'));
 
     // ВКЛАДКИ В ПАНЕЛИ АДМИНИСТРАТОРА
     if (adminTabBooks && adminTabAppearance) {
@@ -1305,10 +1506,6 @@ document.addEventListener('DOMContentLoaded', () => {
             adminTabAppearance.classList.remove('active-filter');
             if (adminBooksTabContent) adminBooksTabContent.style.display = 'flex';
             if (adminAppearanceTabContent) adminAppearanceTabContent.style.display = 'none';
-            previewMode = 'card';
-            if (previewModeCardBtn) previewModeCardBtn.classList.add('active-filter');
-            if (previewModeGateBtn) previewModeGateBtn.classList.remove('active-filter');
-            renderAdminLivePreview();
         });
 
         adminTabAppearance.addEventListener('click', () => {
@@ -1318,10 +1515,6 @@ document.addEventListener('DOMContentLoaded', () => {
             if (adminBooksTabContent) adminBooksTabContent.style.display = 'none';
             if (adminAppearanceStatus) adminAppearanceStatus.style.display = 'none';
             syncAppearanceFormInputs();
-            previewMode = 'gate';
-            if (previewModeGateBtn) previewModeGateBtn.classList.add('active-filter');
-            if (previewModeCardBtn) previewModeCardBtn.classList.remove('active-filter');
-            renderAdminLivePreview();
         });
     }
 
@@ -1353,7 +1546,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     cfgGateImagePreview.src = compressed;
                     cfgGateImagePreview.style.display = 'block';
                 }
-                renderAdminLivePreview();
             }
         });
     }
@@ -1367,7 +1559,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 cfgGateImagePreview.removeAttribute('src');
                 cfgGateImagePreview.style.display = 'none';
             }
-            renderAdminLivePreview();
         });
     }
 
@@ -1402,17 +1593,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 disclaimerText: cfgDisclaimerText ? cfgDisclaimerText.value : DEFAULT_APPEARANCE.disclaimerText,
                 filterAuthorsLabel: cfgFilterAuthorsLabel && cfgFilterAuthorsLabel.value.trim() ? cfgFilterAuthorsLabel.value.trim() : DEFAULT_APPEARANCE.filterAuthorsLabel,
                 filterStandalonesLabel: cfgFilterStandalonesLabel && cfgFilterStandalonesLabel.value.trim() ? cfgFilterStandalonesLabel.value.trim() : DEFAULT_APPEARANCE.filterStandalonesLabel,
-                profileName: cfgProfileName && cfgProfileName.value.trim() ? cfgProfileName.value.trim() : DEFAULT_APPEARANCE.profileName,
-                profileStatus: cfgProfileStatus ? cfgProfileStatus.value : DEFAULT_APPEARANCE.profileStatus,
-                tabSavedLabel: cfgTabSavedLabel && cfgTabSavedLabel.value.trim() ? cfgTabSavedLabel.value.trim() : DEFAULT_APPEARANCE.tabSavedLabel,
-                tabReadLabel: cfgTabReadLabel && cfgTabReadLabel.value.trim() ? cfgTabReadLabel.value.trim() : DEFAULT_APPEARANCE.tabReadLabel,
                 backBtnLabel: cfgBackBtnLabel && cfgBackBtnLabel.value.trim() ? cfgBackBtnLabel.value.trim() : DEFAULT_APPEARANCE.backBtnLabel,
                 downloadBtnLabel: cfgDownloadBtnLabel && cfgDownloadBtnLabel.value.trim() ? cfgDownloadBtnLabel.value.trim() : DEFAULT_APPEARANCE.downloadBtnLabel,
                 markReadBtnLabel: cfgMarkReadBtnLabel && cfgMarkReadBtnLabel.value.trim() ? cfgMarkReadBtnLabel.value.trim() : DEFAULT_APPEARANCE.markReadBtnLabel,
                 translationNote: cfgTranslationNote && cfgTranslationNote.value.trim() ? cfgTranslationNote.value.trim() : DEFAULT_APPEARANCE.translationNote,
                 navHomeLabel: cfgNavHomeLabel && cfgNavHomeLabel.value.trim() ? cfgNavHomeLabel.value.trim() : DEFAULT_APPEARANCE.navHomeLabel,
                 navAllLabel: cfgNavAllLabel && cfgNavAllLabel.value.trim() ? cfgNavAllLabel.value.trim() : DEFAULT_APPEARANCE.navAllLabel,
-                navProfileLabel: cfgNavProfileLabel && cfgNavProfileLabel.value.trim() ? cfgNavProfileLabel.value.trim() : DEFAULT_APPEARANCE.navProfileLabel,
                 accentColor: accentVal,
                 cardBg: cardBgVal,
                 borderColor: borderVal,
@@ -1435,7 +1621,8 @@ document.addEventListener('DOMContentLoaded', () => {
             appearance = {
                 ...DEFAULT_APPEARANCE,
                 homeOrder: [...DEFAULT_APPEARANCE.homeOrder],
-                detailsOrder: [...DEFAULT_APPEARANCE.detailsOrder]
+                detailsOrder: [...DEFAULT_APPEARANCE.detailsOrder],
+                typo: buildDefaultTypo()
             };
             localStorage.removeItem(APPEARANCE_STORE_KEY);
             applyAppearanceToUI();
@@ -1479,7 +1666,6 @@ document.addEventListener('DOMContentLoaded', () => {
         if (adminBookFileName) adminBookFileName.textContent = '';
         if (adminEditBanner) adminEditBanner.style.display = 'none';
         if (adminSaveBookBtn) adminSaveBookBtn.textContent = 'Добавить книгу';
-        renderAdminLivePreview();
     }
 
     function setAdminStatusText(msg) {
@@ -1583,7 +1769,6 @@ document.addEventListener('DOMContentLoaded', () => {
             adminEditBanner.style.display = 'flex';
         }
         if (adminSaveBookBtn) adminSaveBookBtn.textContent = 'Сохранить изменения';
-        renderAdminLivePreview();
         adminPanel.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -1602,7 +1787,6 @@ document.addEventListener('DOMContentLoaded', () => {
         renderAdminBooksList();
         renderHomeSections();
         renderAuthorsList();
-        renderProfileBooks();
         showToast('Книга удалена');
     }
 
@@ -1630,7 +1814,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     adminCoverPreview.src = uploadedCoverDataUrl;
                     adminCoverPreview.style.display = 'block';
                 }
-                renderAdminLivePreview();
             }
         });
     }
@@ -1706,7 +1889,6 @@ document.addEventListener('DOMContentLoaded', () => {
             renderAdminBooksList();
             renderHomeSections();
             renderAuthorsList();
-            renderProfileBooks();
             setAdminStatusText(wasEditing ? 'Изменения сохранены.' : 'Книга добавлена в библиотеку.');
             showToast(wasEditing ? 'Книга обновлена' : 'Книга добавлена');
         });
@@ -1756,6 +1938,9 @@ document.addEventListener('DOMContentLoaded', () => {
             showAuthError('Неверный пароль доступа.');
         });
     }
+
+    applyAppearanceToUI();
+    syncAppearanceFormInputs();
 
     const activeSessionRaw = localStorage.getItem(ACCESS_SESSION_KEY);
     if (activeSessionRaw) {
