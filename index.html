@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Playfair:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="style.css?ver=78">
+    <link rel="stylesheet" href="style.css?ver=79">
 </head>
 <body>
     <header class="top-header">
@@ -148,23 +148,39 @@
             </div>
 
             <div class="admin-tabs">
-                <button type="button" id="admin-tab-add-book" class="admin-tab-btn active">Добавить книгу</button>
+                <button type="button" id="admin-tab-add-book" class="admin-tab-btn active">Книга / Форма</button>
+                <button type="button" id="admin-tab-drafts" class="admin-tab-btn">
+                    Черновики и книги <span id="admin-drafts-badge" class="notif-badge">0</span>
+                </button>
                 <button type="button" id="admin-tab-notifications" class="admin-tab-btn">
-                    Уведомления <span id="admin-notif-badge" class="notif-badge">0</span>
+                    Покупки <span id="admin-notif-badge" class="notif-badge">0</span>
                 </button>
             </div>
 
-            <!-- ВКЛАДКА: ДОБАВЛЕНИЕ КНИГИ -->
+            <!-- ВКЛАДКА: ДОБАВЛЕНИЕ / РЕДАКТИРОВАНИЕ КНИГИ -->
             <div id="admin-add-book-view" class="admin-card">
+                <div id="admin-edit-banner" class="edit-mode-banner" style="display: none;">
+                    <span id="admin-edit-banner-text" class="edit-mode-text"></span>
+                    <button type="button" id="cancel-edit-book-btn" class="secondary-btn mini-cancel-btn">Отменить</button>
+                </div>
+
                 <form id="add-book-form" class="admin-form" novalidate>
                     <div class="field-group">
-                        <label class="field-label" for="admin-cover-input">Обложка книги</label>
+                        <label class="field-label" for="admin-book-status">Статус публикации</label>
+                        <select id="admin-book-status" class="text-input select-input">
+                            <option value="published">Выложить в ранний доступ</option>
+                            <option value="draft">Сохранить как черновик</option>
+                        </select>
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label" for="admin-cover-input">Обложка книги (необязательно)</label>
                         <input type="file" id="admin-cover-input" class="file-input" accept="image/*">
                         <img id="admin-cover-preview" class="admin-cover-preview" alt="Предпросмотр обложки" style="display: none;">
                     </div>
 
                     <div class="field-group">
-                        <label class="field-label" for="admin-gallery-input">Галерея (арты и картинки к книге)</label>
+                        <label class="field-label" for="admin-gallery-input">Галерея — арты и картинки (необязательно)</label>
                         <input type="file" id="admin-gallery-input" class="file-input" accept="image/*" multiple>
                         <div id="admin-gallery-preview" class="admin-gallery-preview-grid"></div>
                     </div>
@@ -213,19 +229,27 @@
                     </div>
 
                     <div class="field-group">
-                        <label class="field-label" for="admin-book-file-input">Файл книги</label>
+                        <label class="field-label" for="admin-book-file-input">Файл книги (необязательно, можно добавить позже)</label>
                         <input type="file" id="admin-book-file-input" class="file-input" accept=".epub,.fb2,.pdf,.txt,.doc,.docx">
                         <p id="admin-book-file-name" class="file-meta-hint"></p>
                     </div>
 
                     <div class="field-group">
                         <label class="field-label" for="admin-end-date-input">Когда закончится ранний доступ</label>
-                        <input type="datetime-local" id="admin-end-date-input" class="text-input" required>
+                        <input type="datetime-local" id="admin-end-date-input" class="text-input">
                     </div>
 
                     <p id="admin-form-status" class="error-status" style="display: none;"></p>
-                    <button type="submit" class="primary-btn">Сохранить книгу в ранний доступ</button>
+                    <button type="submit" id="admin-submit-book-btn" class="primary-btn">Сохранить книгу</button>
                 </form>
+            </div>
+
+            <!-- ВКЛАДКА: ЧЕРНОВИКИ И ДОБАВЛЕННЫЕ КНИГИ -->
+            <div id="admin-drafts-view" class="admin-card" style="display: none;">
+                <p class="notif-helper-text">
+                    Черновики скрыты от читателей до публикации. Любую запись можно открыть для редактирования, дополнить файлом или галереей и перевести в ранний доступ.
+                </p>
+                <div id="admin-drafts-list" class="notifications-list"></div>
             </div>
 
             <!-- ВКЛАДКА: УВЕДОМЛЕНИЯ О ПОКУПКАХ -->
@@ -278,6 +302,6 @@
         </div>
     </div>
 
-    <script src="app.js?ver=78"></script>
+    <script src="app.js?ver=79"></script>
 </body>
 </html>
