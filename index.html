@@ -8,9 +8,9 @@
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Involve:wght@400&family=Playfair+Display+SC:wght@400&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="style.css?ver=82">
+    <link rel="stylesheet" href="style.css?ver=83">
 </head>
 <body>
     <div id="toast" class="toast"></div>
@@ -21,6 +21,12 @@
         <!-- ЭКРАН ВХОДА ПО ИНДИВИДУАЛЬНОМУ ПАРОЛЮ / WMADMIN -->
         <section id="auth-gate" class="auth-wrapper">
             <div class="access-card">
+                <div id="gate-hero-block" class="gate-hero-block">
+                    <img id="gate-hero-image" class="gate-hero-image" alt="WOMBOOKS" style="display: none;">
+                    <h1 id="gate-title" class="gate-title">WOMBOOKS</h1>
+                    <p id="gate-subtitle" class="gate-subtitle">Закрытая библиотека переводов и новинок</p>
+                </div>
+
                 <form id="auth-form" class="gate-form" novalidate>
                     <input
                         type="password"
@@ -34,7 +40,7 @@
                     <button type="submit" id="auth-submit-btn" class="primary-btn">Войти</button>
                 </form>
             </div>
-            <p class="gate-footer-note">Ключ доступа выдается администратором канала.</p>
+            <p id="gate-footer-note" class="gate-footer-note">Ключ доступа выдается администратором канала.</p>
         </section>
 
         <!-- ОСНОВНОЕ ПРИЛОЖЕНИЕ (БИБЛИОТЕКА) -->
@@ -45,7 +51,7 @@
                     <div class="disclaimer-icon">
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
                     </div>
-                    <div class="disclaimer-text">
+                    <div class="disclaimer-text" id="disclaimer-text-content">
                         <p style="margin-bottom: 6px;">Данное сообщество, как и все материалы в нем, не преследует за собой коммерческой выгоды.</p>
                         <p>Любая публикация материалов без ссылки на телеграм-канал переводчика строго запрещена.</p>
                     </div>
@@ -64,14 +70,14 @@
                 <div id="home-catalog-sections">
                     <div id="recent-section" class="home-section-block">
                         <div class="section-header">
-                            <h2 class="section-title">Недавно добавленное</h2>
+                            <h2 class="section-title" id="recent-section-title">Недавно добавленное</h2>
                         </div>
                         <div class="books-grid-3" id="recent-books-list"></div>
                     </div>
 
                     <div id="upcoming-section" class="home-section-block">
                         <div class="section-header">
-                            <h2 class="section-title">Скоро появится</h2>
+                            <h2 class="section-title" id="upcoming-section-title">Скоро появится</h2>
                         </div>
                         <div class="books-grid-3" id="upcoming-books-list"></div>
                     </div>
@@ -228,94 +234,182 @@
                 <button type="button" id="exit-admin-btn" class="secondary-btn">Выйти</button>
             </div>
 
-            <div class="admin-card">
-                <div id="admin-edit-banner" class="edit-mode-banner" style="display: none;">
-                    <span id="admin-edit-banner-text" class="edit-mode-text"></span>
-                    <button type="button" id="cancel-edit-btn" class="secondary-btn mini-btn">Отменить</button>
-                </div>
-
-                <form id="admin-book-form" class="admin-form" novalidate>
-                    <div class="field-group">
-                        <label class="field-label" for="admin-book-status">Раздел книги</label>
-                        <select id="admin-book-status" class="text-input select-input">
-                            <option value="published">В доступе (библиотека и новинки)</option>
-                            <option value="upcoming">Скоро появится (в переводе)</option>
-                        </select>
-                    </div>
-
-                    <div class="field-group">
-                        <label class="field-label" for="admin-cover-input">Обложка книги</label>
-                        <input type="file" id="admin-cover-input" class="file-input" accept="image/*">
-                        <img id="admin-cover-preview" class="admin-cover-preview" alt="Обложка" style="display: none;">
-                    </div>
-
-                    <div class="field-group">
-                        <label class="field-label" for="admin-title-input">Название</label>
-                        <input type="text" id="admin-title-input" class="text-input" placeholder="Название книги" required>
-                    </div>
-
-                    <div class="field-group">
-                        <label class="field-label" for="admin-author-input">Автор</label>
-                        <input type="text" id="admin-author-input" class="text-input" placeholder="Автор" required>
-                    </div>
-
-                    <div class="field-group">
-                        <label class="field-label" for="admin-series-mode">Серия или одиночная</label>
-                        <select id="admin-series-mode" class="text-input select-input">
-                            <option value="standalone">Одиночная книга</option>
-                            <option value="series">Входит в серию</option>
-                        </select>
-                    </div>
-
-                    <div id="admin-series-fields" class="series-extra-row" style="display: none;">
-                        <input type="text" id="admin-series-name-input" class="text-input" placeholder="Название серии">
-                        <input type="text" id="admin-series-num-input" class="text-input" placeholder="Номер в серии (например, 1)">
-                    </div>
-
-                    <div class="field-group">
-                        <label class="field-label" for="admin-gallery-input">Галерея (арты/картинки)</label>
-                        <input type="file" id="admin-gallery-input" class="file-input" accept="image/*" multiple>
-                        <div id="admin-gallery-preview" class="admin-gallery-preview-grid"></div>
-                    </div>
-
-                    <div class="field-group">
-                        <label class="field-label" for="admin-tropes-input">Тропы (через запятую)</label>
-                        <input type="text" id="admin-tropes-input" class="text-input" placeholder="Например: мафия, брак по договоренности">
-                    </div>
-
-                    <div class="field-group">
-                        <label class="field-label" for="admin-warnings-input">Предупреждения (через запятую)</label>
-                        <input type="text" id="admin-warnings-input" class="text-input" placeholder="Например: 18+, насилие">
-                    </div>
-
-                    <div class="field-group">
-                        <label class="field-label" for="admin-annotation-input">Аннотация</label>
-                        <textarea
-                            id="admin-annotation-input"
-                            class="text-input admin-textarea"
-                            placeholder="Аннотация с сохранением абзацев..."
-                            rows="4"
-                        ></textarea>
-                    </div>
-
-                    <div class="field-group">
-                        <label class="field-label" for="admin-book-file-input">Файл книги (необязательно для «Скоро появится»)</label>
-                        <input type="file" id="admin-book-file-input" class="file-input" accept=".epub,.fb2,.pdf,.txt,.doc,.docx">
-                        <p id="admin-book-file-name" class="file-meta-hint"></p>
-                    </div>
-
-                    <p id="admin-form-status" class="form-status" style="display: none;"></p>
-                    <button type="submit" id="admin-save-book-btn" class="primary-btn">Добавить книгу</button>
-                </form>
+            <div class="admin-tabs-row">
+                <button type="button" id="admin-tab-books" class="pill-btn active-filter">Книги</button>
+                <button type="button" id="admin-tab-appearance" class="pill-btn">Оформление и тексты</button>
             </div>
 
-            <div class="admin-card">
-                <h3 class="admin-sub-heading">Книги в приложении (<span id="admin-books-count">0</span>)</h3>
-                <div id="admin-books-list" class="admin-books-list"></div>
+            <!-- ВКЛАДКА: КНИГИ -->
+            <div id="admin-books-tab-content" class="admin-tab-content">
+                <div class="admin-card">
+                    <div id="admin-edit-banner" class="edit-mode-banner" style="display: none;">
+                        <span id="admin-edit-banner-text" class="edit-mode-text"></span>
+                        <button type="button" id="cancel-edit-btn" class="secondary-btn mini-btn">Отменить</button>
+                    </div>
+
+                    <form id="admin-book-form" class="admin-form" novalidate>
+                        <div class="field-group">
+                            <label class="field-label" for="admin-book-status">Раздел книги</label>
+                            <select id="admin-book-status" class="text-input select-input">
+                                <option value="published">В доступе (библиотека и новинки)</option>
+                                <option value="upcoming">Скоро появится (в переводе)</option>
+                            </select>
+                        </div>
+
+                        <div class="field-group">
+                            <label class="field-label" for="admin-cover-input">Обложка книги</label>
+                            <input type="file" id="admin-cover-input" class="file-input" accept="image/*">
+                            <img id="admin-cover-preview" class="admin-cover-preview" alt="Обложка" style="display: none;">
+                        </div>
+
+                        <div class="field-group">
+                            <label class="field-label" for="admin-title-input">Название</label>
+                            <input type="text" id="admin-title-input" class="text-input" placeholder="Название книги" required>
+                        </div>
+
+                        <div class="field-group">
+                            <label class="field-label" for="admin-author-input">Автор</label>
+                            <input type="text" id="admin-author-input" class="text-input" placeholder="Автор" required>
+                        </div>
+
+                        <div class="field-group">
+                            <label class="field-label" for="admin-series-mode">Серия или одиночная</label>
+                            <select id="admin-series-mode" class="text-input select-input">
+                                <option value="standalone">Одиночная книга</option>
+                                <option value="series">Входит в серию</option>
+                            </select>
+                        </div>
+
+                        <div id="admin-series-fields" class="series-extra-row" style="display: none;">
+                            <input type="text" id="admin-series-name-input" class="text-input" placeholder="Название серии">
+                            <input type="text" id="admin-series-num-input" class="text-input" placeholder="Номер в серии (например, 1)">
+                        </div>
+
+                        <div class="field-group">
+                            <label class="field-label" for="admin-gallery-input">Галерея (арты/картинки)</label>
+                            <input type="file" id="admin-gallery-input" class="file-input" accept="image/*" multiple>
+                            <div id="admin-gallery-preview" class="admin-gallery-preview-grid"></div>
+                        </div>
+
+                        <div class="field-group">
+                            <label class="field-label" for="admin-tropes-input">Тропы (через запятую)</label>
+                            <input type="text" id="admin-tropes-input" class="text-input" placeholder="Например: мафия, брак по договоренности">
+                        </div>
+
+                        <div class="field-group">
+                            <label class="field-label" for="admin-warnings-input">Предупреждения (через запятую)</label>
+                            <input type="text" id="admin-warnings-input" class="text-input" placeholder="Например: 18+, насилие">
+                        </div>
+
+                        <div class="field-group">
+                            <label class="field-label" for="admin-annotation-input">Аннотация</label>
+                            <textarea
+                                id="admin-annotation-input"
+                                class="text-input admin-textarea"
+                                placeholder="Аннотация с сохранением абзацев..."
+                                rows="4"
+                            ></textarea>
+                        </div>
+
+                        <div class="field-group">
+                            <label class="field-label" for="admin-book-file-input">Файл книги (необязательно для «Скоро появится»)</label>
+                            <input type="file" id="admin-book-file-input" class="file-input" accept=".epub,.fb2,.pdf,.txt,.doc,.docx">
+                            <p id="admin-book-file-name" class="file-meta-hint"></p>
+                        </div>
+
+                        <p id="admin-form-status" class="form-status" style="display: none;"></p>
+                        <button type="submit" id="admin-save-book-btn" class="primary-btn">Добавить книгу</button>
+                    </form>
+                </div>
+
+                <div class="admin-card">
+                    <h3 class="admin-sub-heading">Книги в приложении (<span id="admin-books-count">0</span>)</h3>
+                    <div id="admin-books-list" class="admin-books-list"></div>
+                </div>
+            </div>
+
+            <!-- ВКЛАДКА: ОФОРМЛЕНИЕ И ТЕКСТЫ -->
+            <div id="admin-appearance-tab-content" class="admin-tab-content" style="display: none;">
+                <div class="admin-card">
+                    <h3 class="admin-sub-heading">Экран входа</h3>
+                    <form id="admin-appearance-form" class="admin-form" novalidate>
+                        <div class="field-group">
+                            <label class="field-label" for="cfg-gate-image-file">Картинка на входе (файл)</label>
+                            <input type="file" id="cfg-gate-image-file" class="file-input" accept="image/*">
+                        </div>
+
+                        <div class="field-group">
+                            <label class="field-label" for="cfg-gate-image-url">Или ссылка на картинку входа</label>
+                            <input type="text" id="cfg-gate-image-url" class="text-input" placeholder="https://...">
+                            <div class="admin-inline-actions">
+                                <img id="cfg-gate-image-preview" class="admin-cover-preview" alt="Превью входа" style="display: none;">
+                                <button type="button" id="cfg-clear-gate-image-btn" class="secondary-btn mini-btn">Убрать картинку</button>
+                            </div>
+                        </div>
+
+                        <div class="field-group">
+                            <label class="field-label" for="cfg-gate-title">Заголовок на входе</label>
+                            <input type="text" id="cfg-gate-title" class="text-input" placeholder="WOMBOOKS">
+                        </div>
+
+                        <div class="field-group">
+                            <label class="field-label" for="cfg-gate-subtitle">Подтекст на входе</label>
+                            <textarea id="cfg-gate-subtitle" class="text-input admin-textarea" rows="2" placeholder="Короткое описание для читателей"></textarea>
+                        </div>
+
+                        <div class="field-group">
+                            <label class="field-label" for="cfg-gate-footer">Подпись под формой входа</label>
+                            <input type="text" id="cfg-gate-footer" class="text-input" placeholder="Ключ доступа выдается администратором канала.">
+                        </div>
+
+                        <h3 class="admin-sub-heading" style="margin-top: 8px;">Заголовки и тексты приложения</h3>
+
+                        <div class="field-group">
+                            <label class="field-label" for="cfg-recent-title">Заголовок блока новинок</label>
+                            <input type="text" id="cfg-recent-title" class="text-input" placeholder="Недавно добавленное">
+                        </div>
+
+                        <div class="field-group">
+                            <label class="field-label" for="cfg-upcoming-title">Заголовок блока «Скоро появится»</label>
+                            <input type="text" id="cfg-upcoming-title" class="text-input" placeholder="Скоро появится">
+                        </div>
+
+                        <div class="field-group">
+                            <label class="field-label" for="cfg-translation-note">Текст под книгой в переводе</label>
+                            <input type="text" id="cfg-translation-note" class="text-input" placeholder="Книга находится в переводе и пока недоступна для скачивания.">
+                        </div>
+
+                        <div class="field-group">
+                            <label class="field-label" for="cfg-disclaimer-text">Текст дисклеймера на главной</label>
+                            <textarea id="cfg-disclaimer-text" class="text-input admin-textarea" rows="3"></textarea>
+                        </div>
+
+                        <h3 class="admin-sub-heading" style="margin-top: 8px;">Цвета и скругления</h3>
+
+                        <div class="field-group">
+                            <label class="field-label" for="cfg-accent-color">Акцентный цвет (HEX)</label>
+                            <div class="color-picker-row">
+                                <input type="color" id="cfg-accent-color" class="color-swatch-input" value="#D673AB">
+                                <input type="text" id="cfg-accent-hex" class="text-input" value="#D673AB" maxlength="7">
+                            </div>
+                        </div>
+
+                        <div class="field-group">
+                            <label class="field-label" for="cfg-card-radius">Скругление карточек (px)</label>
+                            <input type="number" id="cfg-card-radius" class="text-input" min="4" max="28" value="16">
+                        </div>
+
+                        <p id="admin-appearance-status" class="form-status" style="display: none;"></p>
+                        <div class="admin-inline-actions">
+                            <button type="submit" class="primary-btn">Сохранить оформление</button>
+                            <button type="button" id="reset-appearance-btn" class="secondary-btn">Сбросить</button>
+                        </div>
+                    </form>
+                </div>
             </div>
         </section>
     </div>
 
-    <script src="app.js?ver=82"></script>
+    <script src="app.js?ver=83"></script>
 </body>
 </html>
