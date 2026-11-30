@@ -269,7 +269,13 @@ h4,
 .book-author {
     font-size: 12px;
     color: var(--gray-text);
-    margin-bottom: 10px;
+    margin-bottom: 4px;
+}
+
+.book-file-status {
+    font-size: 11px;
+    color: var(--gray-text);
+    margin-bottom: 8px;
 }
 
 .card-expand-btn {
@@ -517,18 +523,20 @@ h4,
 
 .admin-tabs {
     display: flex;
-    gap: 10px;
+    flex-wrap: wrap;
+    gap: 8px;
 }
 
 .admin-tab-btn {
     flex: 1;
-    padding: 10px 14px;
+    min-width: 100px;
+    padding: 10px 12px;
     border: 1.2px solid var(--border-color);
     border-radius: 24px;
     background-color: var(--card-bg);
     color: var(--gray-text);
     font-family: 'Public Sans', sans-serif;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 500;
     cursor: pointer;
     display: inline-flex;
@@ -551,6 +559,28 @@ h4,
     color: #FFFFFF;
     font-size: 10px;
     font-weight: 600;
+}
+
+.edit-mode-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 16px;
+    background-color: var(--pink-light-bg);
+    margin-bottom: 14px;
+}
+
+.edit-mode-text {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--main-pink);
+}
+
+.mini-cancel-btn {
+    padding: 6px 12px;
+    font-size: 11px;
 }
 
 .admin-form {
