@@ -58,6 +58,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const addBookForm = document.getElementById('add-book-form');
     const adminBookStatus = document.getElementById('admin-book-status');
+    const adminStartDateGroup = document.getElementById('admin-start-date-group');
+    const adminStartDateInput = document.getElementById('admin-start-date-input');
     const adminCoverInput = document.getElementById('admin-cover-input');
     const adminCoverPreview = document.getElementById('admin-cover-preview');
     const adminGalleryInput = document.getElementById('admin-gallery-input');
@@ -327,7 +329,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     earlyAccessFlag: rowData[earlyIdx] ? rowData[earlyIdx].replace(/\s+/g, ' ').trim().toLowerCase() : '',
                     startAtRaw: rowData[startIdx] ? rowData[startIdx].trim() : '',
                     endAtRaw: rowData[endIdx] ? rowData[endIdx].trim() : '',
-                    isDraft: false,
+                    publishState: 'published',
                     customCoverDataUrl: '',
                     galleryImages: [],
                     bookFileName: ''
@@ -341,10 +343,28 @@ document.addEventListener('DOMContentLoaded', () => {
         return [...sheetBooks, ...adminAddedBooks];
     }
 
+    function getBookPublishState(book) {
+        if (book.publishState) return book.publishState;
+        if (book.earlyAccessFlag === 'черновик') return 'draft';
+        if (book.earlyAccessFlag === 'скоро') return 'upcoming';
+        return 'published';
+    }
+
     function getActiveEarlyAccessBooks() {
         const now = Date.now();
         return getAllCombinedBooks().filter((book) => {
-            if (book.isDraft) return false;
+            const state = getBookPublishState(book);
+            if (state === 'draft') return false;
+
+            if (state === 'upcoming') {
+                const startMs = parseDateValue(book.startAtRaw);
+                if (startMs !== null && now >= startMs) {
+                    const endMs = parseDateValue(book.endAtRaw);
+                    return endMs === null || now <= endMs;
+                }
+                return true;
+            }
+
             if (book.earlyAccessFlag !== 'открыт') return false;
 
             const startMs = parseDateValue(book.startAtRaw);
@@ -355,6 +375,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
             return true;
         });
+    }
+
+    function isBookPurchasableNow(book) {
+        const state = getBookPublishState(book);
+        if (state === 'upcoming') {
+            const startMs = parseDateValue(book.startAtRaw);
+            if (startMs === null) return false;
+            return Date.now() >= startMs;
+        }
+        return state === 'published';
     }
 
     function formatSeriesLabel(book) {
@@ -388,6 +418,11 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    function syncStartDateFieldVisibility() {
+        if (!adminStartDateGroup || !adminBookStatus) return;
+        adminStartDateGroup.style.display = adminBookStatus.value === 'upcoming' ? 'flex' : 'none';
+    }
+
     function resetBookFormState() {
         editingBookId = null;
         uploadedCoverDataUrl = '';
@@ -396,6 +431,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (addBookForm) addBookForm.reset();
         if (adminBookStatus) adminBookStatus.value = 'published';
+        syncStartDateFieldVisibility();
         if (adminSeriesMode) adminSeriesMode.value = 'standalone';
         if (adminSeriesFields) adminSeriesFields.style.display = 'none';
         if (adminCoverPreview) {
@@ -438,8 +474,11 @@ document.addEventListener('DOMContentLoaded', () => {
         clearAdminFormStatus();
 
         if (adminBookStatus) {
-            adminBookStatus.value = target.isDraft ? 'draft' : 'published';
+            adminBookStatus.value = getBookPublishState(target);
         }
+        syncStartDateFieldVisibility();
+
+        if (adminStartDateInput) adminStartDateInput.value = target.startAtRaw || '';
         if (adminTitleInput) adminTitleInput.value = target.title || '';
         if (adminAuthorInput) adminAuthorInput.value = target.author || '';
 
@@ -482,6 +521,28 @@ document.addEventListener('DOMContentLoaded', () => {
         switchAdminSubTab('form');
     }
 
+    function deleteAdminBook(bookId) {
+        adminAddedBooks = adminAddedBooks.filter(b => b.id !== bookId);
+        saveJsonArray(ADMIN_BOOKS_KEY, adminAddedBooks);
+
+        if (editingBookId === bookId) {
+            resetBookFormState();
+        }
+        if (selectedBuyBookId === bookId && buyAccessPanel) {
+            selectedBuyBookId = null;
+            buyAccessPanel.style.display = 'none';
+        }
+
+        renderAdminDraftsAndBooksList();
+        updateTimers();
+    }
+
+    function getStatusLabelRu(state) {
+        if (state === 'draft') return 'Черновик';
+        if (state === 'upcoming') return 'Скоро появится в раннем доступе';
+        return 'В раннем доступе';
+    }
+
     function renderAdminDraftsAndBooksList() {
         if (adminDraftsBadge) {
             adminDraftsBadge.textContent = String(adminAddedBooks.length);
@@ -498,10 +559,10 @@ document.addEventListener('DOMContentLoaded', () => {
             const box = document.createElement('div');
             box.className = 'notification-item';
 
-            const statusLabel = book.isDraft ? 'Черновик' : 'В раннем доступе';
+            const stateLabel = getStatusLabelRu(getBookPublishState(book));
             const titleEl = document.createElement('p');
             titleEl.className = 'notification-title';
-            titleEl.textContent = `${book.title} (${statusLabel})`;
+            titleEl.textContent = `${book.title} · ${stateLabel}`;
 
             const metaEl = document.createElement('p');
             metaEl.className = 'notification-meta';
@@ -511,7 +572,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const timeEl = document.createElement('p');
             timeEl.className = 'notification-time';
-            timeEl.textContent = book.endAtRaw ? `Окончание доступа: ${book.endAtRaw}` : 'Дата окончания не задана';
+            const dateParts = [];
+            if (book.startAtRaw) dateParts.push(`Старт: ${book.startAtRaw}`);
+            if (book.endAtRaw) dateParts.push(`Окончание: ${book.endAtRaw}`);
+            timeEl.textContent = dateParts.length ? dateParts.join(' · ') : 'Даты не заданы';
 
             const actionsRow = document.createElement('div');
             actionsRow.className = 'notification-actions';
@@ -522,7 +586,14 @@ document.addEventListener('DOMContentLoaded', () => {
             editBtn.textContent = 'Редактировать';
             editBtn.addEventListener('click', () => startEditingBook(book.id));
 
+            const deleteBtn = document.createElement('button');
+            deleteBtn.type = 'button';
+            deleteBtn.className = 'notif-mini-btn notif-delete-btn';
+            deleteBtn.textContent = 'Удалить';
+            deleteBtn.addEventListener('click', () => deleteAdminBook(book.id));
+
             actionsRow.appendChild(editBtn);
+            actionsRow.appendChild(deleteBtn);
 
             box.appendChild(titleEl);
             box.appendChild(metaEl);
@@ -544,15 +615,25 @@ document.addEventListener('DOMContentLoaded', () => {
         const now = Date.now();
 
         activeBooks.forEach((book) => {
+            const state = getBookPublishState(book);
+            const canBuy = isBookPurchasableNow(book);
             const isExpanded = expandedBookIds.has(book.id);
             const isGalleryOpen = openGalleryBookIds.has(book.id);
             const isTropesOpen = openTropesBookIds.has(book.id);
             const isWarningsOpen = openWarningsBookIds.has(book.id);
 
-            const endMs = parseDateValue(book.endAtRaw);
-            const countdownText = endMs !== null && endMs > now
-                ? `До закрытия: ${formatRemainingShort(endMs - now)}`
-                : '0дн 0ч 0мин';
+            let countdownText = '';
+            if (state === 'upcoming' && !canBuy) {
+                const startMs = parseDateValue(book.startAtRaw);
+                countdownText = startMs !== null && startMs > now
+                    ? `Скоро появится в раннем доступе · Старт через: ${formatRemainingShort(startMs - now)}`
+                    : 'Скоро появится в раннем доступе';
+            } else {
+                const endMs = parseDateValue(book.endAtRaw);
+                countdownText = endMs !== null && endMs > now
+                    ? `До закрытия: ${formatRemainingShort(endMs - now)}`
+                    : '0дн 0ч 0мин';
+            }
 
             const card = document.createElement('article');
             card.className = 'book-row-card';
@@ -755,19 +836,28 @@ document.addEventListener('DOMContentLoaded', () => {
                 detailsBox.appendChild(annBlock);
             }
 
-            const buyBookBtn = document.createElement('button');
-            buyBookBtn.type = 'button';
-            buyBookBtn.className = 'secondary-btn book-buy-btn';
-            buyBookBtn.textContent = 'Купить ранний доступ';
-            buyBookBtn.addEventListener('click', () => {
-                selectedBuyBookId = book.id;
-                if (buyAccessPanel) {
-                    buyAccessPanel.style.display = 'flex';
-                    buyAccessPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-                }
-                updateTimers();
-            });
-            detailsBox.appendChild(buyBookBtn);
+            if (canBuy) {
+                const buyBookBtn = document.createElement('button');
+                buyBookBtn.type = 'button';
+                buyBookBtn.className = 'secondary-btn book-buy-btn';
+                buyBookBtn.textContent = 'Купить ранний доступ';
+                buyBookBtn.addEventListener('click', () => {
+                    selectedBuyBookId = book.id;
+                    if (buyAccessPanel) {
+                        buyAccessPanel.style.display = 'flex';
+                        buyAccessPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    }
+                    updateTimers();
+                });
+                detailsBox.appendChild(buyBookBtn);
+            } else {
+                const upcomingNoticeBtn = document.createElement('button');
+                upcomingNoticeBtn.type = 'button';
+                upcomingNoticeBtn.className = 'upcoming-status-btn';
+                upcomingNoticeBtn.disabled = true;
+                upcomingNoticeBtn.textContent = 'Скоро появится в раннем доступе';
+                detailsBox.appendChild(upcomingNoticeBtn);
+            }
 
             expandBtn.addEventListener('click', () => {
                 if (expandedBookIds.has(book.id)) {
@@ -803,7 +893,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function updateBuyPanelTimer(activeBooks) {
         if (!buyAccessPanel || !buyCountdownValueEl) return;
-        const chosenBook = activeBooks.find(b => b.id === selectedBuyBookId);
+        const chosenBook = activeBooks.find(b => b.id === selectedBuyBookId && isBookPurchasableNow(b));
         if (!chosenBook) {
             selectedBuyBookId = null;
             buyAccessPanel.style.display = 'none';
@@ -1108,6 +1198,10 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    if (adminBookStatus) {
+        adminBookStatus.addEventListener('change', syncStartDateFieldVisibility);
+    }
+
     if (adminTabAddBook) {
         adminTabAddBook.addEventListener('click', () => switchAdminSubTab('form'));
     }
@@ -1191,8 +1285,8 @@ document.addEventListener('DOMContentLoaded', () => {
             event.preventDefault();
             clearAdminFormStatus();
 
-            const statusVal = adminBookStatus ? adminBookStatus.value : 'published';
-            const isDraft = statusVal === 'draft';
+            const publishState = adminBookStatus ? adminBookStatus.value : 'published';
+            const startDateValue = adminStartDateInput ? adminStartDateInput.value.trim() : '';
             const title = adminTitleInput ? adminTitleInput.value.trim() : '';
             const author = adminAuthorInput ? adminAuthorInput.value.trim() : '';
             const seriesMode = adminSeriesMode ? adminSeriesMode.value : 'standalone';
@@ -1211,10 +1305,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 setAdminFormStatus('Укажите автора книги.');
                 return;
             }
-            if (!isDraft && !endDateValue) {
-                setAdminFormStatus('Укажите дату и время окончания раннего доступа.');
-                return;
-            }
+
+            let earlyFlag = 'открыт';
+            if (publishState === 'draft') earlyFlag = 'черновик';
+            if (publishState === 'upcoming') earlyFlag = 'скоро';
 
             const bookRecord = {
                 id: editingBookId || `early_${Date.now()}`,
@@ -1226,10 +1320,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 seriesNumber: seriesNumber,
                 pages: '',
                 warnings: warnings,
-                earlyAccessFlag: isDraft ? 'черновик' : 'открыт',
-                startAtRaw: '',
+                earlyAccessFlag: earlyFlag,
+                startAtRaw: publishState === 'upcoming' ? startDateValue : '',
                 endAtRaw: endDateValue,
-                isDraft: isDraft,
+                publishState: publishState,
                 customCoverDataUrl: uploadedCoverDataUrl,
                 galleryImages: [...uploadedGalleryImages],
                 bookFileName: uploadedBookFileName
@@ -1243,7 +1337,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             saveJsonArray(ADMIN_BOOKS_KEY, adminAddedBooks);
 
-            if (SCRIPT_URL && !isDraft) {
+            if (SCRIPT_URL && publishState !== 'draft') {
                 try {
                     await fetch(SCRIPT_URL, {
                         method: 'POST',
@@ -1261,7 +1355,8 @@ document.addEventListener('DOMContentLoaded', () => {
                                 annotation: bookRecord.annotation,
                                 galleryCount: bookRecord.galleryImages.length,
                                 bookFileName: bookRecord.bookFileName,
-                                earlyAccess: 'открыт',
+                                earlyAccess: earlyFlag,
+                                startAt: bookRecord.startAtRaw,
                                 endAt: bookRecord.endAtRaw
                             }
                         })
@@ -1271,9 +1366,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             }
 
-            const savedStatusMsg = isDraft
-                ? 'Черновик сохранен. Вы можете отредактировать его и выложить позже.'
-                : 'Книга сохранена в раннем доступе.';
+            let savedStatusMsg = 'Книга сохранена в раннем доступе.';
+            if (publishState === 'draft') {
+                savedStatusMsg = 'Черновик сохранен. Вы можете отредактировать его и выложить позже.';
+            } else if (publishState === 'upcoming') {
+                savedStatusMsg = 'Книга добавлена со статусом «Скоро появится в раннем доступе».';
+            }
 
             resetBookFormState();
             setAdminFormStatus(savedStatusMsg);
