@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Involve:wght@400;500;600;700&family=Playfair+Display+SC:wght@400;700&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="style.css?ver=85">
+    <link rel="stylesheet" href="style.css?ver=86">
 </head>
 <body>
     <div id="toast" class="toast"></div>
@@ -413,19 +413,23 @@
         </section>
     </div>
 
-    <!-- ПОЛНОЭКРАННЫЙ ПРЕДПРОСМОТР ВСЕГО ЭКРАНА -->
+    <!-- ПОЛНОЭКРАННЫЙ ПРЕДПРОСМОТР ВСЕХ ЭКРАНОВ -->
     <div id="fullscreen-preview-overlay" class="fullscreen-preview-overlay" style="display: none;">
         <div class="fullscreen-preview-topbar">
             <div class="fullscreen-preview-switcher">
                 <button type="button" id="fs-screen-home" class="pill-btn active-filter mini-btn">Главная</button>
+                <button type="button" id="fs-screen-all" class="pill-btn mini-btn">Все</button>
                 <button type="button" id="fs-screen-details" class="pill-btn mini-btn">Книга</button>
                 <button type="button" id="fs-screen-gate" class="pill-btn mini-btn">Вход</button>
             </div>
-            <button type="button" id="close-fullscreen-preview-btn" class="secondary-btn mini-btn">Закрыть предпросмотр</button>
+            <div class="fullscreen-preview-right-actions">
+                <button type="button" id="fs-toggle-theme-btn" class="secondary-btn mini-btn">Тема</button>
+                <button type="button" id="close-fullscreen-preview-btn" class="secondary-btn mini-btn">Закрыть предпросмотр</button>
+            </div>
         </div>
         <div id="fullscreen-preview-stage" class="fullscreen-preview-stage"></div>
     </div>
 
-    <script src="app.js?ver=85"></script>
+    <script src="app.js?ver=86"></script>
 </body>
 </html>
