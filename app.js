@@ -11,8 +11,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const ACCESS_SESSION_KEY = 'wombooks_access_session_v1';
     const BOOKS_STORE_KEY = 'wombooks_catalog_books_v1';
-    const SAVED_STORE_KEY = 'wombooks_saved_books_v1';
-    const READ_STORE_KEY = 'wombooks_read_books_v1';
     const APPEARANCE_STORE_KEY = 'wombooks_appearance_settings_v1';
 
     const READER_PASSWORD = 'wmbooks';
@@ -24,10 +22,11 @@ document.addEventListener('DOMContentLoaded', () => {
         { id: 'gateSubtitle', label: 'Подтекст входа', fsVar: '--fs-gate-subtitle', fwVar: '--fw-gate-subtitle', taVar: '--ta-gate-subtitle', defaultFs: 13, defaultFw: '400', defaultTa: 'center' },
         { id: 'sectionTitle', label: 'Заголовки блоков главной', fsVar: '--fs-section-title', fwVar: '--fw-section-title', taVar: '--ta-section-title', defaultFs: 16, defaultFw: '400', defaultTa: 'left' },
         { id: 'disclaimer', label: 'Текст дисклеймера', fsVar: '--fs-disclaimer', fwVar: '--fw-disclaimer', taVar: '--ta-disclaimer', defaultFs: 11, defaultFw: '400', defaultTa: 'justify' },
+        { id: 'bookSeries', label: 'Серия в карточке книги', fsVar: '--fs-book-series', fwVar: '--fw-book-series', taVar: '--ta-book-series', defaultFs: 9, defaultFw: '400', defaultTa: 'center' },
         { id: 'bookTitle', label: 'Название в карточке книги', fsVar: '--fs-book-title', fwVar: '--fw-book-title', taVar: '--ta-book-title', defaultFs: 11, defaultFw: '400', defaultTa: 'center' },
         { id: 'bookAuthor', label: 'Автор в карточке книги', fsVar: '--fs-book-author', fwVar: '--fw-book-author', taVar: '--ta-book-author', defaultFs: 9, defaultFw: '400', defaultTa: 'center' },
-        { id: 'detailsTitle', label: 'Название на странице книги', fsVar: '--fs-details-title', fwVar: '--fw-details-title', taVar: '--ta-details-title', defaultFs: 22, defaultFw: '400', defaultTa: 'center' },
-        { id: 'detailsAuthor', label: 'Автор на странице книги', fsVar: '--fs-details-author', fwVar: '--fw-details-author', taVar: '--ta-details-author', defaultFs: 12, defaultFw: '400', defaultTa: 'center' },
+        { id: 'detailsTitle', label: 'Название на странице книги', fsVar: '--fs-details-title', fwVar: '--fw-details-title', taVar: '--ta-details-title', defaultFs: 22, defaultFw: '400', defaultTa: 'left' },
+        { id: 'detailsAuthor', label: 'Автор на странице книги', fsVar: '--fs-details-author', fwVar: '--fw-details-author', taVar: '--ta-details-author', defaultFs: 12, defaultFw: '400', defaultTa: 'left' },
         { id: 'detailHeading', label: 'Заголовки внутри книги', fsVar: '--fs-detail-heading', fwVar: '--fw-detail-heading', taVar: '--ta-detail-heading', defaultFs: 18, defaultFw: '400', defaultTa: 'center' },
         { id: 'annotation', label: 'Текст аннотации', fsVar: '--fs-annotation', fwVar: '--fw-annotation', taVar: '--ta-annotation', defaultFs: 12, defaultFw: '400', defaultTa: 'justify' }
     ];
@@ -39,8 +38,6 @@ document.addEventListener('DOMContentLoaded', () => {
         annotation: 'Аннотация'
     };
 
-    const heartEmpty = '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>';
-    const heartFilled = '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>';
     const arrowRightSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>';
     const moonSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
     const sunSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>';
@@ -72,10 +69,12 @@ document.addEventListener('DOMContentLoaded', () => {
         filterStandalonesLabel: 'Одиночные',
         backBtnLabel: 'Назад',
         downloadBtnLabel: 'Скачать',
-        markReadBtnLabel: 'Прочитано',
         translationNote: 'Книга находится в переводе и пока недоступна для скачивания.',
         navHomeLabel: 'Главная',
         navAllLabel: 'Все',
+        lineHeight: 1.35,
+        gridGap: 8,
+        sectionGap: 20,
         homeOrder: ['recent', 'upcoming'],
         detailsOrder: ['gallery', 'tropes', 'warnings', 'annotation'],
         typo: buildDefaultTypo(),
@@ -110,20 +109,6 @@ document.addEventListener('DOMContentLoaded', () => {
             showToast('Не хватило памяти устройства для сохранения');
             return false;
         }
-    }
-
-    function loadStoredBooks() {
-        try {
-            const raw = localStorage.getItem(BOOKS_STORE_KEY);
-            const parsed = raw ? JSON.parse(raw) : [];
-            return Array.isArray(parsed) ? parsed : [];
-        } catch (e) {
-            return [];
-        }
-    }
-
-    function saveStoredBooks(books) {
-        return safeStorageSet(BOOKS_STORE_KEY, JSON.stringify(books));
     }
 
     function compressImageFile(file, maxWidth, quality) {
@@ -179,6 +164,9 @@ document.addEventListener('DOMContentLoaded', () => {
             return {
                 ...DEFAULT_APPEARANCE,
                 ...(parsed && typeof parsed === 'object' ? parsed : {}),
+                lineHeight: Number(parsed.lineHeight) || DEFAULT_APPEARANCE.lineHeight,
+                gridGap: Number(parsed.gridGap) || DEFAULT_APPEARANCE.gridGap,
+                sectionGap: Number(parsed.sectionGap) || DEFAULT_APPEARANCE.sectionGap,
                 homeOrder,
                 detailsOrder,
                 typo: mergedTypo
@@ -195,8 +183,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let appearance = loadAppearanceSettings();
     let allBooks = [];
-    let savedBookIds = JSON.parse(localStorage.getItem(SAVED_STORE_KEY)) || [];
-    let readBookIds = JSON.parse(localStorage.getItem(READ_STORE_KEY)) || [];
     let currentOpenBookId = null;
     let editingBookId = null;
     let uploadedCoverDataUrl = '';
@@ -235,10 +221,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const cfgFilterStandalonesLabel = document.getElementById('cfg-filter-standalones-label');
     const cfgBackBtnLabel = document.getElementById('cfg-back-btn-label');
     const cfgDownloadBtnLabel = document.getElementById('cfg-download-btn-label');
-    const cfgMarkReadBtnLabel = document.getElementById('cfg-mark-read-btn-label');
     const cfgTranslationNote = document.getElementById('cfg-translation-note');
     const cfgNavHomeLabel = document.getElementById('cfg-nav-home-label');
     const cfgNavAllLabel = document.getElementById('cfg-nav-all-label');
+    const cfgLineHeight = document.getElementById('cfg-line-height');
+    const cfgGridGap = document.getElementById('cfg-grid-gap');
+    const cfgSectionGap = document.getElementById('cfg-section-gap');
     const adminTypoControls = document.getElementById('admin-typo-controls');
     const adminHomeOrderList = document.getElementById('admin-home-order-list');
     const adminDetailsOrderList = document.getElementById('admin-details-order-list');
@@ -290,7 +278,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const navHome = document.getElementById('nav-home');
     const navAll = document.getElementById('nav-all');
     const detailsDownloadBtn = document.getElementById('details-download');
-    const detailsMarkReadBtn = document.getElementById('details-mark-read-btn');
 
     const exitAdminBtn = document.getElementById('exit-admin-btn');
     const adminTabBooks = document.getElementById('admin-tab-books');
@@ -340,6 +327,16 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    function applySpacingVars() {
+        const lh = Math.min(2.5, Math.max(1, Number(appearance.lineHeight) || DEFAULT_APPEARANCE.lineHeight));
+        const gGap = Math.min(32, Math.max(2, Number(appearance.gridGap) || DEFAULT_APPEARANCE.gridGap));
+        const sGap = Math.min(48, Math.max(4, Number(appearance.sectionGap) || DEFAULT_APPEARANCE.sectionGap));
+
+        document.documentElement.style.setProperty('--app-line-height', String(lh));
+        document.documentElement.style.setProperty('--grid-gap', `${gGap}px`);
+        document.documentElement.style.setProperty('--section-gap', `${sGap}px`);
+    }
+
     function applyAppearanceToUI() {
         const accent = isValidHexColor(appearance.accentColor) ? appearance.accentColor.trim() : DEFAULT_APPEARANCE.accentColor;
         const cardBgVal = isValidHexColor(appearance.cardBg) ? appearance.cardBg.trim() : DEFAULT_APPEARANCE.cardBg;
@@ -354,6 +351,7 @@ document.addEventListener('DOMContentLoaded', () => {
         document.documentElement.style.setProperty('--card-radius', `${cardRad}px`);
         document.documentElement.style.setProperty('--btn-radius', `${btnRad}px`);
         applyTypographyVars();
+        applySpacingVars();
 
         if (gateTitleEl) {
             gateTitleEl.textContent = appearance.gateTitle || '';
@@ -394,7 +392,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         renderHomeSections();
-        updateDetailsReadState();
+        updateDetailsDownloadState();
         renderOrderControls();
         if (fullscreenPreviewOverlay && fullscreenPreviewOverlay.style.display === 'flex') {
             renderFullscreenPreview();
@@ -499,10 +497,12 @@ document.addEventListener('DOMContentLoaded', () => {
         if (cfgFilterStandalonesLabel) cfgFilterStandalonesLabel.value = appearance.filterStandalonesLabel || '';
         if (cfgBackBtnLabel) cfgBackBtnLabel.value = appearance.backBtnLabel || '';
         if (cfgDownloadBtnLabel) cfgDownloadBtnLabel.value = appearance.downloadBtnLabel || '';
-        if (cfgMarkReadBtnLabel) cfgMarkReadBtnLabel.value = appearance.markReadBtnLabel || '';
         if (cfgTranslationNote) cfgTranslationNote.value = appearance.translationNote || '';
         if (cfgNavHomeLabel) cfgNavHomeLabel.value = appearance.navHomeLabel || '';
         if (cfgNavAllLabel) cfgNavAllLabel.value = appearance.navAllLabel || '';
+        if (cfgLineHeight) cfgLineHeight.value = String(appearance.lineHeight || 1.35);
+        if (cfgGridGap) cfgGridGap.value = String(appearance.gridGap || 8);
+        if (cfgSectionGap) cfgSectionGap.value = String(appearance.sectionGap || 20);
 
         const accent = isValidHexColor(appearance.accentColor) ? appearance.accentColor : DEFAULT_APPEARANCE.accentColor;
         const cardBg = isValidHexColor(appearance.cardBg) ? appearance.cardBg : DEFAULT_APPEARANCE.cardBg;
@@ -659,6 +659,20 @@ document.addEventListener('DOMContentLoaded', () => {
         authError.style.display = 'none';
     }
 
+    function loadStoredBooks() {
+        try {
+            const raw = localStorage.getItem(BOOKS_STORE_KEY);
+            const parsed = raw ? JSON.parse(raw) : [];
+            return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+            return [];
+        }
+    }
+
+    function saveStoredBooks(books) {
+        return safeStorageSet(BOOKS_STORE_KEY, JSON.stringify(books));
+    }
+
     function showScreen(mode) {
         if (authGate) authGate.style.display = 'none';
         if (mainLibrary) mainLibrary.style.display = 'none';
@@ -786,16 +800,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function createTileCardHTML(book) {
-        const isSaved = savedBookIds.includes(book.id);
-        const isRead = readBookIds.includes(book.id);
         const isUpcoming = book.status === 'upcoming';
-
-        const iconHtml = isSaved ? heartFilled : heartEmpty;
-        const coverClass = isRead ? 'tile-cover-img read-opacity' : 'tile-cover-img';
         const seriesText = formatSeriesLabel(book);
         const statusText = isUpcoming
             ? '<span class="tile-status-tag">Скоро появится</span>'
-            : (isRead ? '<span class="tile-status-tag">Прочитано</span>' : '<span></span>');
+            : '';
 
         return `
             <div class="book-tile-card" onclick="openBook('${book.id}')">
@@ -803,7 +812,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <img
                         src="${getCoverSrc(book)}"
                         alt="${book.title}"
-                        class="${coverClass}"
+                        class="tile-cover-img"
                         onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\\'http://www.w3.org/2000/svg\\'><rect width=\\'100%\\' height=\\'100%\\' fill=\\'%23F8EBF0\\'/></svg>'"
                     >
                 </div>
@@ -811,15 +820,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <p class="tile-series">${seriesText}</p>
                     <h3 class="tile-title">${book.title || '—'}</h3>
                     <p class="tile-author">${book.author || '—'}</p>
-                    <div class="tile-footer-row">
-                        ${statusText}
-                        <button
-                            type="button"
-                            class="tile-fav-btn"
-                            onclick="toggleSaveFromCard(event, this, '${book.id}')"
-                            aria-label="Сохранить"
-                        >${iconHtml}</button>
-                    </div>
+                    ${statusText}
                 </div>
             </div>
         `;
@@ -997,32 +998,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    window.toggleSaveFromCard = function(e, btnElement, id) {
-        e.stopPropagation();
-        btnElement.classList.remove('pulse');
-        void btnElement.offsetWidth;
-        btnElement.classList.add('pulse');
-
-        const savedIndex = savedBookIds.indexOf(id);
-        if (savedIndex > -1) {
-            savedBookIds.splice(savedIndex, 1);
-            btnElement.innerHTML = heartEmpty;
-            showToast('Убрано из сохраненных');
-        } else {
-            savedBookIds.push(id);
-            btnElement.innerHTML = heartFilled;
-            showToast('Добавлено в сохраненные');
-
-            const readIndex = readBookIds.indexOf(id);
-            if (readIndex > -1) {
-                readBookIds.splice(readIndex, 1);
-                safeStorageSet(READ_STORE_KEY, JSON.stringify(readBookIds));
-            }
-        }
-        safeStorageSet(SAVED_STORE_KEY, JSON.stringify(savedBookIds));
-        renderHomeSections();
-    };
-
     window.toggleTheme = function() {
         document.body.classList.toggle('dark-theme');
         const isDark = document.body.classList.contains('dark-theme');
@@ -1089,31 +1064,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    window.toggleSaveFromDetails = function() {
-        if (!currentOpenBookId) return;
-        const btnElement = document.getElementById('details-fav-btn');
-        btnElement.classList.remove('pulse');
-        void btnElement.offsetWidth;
-        btnElement.classList.add('pulse');
-
-        const savedIndex = savedBookIds.indexOf(currentOpenBookId);
-        if (savedIndex > -1) {
-            savedBookIds.splice(savedIndex, 1);
-            showToast('Убрано из сохраненных');
-        } else {
-            savedBookIds.push(currentOpenBookId);
-            showToast('Добавлено в сохраненные');
-
-            const readIndex = readBookIds.indexOf(currentOpenBookId);
-            if (readIndex > -1) {
-                readBookIds.splice(readIndex, 1);
-                safeStorageSet(READ_STORE_KEY, JSON.stringify(readBookIds));
-            }
-        }
-        safeStorageSet(SAVED_STORE_KEY, JSON.stringify(savedBookIds));
-        updateDetailsReadState();
-    };
-
     window.shareBook = function() {
         if (!currentOpenBookId) return;
         const book = allBooks.find(b => b.id === currentOpenBookId);
@@ -1124,22 +1074,11 @@ document.addEventListener('DOMContentLoaded', () => {
         if (tg && tg.openTelegramLink) tg.openTelegramLink(shareUrl);
     };
 
-    function updateDetailsReadState() {
+    function updateDetailsDownloadState() {
         if (!currentOpenBookId) return;
         const book = allBooks.find(b => b.id === currentOpenBookId);
         const isUpcoming = book && book.status === 'upcoming';
-        const isRead = readBookIds.includes(currentOpenBookId);
-        const isSaved = savedBookIds.includes(currentOpenBookId);
-
-        const favBtn = document.getElementById('details-fav-btn');
         const translationNote = document.getElementById('details-translation-note');
-
-        if (detailsMarkReadBtn) {
-            detailsMarkReadBtn.innerText = isRead
-                ? 'Убрать'
-                : (appearance.markReadBtnLabel || DEFAULT_APPEARANCE.markReadBtnLabel);
-        }
-        if (favBtn) favBtn.innerHTML = isSaved ? heartFilled : heartEmpty;
 
         if (detailsDownloadBtn) {
             detailsDownloadBtn.disabled = Boolean(isUpcoming);
@@ -1151,26 +1090,6 @@ document.addEventListener('DOMContentLoaded', () => {
             translationNote.style.display = isUpcoming ? 'block' : 'none';
         }
     }
-
-    window.toggleReadFromDetails = function() {
-        if (!currentOpenBookId) return;
-        const index = readBookIds.indexOf(currentOpenBookId);
-        if (index > -1) {
-            readBookIds.splice(index, 1);
-            showToast('Убрано из прочитанного');
-        } else {
-            readBookIds.push(currentOpenBookId);
-            showToast('Отмечено прочитанным');
-
-            const savedIndex = savedBookIds.indexOf(currentOpenBookId);
-            if (savedIndex > -1) {
-                savedBookIds.splice(savedIndex, 1);
-                safeStorageSet(SAVED_STORE_KEY, JSON.stringify(savedBookIds));
-            }
-        }
-        safeStorageSet(READ_STORE_KEY, JSON.stringify(readBookIds));
-        updateDetailsReadState();
-    };
 
     function buildDetailsDynamicSections(book) {
         const container = document.getElementById('details-dynamic-sections');
@@ -1310,7 +1229,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         buildDetailsDynamicSections(book);
-        updateDetailsReadState();
+        updateDetailsDownloadState();
 
         [pageHome, pageAll, bottomNav].forEach(el => { if (el) el.style.display = 'none'; });
         if (pageDetails) pageDetails.style.display = 'block';
@@ -1439,21 +1358,23 @@ document.addEventListener('DOMContentLoaded', () => {
             }).join('');
 
             fullscreenPreviewStage.innerHTML = `
-                <div>
-                    <div class="details-top-bar">
+                <div class="details-content">
+                    <div class="details-top-bar" style="margin-bottom:0;">
                         <span class="back-btn">${appearance.backBtnLabel || 'Назад'}</span>
                     </div>
-                    <div class="details-cover-wrapper">
-                        <img src="${getCoverSrc(sampleBook)}" alt="" class="details-cover" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\\'http://www.w3.org/2000/svg\\'><rect width=\\'100%\\' height=\\'100%\\' fill=\\'%23F8EBF0\\'/></svg>'">
+                    <div class="details-hero-row">
+                        <div class="details-cover-wrapper">
+                            <img src="${getCoverSrc(sampleBook)}" alt="" class="details-cover" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\\'http://www.w3.org/2000/svg\\'><rect width=\\'100%\\' height=\\'100%\\' fill=\\'%23F8EBF0\\'/></svg>'">
+                        </div>
+                        <div class="details-hero-meta">
+                            <div class="details-series-wrapper"><div class="details-series">${formatSeriesLabel(sampleBook)}</div></div>
+                            <h2 class="details-title">${sampleBook.title || '—'}</h2>
+                            <p class="details-author">${sampleBook.author || '—'}</p>
+                        </div>
                     </div>
-                    <div class="details-series-wrapper"><div class="details-series">${formatSeriesLabel(sampleBook)}</div></div>
-                    <h2 class="details-title">${sampleBook.title || '—'}</h2>
-                    <p class="details-author">${sampleBook.author || '—'}</p>
                     ${blocksHtml}
-                    <div class="actions-row">
-                        <button type="button" class="round-back-btn">${arrowRightSvg}</button>
-                        <button type="button" class="download-btn">${appearance.downloadBtnLabel || 'Скачать'}</button>
-                        <button type="button" class="mark-read-inline-btn">${appearance.markReadBtnLabel || 'Прочитано'}</button>
+                    <div class="details-download-area">
+                        <button type="button" class="large-download-btn">${appearance.downloadBtnLabel || 'Скачать'}</button>
                     </div>
                 </div>
             `;
@@ -1625,10 +1546,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 filterStandalonesLabel: cfgFilterStandalonesLabel && cfgFilterStandalonesLabel.value.trim() ? cfgFilterStandalonesLabel.value.trim() : DEFAULT_APPEARANCE.filterStandalonesLabel,
                 backBtnLabel: cfgBackBtnLabel && cfgBackBtnLabel.value.trim() ? cfgBackBtnLabel.value.trim() : DEFAULT_APPEARANCE.backBtnLabel,
                 downloadBtnLabel: cfgDownloadBtnLabel && cfgDownloadBtnLabel.value.trim() ? cfgDownloadBtnLabel.value.trim() : DEFAULT_APPEARANCE.downloadBtnLabel,
-                markReadBtnLabel: cfgMarkReadBtnLabel && cfgMarkReadBtnLabel.value.trim() ? cfgMarkReadBtnLabel.value.trim() : DEFAULT_APPEARANCE.markReadBtnLabel,
                 translationNote: cfgTranslationNote && cfgTranslationNote.value.trim() ? cfgTranslationNote.value.trim() : DEFAULT_APPEARANCE.translationNote,
                 navHomeLabel: cfgNavHomeLabel && cfgNavHomeLabel.value.trim() ? cfgNavHomeLabel.value.trim() : DEFAULT_APPEARANCE.navHomeLabel,
                 navAllLabel: cfgNavAllLabel && cfgNavAllLabel.value.trim() ? cfgNavAllLabel.value.trim() : DEFAULT_APPEARANCE.navAllLabel,
+                lineHeight: cfgLineHeight ? (Number(cfgLineHeight.value) || DEFAULT_APPEARANCE.lineHeight) : DEFAULT_APPEARANCE.lineHeight,
+                gridGap: cfgGridGap ? (Number(cfgGridGap.value) || DEFAULT_APPEARANCE.gridGap) : DEFAULT_APPEARANCE.gridGap,
+                sectionGap: cfgSectionGap ? (Number(cfgSectionGap.value) || DEFAULT_APPEARANCE.sectionGap) : DEFAULT_APPEARANCE.sectionGap,
                 accentColor: accentVal,
                 cardBg: cardBgVal,
                 borderColor: borderVal,
@@ -1804,11 +1727,6 @@ document.addEventListener('DOMContentLoaded', () => {
     function deleteBookById(bookId) {
         allBooks = allBooks.filter(b => b.id !== bookId);
         saveStoredBooks(allBooks);
-
-        savedBookIds = savedBookIds.filter(id => id !== bookId);
-        readBookIds = readBookIds.filter(id => id !== bookId);
-        safeStorageSet(SAVED_STORE_KEY, JSON.stringify(savedBookIds));
-        safeStorageSet(READ_STORE_KEY, JSON.stringify(readBookIds));
 
         if (editingBookId === bookId) resetAdminForm();
         if (currentOpenBookId === bookId) currentOpenBookId = null;
