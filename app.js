@@ -32,6 +32,19 @@ document.addEventListener('DOMContentLoaded', () => {
         { id: 'annotation', label: 'Текст аннотации', fsVar: '--fs-annotation', fwVar: '--fw-annotation', taVar: '--ta-annotation', defaultFs: 12, defaultFw: '400', defaultTa: 'justify' }
     ];
 
+    const DETAILS_SECTION_LABELS = {
+        gallery: 'Галерея',
+        tropes: 'Тропы',
+        warnings: 'Предупреждения',
+        annotation: 'Аннотация'
+    };
+
+    const heartEmpty = '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>';
+    const heartFilled = '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>';
+    const arrowRightSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>';
+    const moonSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
+    const sunSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>';
+
     function buildDefaultTypo() {
         const obj = {};
         TYPO_TARGETS.forEach((t) => {
@@ -73,18 +86,9 @@ document.addEventListener('DOMContentLoaded', () => {
         btnRadius: 24
     };
 
-    const DETAILS_SECTION_LABELS = {
-        gallery: 'Галерея',
-        tropes: 'Тропы',
-        warnings: 'Предупреждения',
-        annotation: 'Аннотация'
-    };
-
-    const heartEmpty = '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>';
-    const heartFilled = '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>';
-    const arrowRightSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>';
-    const moonSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
-    const sunSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>';
+    function isValidHexColor(val) {
+        return /^#[0-9A-Fa-f]{6}$/.test(String(val || '').trim());
+    }
 
     let toastTimeout;
     window.showToast = function(message) {
@@ -106,6 +110,20 @@ document.addEventListener('DOMContentLoaded', () => {
             showToast('Не хватило памяти устройства для сохранения');
             return false;
         }
+    }
+
+    function loadStoredBooks() {
+        try {
+            const raw = localStorage.getItem(BOOKS_STORE_KEY);
+            const parsed = raw ? JSON.parse(raw) : [];
+            return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+            return [];
+        }
+    }
+
+    function saveStoredBooks(books) {
+        return safeStorageSet(BOOKS_STORE_KEY, JSON.stringify(books));
     }
 
     function compressImageFile(file, maxWidth, quality) {
@@ -305,10 +323,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const adminBooksCount = document.getElementById('admin-books-count');
     const adminBooksList = document.getElementById('admin-books-list');
 
-    function isValidHex(val) {
-        return /^#[0-9A-Fa-f]{6}$/.test(String(val || '').trim());
-    }
-
     function applyTypographyVars() {
         TYPO_TARGETS.forEach((target) => {
             const cfg = (appearance.typo && appearance.typo[target.id]) || {
@@ -327,9 +341,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function applyAppearanceToUI() {
-        const accent = isValidHex(appearance.accentColor) ? appearance.accentColor.trim() : DEFAULT_APPEARANCE.accentColor;
-        const cardBgVal = isValidHex(appearance.cardBg) ? appearance.cardBg.trim() : DEFAULT_APPEARANCE.cardBg;
-        const borderVal = isValidHex(appearance.borderColor) ? appearance.borderColor.trim() : DEFAULT_APPEARANCE.borderColor;
+        const accent = isValidHexColor(appearance.accentColor) ? appearance.accentColor.trim() : DEFAULT_APPEARANCE.accentColor;
+        const cardBgVal = isValidHexColor(appearance.cardBg) ? appearance.cardBg.trim() : DEFAULT_APPEARANCE.cardBg;
+        const borderVal = isValidHexColor(appearance.borderColor) ? appearance.borderColor.trim() : DEFAULT_APPEARANCE.borderColor;
         const cardRad = Math.min(28, Math.max(4, Number(appearance.cardRadius) || 16));
         const btnRad = Math.min(32, Math.max(4, Number(appearance.btnRadius) || 24));
 
@@ -490,9 +504,9 @@ document.addEventListener('DOMContentLoaded', () => {
         if (cfgNavHomeLabel) cfgNavHomeLabel.value = appearance.navHomeLabel || '';
         if (cfgNavAllLabel) cfgNavAllLabel.value = appearance.navAllLabel || '';
 
-        const accent = isValidHex(appearance.accentColor) ? appearance.accentColor : DEFAULT_APPEARANCE.accentColor;
-        const cardBg = isValidHex(appearance.cardBg) ? appearance.cardBg : DEFAULT_APPEARANCE.cardBg;
-        const borderC = isValidHex(appearance.borderColor) ? appearance.borderColor : DEFAULT_APPEARANCE.borderColor;
+        const accent = isValidHexColor(appearance.accentColor) ? appearance.accentColor : DEFAULT_APPEARANCE.accentColor;
+        const cardBg = isValidHexColor(appearance.cardBg) ? appearance.cardBg : DEFAULT_APPEARANCE.cardBg;
+        const borderC = isValidHexColor(appearance.borderColor) ? appearance.borderColor : DEFAULT_APPEARANCE.borderColor;
 
         if (cfgAccentColor) cfgAccentColor.value = accent;
         if (cfgAccentHex) cfgAccentHex.value = accent;
@@ -631,20 +645,6 @@ document.addEventListener('DOMContentLoaded', () => {
             if (tg.setHeaderColor) tg.setHeaderColor(isDarkInitial ? '#121212' : '#FFFFFF');
             if (tg.setBackgroundColor) tg.setBackgroundColor(isDarkInitial ? '#121212' : '#FFFFFF');
         } catch (e) {}
-    }
-
-    function loadStoredBooks() {
-        try {
-            const raw = localStorage.getItem(BOOKS_STORE_KEY);
-            const parsed = raw ? JSON.parse(raw) : [];
-            return Array.isArray(parsed) ? parsed : [];
-        } catch (e) {
-            return [];
-        }
-    }
-
-    function saveStoredBooks(books) {
-        return safeStorageSet(BOOKS_STORE_KEY, JSON.stringify(books));
     }
 
     function showAuthError(msg) {
@@ -1495,13 +1495,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function setFsPreviewScreen(screenName) {
         fsPreviewScreen = screenName;
-        [fsScreenHome, fsScreenAll, fsScreenDetails, fsScreenGate].forEach((btn) => {
+        [fsScreenHomeBtn, fsScreenAllBtn, fsScreenDetailsBtn, fsScreenGateBtn].forEach((btn) => {
             if (btn) btn.classList.remove('active-filter');
         });
-        if (screenName === 'all' && fsScreenAll) fsScreenAll.classList.add('active-filter');
-        else if (screenName === 'details' && fsScreenDetails) fsScreenDetails.classList.add('active-filter');
-        else if (screenName === 'gate' && fsScreenGate) fsScreenGate.classList.add('active-filter');
-        else if (fsScreenHome) fsScreenHome.classList.add('active-filter');
+        if (screenName === 'all' && fsScreenAllBtn) fsScreenAllBtn.classList.add('active-filter');
+        else if (screenName === 'details' && fsScreenDetailsBtn) fsScreenDetailsBtn.classList.add('active-filter');
+        else if (screenName === 'gate' && fsScreenGateBtn) fsScreenGateBtn.classList.add('active-filter');
+        else if (fsScreenHomeBtn) fsScreenHomeBtn.classList.add('active-filter');
         renderFullscreenPreview();
     }
 
@@ -1525,12 +1525,11 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    if (fsScreenHome) fsScreenHome.addEventListener('click', () => setFsPreviewScreen('home'));
-    if (fsScreenAll) fsScreenAll.addEventListener('click', () => setFsPreviewScreen('all'));
-    if (fsScreenDetails) fsScreenDetails.addEventListener('click', () => setFsPreviewScreen('details'));
-    if (fsScreenGate) fsScreenGate.addEventListener('click', () => setFsPreviewScreen('gate'));
+    if (fsScreenHomeBtn) fsScreenHomeBtn.addEventListener('click', () => setFsPreviewScreen('home'));
+    if (fsScreenAllBtn) fsScreenAllBtn.addEventListener('click', () => setFsPreviewScreen('all'));
+    if (fsScreenDetailsBtn) fsScreenDetailsBtn.addEventListener('click', () => setFsPreviewScreen('details'));
+    if (fsScreenGateBtn) fsScreenGateBtn.addEventListener('click', () => setFsPreviewScreen('gate'));
 
-    // ВКЛАДКИ В ПАНЕЛИ АДМИНИСТРАТОРА
     if (adminTabBooks && adminTabAppearance) {
         adminTabBooks.addEventListener('click', () => {
             adminTabBooks.classList.add('active-filter');
@@ -1555,7 +1554,7 @@ document.addEventListener('DOMContentLoaded', () => {
             hexEl.value = pickerEl.value.toUpperCase();
         });
         hexEl.addEventListener('input', () => {
-            if (isValidHex(hexEl.value)) {
+            if (isValidHexColor(hexEl.value)) {
                 pickerEl.value = hexEl.value;
             }
         });
@@ -1601,13 +1600,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 appearance.gateImage = urlVal;
             }
 
-            const accentVal = cfgAccentHex && isValidHex(cfgAccentHex.value.trim())
+            const accentVal = cfgAccentHex && isValidHexColor(cfgAccentHex.value.trim())
                 ? cfgAccentHex.value.trim().toUpperCase()
                 : DEFAULT_APPEARANCE.accentColor;
-            const cardBgVal = cfgCardBgHex && isValidHex(cfgCardBgHex.value.trim())
+            const cardBgVal = cfgCardBgHex && isValidHexColor(cfgCardBgHex.value.trim())
                 ? cfgCardBgHex.value.trim().toUpperCase()
                 : DEFAULT_APPEARANCE.cardBg;
-            const borderVal = cfgBorderHex && isValidHex(cfgBorderHex.value.trim())
+            const borderVal = cfgBorderHex && isValidHexColor(cfgBorderHex.value.trim())
                 ? cfgBorderHex.value.trim().toUpperCase()
                 : DEFAULT_APPEARANCE.borderColor;
 
@@ -1666,7 +1665,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // АДМИН-ПАНЕЛЬ: СОХРАНЕНИЕ, РЕДАКТИРОВАНИЕ И УДАЛЕНИЕ КНИГ
     function renderAdminGalleryThumbs() {
         if (!adminGalleryPreview) return;
         adminGalleryPreview.innerHTML = '';
