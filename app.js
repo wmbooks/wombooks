@@ -1,10 +1,12 @@
 document.addEventListener('DOMContentLoaded', () => {
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     if (tg) {
-        tg.expand();
-        if (tg.requestFullscreen) {
-            tg.requestFullscreen();
-        }
+        try {
+            tg.expand();
+            if (tg.requestFullscreen) {
+                tg.requestFullscreen();
+            }
+        } catch (e) {}
     }
 
     const ACCESS_SESSION_KEY = 'wombooks_access_session_v1';
@@ -71,11 +73,6 @@ document.addEventListener('DOMContentLoaded', () => {
         btnRadius: 24
     };
 
-    const HOME_SECTION_LABELS = {
-        recent: 'Недавно добавленное',
-        upcoming: 'Скоро появится'
-    };
-
     const DETAILS_SECTION_LABELS = {
         gallery: 'Галерея',
         tropes: 'Тропы',
@@ -83,8 +80,8 @@ document.addEventListener('DOMContentLoaded', () => {
         annotation: 'Аннотация'
     };
 
-    const heartEmpty = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>';
-    const heartFilled = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>';
+    const heartEmpty = '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>';
+    const heartFilled = '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>';
     const arrowRightSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>';
     const moonSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
     const sunSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>';
@@ -106,7 +103,7 @@ document.addEventListener('DOMContentLoaded', () => {
             localStorage.setItem(key, value);
             return true;
         } catch (err) {
-            showToast('Не хватило памяти устройства для сохранения медиа');
+            showToast('Не хватило памяти устройства для сохранения');
             return false;
         }
     }
@@ -179,6 +176,16 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     let appearance = loadAppearanceSettings();
+    let allBooks = [];
+    let savedBookIds = JSON.parse(localStorage.getItem(SAVED_STORE_KEY)) || [];
+    let readBookIds = JSON.parse(localStorage.getItem(READ_STORE_KEY)) || [];
+    let currentOpenBookId = null;
+    let editingBookId = null;
+    let uploadedCoverDataUrl = '';
+    let uploadedGalleryImages = [];
+    let uploadedBookFileName = '';
+    let catalogLoaded = false;
+    let fsPreviewScreen = 'home';
 
     const headerCenterControls = document.getElementById('header-center-controls');
     const headerThemeBtn = document.getElementById('header-theme-btn');
@@ -234,22 +241,73 @@ document.addEventListener('DOMContentLoaded', () => {
     const fullscreenPreviewOverlay = document.getElementById('fullscreen-preview-overlay');
     const fullscreenPreviewStage = document.getElementById('fullscreen-preview-stage');
     const closeFullscreenPreviewBtn = document.getElementById('close-fullscreen-preview-btn');
+    const fsToggleThemeBtn = document.getElementById('fs-toggle-theme-btn');
     const fsScreenHomeBtn = document.getElementById('fs-screen-home');
+    const fsScreenAllBtn = document.getElementById('fs-screen-all');
     const fsScreenDetailsBtn = document.getElementById('fs-screen-details');
     const fsScreenGateBtn = document.getElementById('fs-screen-gate');
-    let fsPreviewScreen = 'home';
+
+    const authGate = document.getElementById('auth-gate');
+    const mainLibrary = document.getElementById('main-library');
+    const adminPanel = document.getElementById('admin-panel');
+    const authForm = document.getElementById('auth-form');
+    const authPasswordInput = document.getElementById('auth-password-input');
+    const authSubmitBtn = document.getElementById('auth-submit-btn');
+    const authError = document.getElementById('auth-error');
+
+    const homeCatalogSections = document.getElementById('home-catalog-sections');
+    const searchGrid = document.getElementById('search-grid');
+    const authorsContainer = document.getElementById('authors-container');
+    const standalonesContainer = document.getElementById('standalones-container');
+    const searchInput = document.getElementById('main-search-input');
+    const searchClearBtn = document.getElementById('search-clear-btn');
+
+    const pageHome = document.getElementById('page-home');
+    const pageAll = document.getElementById('page-all');
+    const pageDetails = document.getElementById('page-book-details');
+    const bottomNav = document.getElementById('bottom-nav');
+
+    const filterAuthors = document.getElementById('filter-authors');
+    const filterStandalones = document.getElementById('filter-standalones');
+    const navHome = document.getElementById('nav-home');
+    const navAll = document.getElementById('nav-all');
+    const detailsDownloadBtn = document.getElementById('details-download');
+    const detailsMarkReadBtn = document.getElementById('details-mark-read-btn');
+
+    const exitAdminBtn = document.getElementById('exit-admin-btn');
+    const adminTabBooks = document.getElementById('admin-tab-books');
+    const adminTabAppearance = document.getElementById('admin-tab-appearance');
+    const adminBooksTabContent = document.getElementById('admin-books-tab-content');
+    const adminAppearanceTabContent = document.getElementById('admin-appearance-tab-content');
+
+    const adminBookForm = document.getElementById('admin-book-form');
+    const adminBookStatus = document.getElementById('admin-book-status');
+    const adminCoverInput = document.getElementById('admin-cover-input');
+    const adminCoverPreview = document.getElementById('admin-cover-preview');
+    const adminTitleInput = document.getElementById('admin-title-input');
+    const adminAuthorInput = document.getElementById('admin-author-input');
+    const adminSeriesMode = document.getElementById('admin-series-mode');
+    const adminSeriesFields = document.getElementById('admin-series-fields');
+    const adminSeriesNameInput = document.getElementById('admin-series-name-input');
+    const adminSeriesNumInput = document.getElementById('admin-series-num-input');
+    const adminGalleryInput = document.getElementById('admin-gallery-input');
+    const adminGalleryPreview = document.getElementById('admin-gallery-preview');
+    const adminTropesInput = document.getElementById('admin-tropes-input');
+    const adminWarningsInput = document.getElementById('admin-warnings-input');
+    const adminAnnotationInput = document.getElementById('admin-annotation-input');
+    const adminBookFileInput = document.getElementById('admin-book-file-input');
+    const adminBookFileName = document.getElementById('admin-book-file-name');
+    const adminFormStatus = document.getElementById('admin-form-status');
+    const adminSaveBookBtn = document.getElementById('admin-save-book-btn');
+    const adminEditBanner = document.getElementById('admin-edit-banner');
+    const adminEditBannerText = document.getElementById('admin-edit-banner-text');
+    const cancelEditBtn = document.getElementById('cancel-edit-btn');
+    const adminBooksCount = document.getElementById('admin-books-count');
+    const adminBooksList = document.getElementById('admin-books-list');
 
     function isValidHex(val) {
         return /^#[0-9A-Fa-f]{6}$/.test(String(val || '').trim());
     }
-
-    const authPasswordInput = document.getElementById('auth-password-input');
-    const authSubmitBtn = document.getElementById('auth-submit-btn');
-    const mainSearchInput = document.getElementById('main-search-input');
-    const filterAuthorsBtn = document.getElementById('filter-authors');
-    const filterStandalonesBtn = document.getElementById('filter-standalones');
-    const detailsDownloadBtn = document.getElementById('details-download');
-    const detailsMarkReadBtn = document.getElementById('details-mark-read-btn');
 
     function applyTypographyVars() {
         TYPO_TARGETS.forEach((target) => {
@@ -306,9 +364,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         if (authPasswordInput) authPasswordInput.placeholder = appearance.gatePlaceholder || DEFAULT_APPEARANCE.gatePlaceholder;
         if (authSubmitBtn) authSubmitBtn.textContent = appearance.gateLoginBtn || DEFAULT_APPEARANCE.gateLoginBtn;
-        if (mainSearchInput) mainSearchInput.placeholder = appearance.searchPlaceholder || DEFAULT_APPEARANCE.searchPlaceholder;
-        if (filterAuthorsBtn) filterAuthorsBtn.textContent = appearance.filterAuthorsLabel || DEFAULT_APPEARANCE.filterAuthorsLabel;
-        if (filterStandalonesBtn) filterStandalonesBtn.textContent = appearance.filterStandalonesLabel || DEFAULT_APPEARANCE.filterStandalonesLabel;
+        if (searchInput) searchInput.placeholder = appearance.searchPlaceholder || DEFAULT_APPEARANCE.searchPlaceholder;
+        if (filterAuthors) filterAuthors.textContent = appearance.filterAuthorsLabel || DEFAULT_APPEARANCE.filterAuthorsLabel;
+        if (filterStandalones) filterStandalones.textContent = appearance.filterStandalonesLabel || DEFAULT_APPEARANCE.filterStandalonesLabel;
         if (detailsBackLabelEl) detailsBackLabelEl.textContent = appearance.backBtnLabel || DEFAULT_APPEARANCE.backBtnLabel;
         if (detailsTranslationNoteEl) detailsTranslationNoteEl.textContent = appearance.translationNote || DEFAULT_APPEARANCE.translationNote;
         if (navHomeLabelEl) navHomeLabelEl.textContent = appearance.navHomeLabel || DEFAULT_APPEARANCE.navHomeLabel;
@@ -321,8 +379,8 @@ document.addEventListener('DOMContentLoaded', () => {
             ).join('');
         }
 
-        if (typeof renderHomeSections === 'function') renderHomeSections();
-        if (typeof updateDetailsReadState === 'function') updateDetailsReadState();
+        renderHomeSections();
+        updateDetailsReadState();
         renderOrderControls();
         if (fullscreenPreviewOverlay && fullscreenPreviewOverlay.style.display === 'flex') {
             renderFullscreenPreview();
@@ -477,7 +535,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 const row = document.createElement('div');
                 row.className = 'order-row-item';
                 const label = document.createElement('span');
-                label.textContent = HOME_SECTION_LABELS[key] || key;
+                label.textContent = key === 'upcoming'
+                    ? (appearance.upcomingTitle || DEFAULT_APPEARANCE.upcomingTitle)
+                    : (appearance.recentTitle || DEFAULT_APPEARANCE.recentTitle);
 
                 const btns = document.createElement('div');
                 btns.className = 'order-move-btns';
@@ -566,72 +626,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     syncThemeIcons(isDarkInitial);
 
-    if (tg && tg.setHeaderColor) tg.setHeaderColor(isDarkInitial ? '#121212' : '#FFFFFF');
-    if (tg && tg.setBackgroundColor) tg.setBackgroundColor(isDarkInitial ? '#121212' : '#FFFFFF');
-
-    const authGate = document.getElementById('auth-gate');
-    const mainLibrary = document.getElementById('main-library');
-    const adminPanel = document.getElementById('admin-panel');
-    const authForm = document.getElementById('auth-form');
-    const authError = document.getElementById('auth-error');
-
-    const homeCatalogSections = document.getElementById('home-catalog-sections');
-    const searchGrid = document.getElementById('search-grid');
-    const authorsContainer = document.getElementById('authors-container');
-    const standalonesContainer = document.getElementById('standalones-container');
-    const searchInput = document.getElementById('main-search-input');
-    const searchClearBtn = document.getElementById('search-clear-btn');
-
-    const pageHome = document.getElementById('page-home');
-    const pageAll = document.getElementById('page-all');
-    const pageDetails = document.getElementById('page-book-details');
-    const bottomNav = document.getElementById('bottom-nav');
-
-    const filterAuthors = document.getElementById('filter-authors');
-    const filterStandalones = document.getElementById('filter-standalones');
-    const navHome = document.getElementById('nav-home');
-    const navAll = document.getElementById('nav-all');
-
-    const exitAdminBtn = document.getElementById('exit-admin-btn');
-    const adminTabBooks = document.getElementById('admin-tab-books');
-    const adminTabAppearance = document.getElementById('admin-tab-appearance');
-    const adminBooksTabContent = document.getElementById('admin-books-tab-content');
-    const adminAppearanceTabContent = document.getElementById('admin-appearance-tab-content');
-
-    const adminBookForm = document.getElementById('admin-book-form');
-    const adminBookStatus = document.getElementById('admin-book-status');
-    const adminCoverInput = document.getElementById('admin-cover-input');
-    const adminCoverPreview = document.getElementById('admin-cover-preview');
-    const adminTitleInput = document.getElementById('admin-title-input');
-    const adminAuthorInput = document.getElementById('admin-author-input');
-    const adminSeriesMode = document.getElementById('admin-series-mode');
-    const adminSeriesFields = document.getElementById('admin-series-fields');
-    const adminSeriesNameInput = document.getElementById('admin-series-name-input');
-    const adminSeriesNumInput = document.getElementById('admin-series-num-input');
-    const adminGalleryInput = document.getElementById('admin-gallery-input');
-    const adminGalleryPreview = document.getElementById('admin-gallery-preview');
-    const adminTropesInput = document.getElementById('admin-tropes-input');
-    const adminWarningsInput = document.getElementById('admin-warnings-input');
-    const adminAnnotationInput = document.getElementById('admin-annotation-input');
-    const adminBookFileInput = document.getElementById('admin-book-file-input');
-    const adminBookFileName = document.getElementById('admin-book-file-name');
-    const adminFormStatus = document.getElementById('admin-form-status');
-    const adminSaveBookBtn = document.getElementById('admin-save-book-btn');
-    const adminEditBanner = document.getElementById('admin-edit-banner');
-    const adminEditBannerText = document.getElementById('admin-edit-banner-text');
-    const cancelEditBtn = document.getElementById('cancel-edit-btn');
-    const adminBooksCount = document.getElementById('admin-books-count');
-    const adminBooksList = document.getElementById('admin-books-list');
-
-    let allBooks = [];
-    let savedBookIds = JSON.parse(localStorage.getItem(SAVED_STORE_KEY)) || [];
-    let readBookIds = JSON.parse(localStorage.getItem(READ_STORE_KEY)) || [];
-    let currentOpenBookId = null;
-    let editingBookId = null;
-    let uploadedCoverDataUrl = '';
-    let uploadedGalleryImages = [];
-    let uploadedBookFileName = '';
-    let catalogLoaded = false;
+    if (tg) {
+        try {
+            if (tg.setHeaderColor) tg.setHeaderColor(isDarkInitial ? '#121212' : '#FFFFFF');
+            if (tg.setBackgroundColor) tg.setBackgroundColor(isDarkInitial ? '#121212' : '#FFFFFF');
+        } catch (e) {}
+    }
 
     function loadStoredBooks() {
         try {
@@ -745,7 +745,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         try {
-            const response = await fetch(csvUrl);
+            const response = await fetch(CSV_URL);
             const data = await response.text();
             const imported = parseCSV(data);
             allBooks = imported;
@@ -1029,8 +1029,12 @@ document.addEventListener('DOMContentLoaded', () => {
         localStorage.setItem('wombooks_theme', isDark ? 'dark' : 'light');
         syncThemeIcons(isDark);
 
-        if (tg && tg.setHeaderColor) tg.setHeaderColor(isDark ? '#121212' : '#FFFFFF');
-        if (tg && tg.setBackgroundColor) tg.setBackgroundColor(isDark ? '#121212' : '#FFFFFF');
+        if (tg) {
+            try {
+                if (tg.setHeaderColor) tg.setHeaderColor(isDark ? '#121212' : '#FFFFFF');
+                if (tg.setBackgroundColor) tg.setBackgroundColor(isDark ? '#121212' : '#FFFFFF');
+            } catch (e) {}
+        }
     };
 
     window.toggleAuthor = function(headerElement) {
@@ -1335,7 +1339,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (tg && tg.openLink) tg.openLink(fileUrl);
     };
 
-    // ПОЛНОЭКРАННЫЙ ПРЕДПРОСМОТР ВСЕГО ЭКРАНА
+    // ПОЛНОЭКРАННЫЙ ПРЕДПРОСМОТР ВСЕХ ЭКРАНОВ
     function renderFullscreenPreview() {
         if (!fullscreenPreviewStage) return;
 
@@ -1357,6 +1361,24 @@ document.addEventListener('DOMContentLoaded', () => {
                         </div>
                     </div>
                     <p class="gate-footer-note">${appearance.gateFooter || ''}</p>
+                </div>
+            `;
+            return;
+        }
+
+        if (fsPreviewScreen === 'all') {
+            const sampleCards = allBooks.length
+                ? allBooks.slice(0, 6).map(b => createTileCardHTML(b)).join('')
+                : '<p style="grid-column:1/-1; text-align:center; font-size:12px; color:var(--gray-text);">Книг пока нет.</p>';
+            fullscreenPreviewStage.innerHTML = `
+                <div>
+                    <div class="category-filters-container">
+                        <div class="category-filters-row" style="justify-content:center;">
+                            <button type="button" class="pill-btn active-filter">${appearance.filterAuthorsLabel || DEFAULT_APPEARANCE.filterAuthorsLabel}</button>
+                            <button type="button" class="pill-btn">${appearance.filterStandalonesLabel || DEFAULT_APPEARANCE.filterStandalonesLabel}</button>
+                        </div>
+                    </div>
+                    <div class="books-grid-3">${sampleCards}</div>
                 </div>
             `;
             return;
@@ -1473,10 +1495,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function setFsPreviewScreen(screenName) {
         fsPreviewScreen = screenName;
-        [fsScreenHome, fsScreenDetails, fsScreenGate].forEach((btn) => {
+        [fsScreenHome, fsScreenAll, fsScreenDetails, fsScreenGate].forEach((btn) => {
             if (btn) btn.classList.remove('active-filter');
         });
-        if (screenName === 'details' && fsScreenDetails) fsScreenDetails.classList.add('active-filter');
+        if (screenName === 'all' && fsScreenAll) fsScreenAll.classList.add('active-filter');
+        else if (screenName === 'details' && fsScreenDetails) fsScreenDetails.classList.add('active-filter');
         else if (screenName === 'gate' && fsScreenGate) fsScreenGate.classList.add('active-filter');
         else if (fsScreenHome) fsScreenHome.classList.add('active-filter');
         renderFullscreenPreview();
@@ -1489,6 +1512,13 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    if (fsToggleThemeBtn) {
+        fsToggleThemeBtn.addEventListener('click', () => {
+            window.toggleTheme();
+            renderFullscreenPreview();
+        });
+    }
+
     if (closeFullscreenPreviewBtn && fullscreenPreviewOverlay) {
         closeFullscreenPreviewBtn.addEventListener('click', () => {
             fullscreenPreviewOverlay.style.display = 'none';
@@ -1496,6 +1526,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (fsScreenHome) fsScreenHome.addEventListener('click', () => setFsPreviewScreen('home'));
+    if (fsScreenAll) fsScreenAll.addEventListener('click', () => setFsPreviewScreen('all'));
     if (fsScreenDetails) fsScreenDetails.addEventListener('click', () => setFsPreviewScreen('details'));
     if (fsScreenGate) fsScreenGate.addEventListener('click', () => setFsPreviewScreen('gate'));
 
