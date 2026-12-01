@@ -43,6 +43,10 @@
     --fw-book-author: 400;
     --ta-book-author: center;
 
+    --fs-details-series: 12px;
+    --fw-details-series: 400;
+    --ta-details-series: left;
+
     --fs-details-title: 22px;
     --fw-details-title: 400;
     --ta-details-title: left;
@@ -275,12 +279,9 @@ body.dark-theme .top-header {
 }
 
 .gate-hero-image {
-    width: 112px;
-    aspect-ratio: 1 / 1.35;
-    object-fit: cover;
-    border-radius: 8px;
-    border: 1.2px solid var(--border-light);
-    background-color: var(--pink-light-bg);
+    max-width: 100%;
+    height: auto;
+    display: block;
     margin-bottom: 6px;
 }
 
@@ -462,7 +463,7 @@ body.dark-theme .top-header {
     border-color: var(--main-pink);
 }
 
-/* ВЕРТИКАЛЬНАЯ ПЛАШКА КНИГИ НА ГЛАВНОЙ И ВО «ВСЕ» (СВЕРХУ ОБЛОЖКА, СНИЗУ ТЕКСТ) */
+/* ВЕРТИКАЛЬНАЯ ПЛАШКА КНИГИ НА ГЛАВНОЙ И ВО «ВСЕ» (СВЕРХУ ДЛИННАЯ ОБЛОЖКА, СНИЗУ ТЕКСТ) */
 .books-grid-3 {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -485,7 +486,7 @@ body.dark-theme .top-header {
 .tile-cover-box {
     position: relative;
     width: 100%;
-    aspect-ratio: 1 / 1.45;
+    aspect-ratio: 1 / 1.75;
     border-radius: 8px;
     overflow: hidden;
     background-color: var(--pink-light-bg);
@@ -541,14 +542,6 @@ body.dark-theme .top-header {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-}
-
-.tile-status-tag {
-    width: 100%;
-    font-size: 8px;
-    color: var(--gray-text);
-    text-align: center;
-    line-height: var(--app-line-height);
 }
 
 .disclaimer-container {
@@ -698,12 +691,15 @@ body.dark-theme .floating-nav {
 
 .details-series-wrapper {
     display: flex;
+    width: 100%;
 }
 
 .details-series {
     width: 100%;
+    font-size: var(--fs-details-series);
+    font-weight: var(--fw-details-series);
+    text-align: var(--ta-details-series);
     color: var(--main-pink);
-    font-size: 12px;
     line-height: var(--app-line-height);
 }
 
