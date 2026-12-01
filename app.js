@@ -25,6 +25,7 @@ document.addEventListener('DOMContentLoaded', () => {
         { id: 'bookSeries', label: 'Серия в карточке книги', fsVar: '--fs-book-series', fwVar: '--fw-book-series', taVar: '--ta-book-series', defaultFs: 9, defaultFw: '400', defaultTa: 'center' },
         { id: 'bookTitle', label: 'Название в карточке книги', fsVar: '--fs-book-title', fwVar: '--fw-book-title', taVar: '--ta-book-title', defaultFs: 11, defaultFw: '400', defaultTa: 'center' },
         { id: 'bookAuthor', label: 'Автор в карточке книги', fsVar: '--fs-book-author', fwVar: '--fw-book-author', taVar: '--ta-book-author', defaultFs: 9, defaultFw: '400', defaultTa: 'center' },
+        { id: 'detailsSeries', label: 'Серия на странице книги', fsVar: '--fs-details-series', fwVar: '--fw-details-series', taVar: '--ta-details-series', defaultFs: 12, defaultFw: '400', defaultTa: 'left' },
         { id: 'detailsTitle', label: 'Название на странице книги', fsVar: '--fs-details-title', fwVar: '--fw-details-title', taVar: '--ta-details-title', defaultFs: 22, defaultFw: '400', defaultTa: 'left' },
         { id: 'detailsAuthor', label: 'Автор на странице книги', fsVar: '--fs-details-author', fwVar: '--fw-details-author', taVar: '--ta-details-author', defaultFs: 12, defaultFw: '400', defaultTa: 'left' },
         { id: 'detailHeading', label: 'Заголовки внутри книги', fsVar: '--fs-detail-heading', fwVar: '--fw-detail-heading', taVar: '--ta-detail-heading', defaultFs: 18, defaultFw: '400', defaultTa: 'center' },
@@ -799,12 +800,10 @@ document.addEventListener('DOMContentLoaded', () => {
         return String(rawStr).split(',').map(item => item.trim()).filter(Boolean);
     }
 
-    function createTileCardHTML(book) {
-        const isUpcoming = book.status === 'upcoming';
+    function createTileCardHTML(book, options = {}) {
+        const showSeries = options.showSeries !== false;
         const seriesText = formatSeriesLabel(book);
-        const statusText = isUpcoming
-            ? '<span class="tile-status-tag">Скоро появится</span>'
-            : '';
+        const seriesHtml = showSeries ? `<p class="tile-series">${seriesText}</p>` : '';
 
         return `
             <div class="book-tile-card" onclick="openBook('${book.id}')">
@@ -817,16 +816,15 @@ document.addEventListener('DOMContentLoaded', () => {
                     >
                 </div>
                 <div class="tile-info-col">
-                    <p class="tile-series">${seriesText}</p>
+                    ${seriesHtml}
                     <h3 class="tile-title">${book.title || '—'}</h3>
                     <p class="tile-author">${book.author || '—'}</p>
-                    ${statusText}
                 </div>
             </div>
         `;
     }
 
-    function renderBooksGrid3(books, gridElement, emptyText) {
+    function renderBooksGrid3(books, gridElement, emptyText, options = {}) {
         if (!gridElement) return;
         gridElement.innerHTML = '';
         if (!books.length) {
@@ -835,7 +833,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         books.forEach((book) => {
             const temp = document.createElement('div');
-            temp.innerHTML = createTileCardHTML(book);
+            temp.innerHTML = createTileCardHTML(book, options);
             gridElement.appendChild(temp.firstElementChild);
         });
     }
@@ -863,10 +861,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (secKey === 'upcoming') {
                 heading.textContent = appearance.upcomingTitle || DEFAULT_APPEARANCE.upcomingTitle;
-                renderBooksGrid3(upcomingBooks, grid, 'Книг в переводе пока нет.');
+                renderBooksGrid3(upcomingBooks, grid, 'Книг в переводе пока нет.', { showSeries: true });
             } else {
                 heading.textContent = appearance.recentTitle || DEFAULT_APPEARANCE.recentTitle;
-                renderBooksGrid3(recentBooks, grid, 'Пока нет доступных книг.');
+                renderBooksGrid3(recentBooks, grid, 'Пока нет доступных книг.', { showSeries: true });
             }
 
             header.appendChild(heading);
@@ -932,7 +930,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 seriesGrid.className = 'series-books-grid';
                 authorsMap[author][series].forEach((book) => {
                     const temp = document.createElement('div');
-                    temp.innerHTML = createTileCardHTML(book);
+                    temp.innerHTML = createTileCardHTML(book, { showSeries: false });
                     seriesGrid.appendChild(temp.firstElementChild);
                 });
 
@@ -962,7 +960,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const s = b.series.trim().toLowerCase();
             return s === 'одиночная' || s === 'одиночные' || s === '—';
         });
-        renderBooksGrid3(standalones.slice().reverse(), standalonesContainer, 'Одиночных книг пока нет.');
+        renderBooksGrid3(standalones.slice().reverse(), standalonesContainer, 'Одиночных книг пока нет.', { showSeries: false });
     }
 
     if (searchClearBtn && searchInput) {
@@ -994,7 +992,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const s = (b.series || '').toLowerCase();
                 return t.includes(query) || a.includes(query) || s.includes(query);
             });
-            renderBooksGrid3(filtered, searchGrid, 'Ничего не найдено.');
+            renderBooksGrid3(filtered, searchGrid, 'Ничего не найдено.', { showSeries: true });
         });
     }
 
@@ -1287,7 +1285,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (fsPreviewScreen === 'all') {
             const sampleCards = allBooks.length
-                ? allBooks.slice(0, 6).map(b => createTileCardHTML(b)).join('')
+                ? allBooks.slice(0, 6).map(b => createTileCardHTML(b, { showSeries: false })).join('')
                 : '<p style="grid-column:1/-1; text-align:center; font-size:12px; color:var(--gray-text);">Книг пока нет.</p>';
             fullscreenPreviewStage.innerHTML = `
                 <div>
@@ -1391,7 +1389,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 : (appearance.recentTitle || DEFAULT_APPEARANCE.recentTitle);
             const items = secKey === 'upcoming' ? upcomingBooks : publishedBooks;
             const cardsHtml = items.length
-                ? items.map(b => createTileCardHTML(b)).join('')
+                ? items.map(b => createTileCardHTML(b, { showSeries: true })).join('')
                 : '<p style="grid-column:1/-1; text-align:center; font-size:12px; color:var(--gray-text); padding:10px 0;">—</p>';
             return `
                 <div class="home-section-block">
