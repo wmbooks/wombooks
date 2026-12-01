@@ -1264,7 +1264,8 @@ body.dark-theme .floating-nav {
     flex-wrap: wrap;
 }
 
-.fullscreen-preview-switcher {
+.fullscreen-preview-switcher,
+.fullscreen-preview-right-actions {
     display: flex;
     gap: 6px;
     flex-wrap: wrap;
@@ -1273,7 +1274,7 @@ body.dark-theme .floating-nav {
 .fullscreen-preview-stage {
     flex: 1;
     overflow-y: auto;
-    padding: 18px 14px 40px 14px;
+    padding: 18px 14px 48px 14px;
     max-width: 600px;
     width: 100%;
     margin: 0 auto;
