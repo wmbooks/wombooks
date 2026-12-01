@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Involve:wght@400;500;600;700&family=Playfair+Display+SC:wght@400;700&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="style.css?ver=87">
+    <link rel="stylesheet" href="style.css?ver=88">
 </head>
 <body>
     <div id="toast" class="toast"></div>
@@ -97,30 +97,28 @@
                         <span id="details-back-label">Назад</span>
                     </button>
                     <div class="top-bar-actions">
-                        <button type="button" class="action-btn fav-btn" id="details-share-btn" onclick="shareBook()">
+                        <button type="button" class="action-btn" id="details-share-btn" onclick="shareBook()">
                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
                         </button>
-                        <button type="button" class="action-btn fav-btn" id="details-fav-btn" onclick="toggleSaveFromDetails()"></button>
                     </div>
                 </div>
 
                 <div class="details-content">
-                    <div class="details-cover-wrapper">
-                        <img src="" alt="" class="details-cover" id="details-cover">
+                    <div class="details-hero-row">
+                        <div class="details-cover-wrapper">
+                            <img src="" alt="" class="details-cover" id="details-cover">
+                        </div>
+                        <div class="details-hero-meta">
+                            <div class="details-series-wrapper" id="details-series-container"></div>
+                            <h2 class="details-title" id="details-title">Название</h2>
+                            <p class="details-author" id="details-author">Автор</p>
+                        </div>
                     </div>
-
-                    <div class="details-series-wrapper" id="details-series-container"></div>
-                    <h2 class="details-title" id="details-title">Название</h2>
-                    <p class="details-author" id="details-author">Автор</p>
 
                     <div id="details-dynamic-sections" class="details-dynamic-stack"></div>
 
-                    <div class="actions-row" id="details-actions-row">
-                        <button type="button" class="round-back-btn" onclick="closeBook()">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
-                        </button>
-                        <button type="button" class="download-btn" id="details-download" onclick="downloadBook()">Скачать</button>
-                        <button type="button" class="mark-read-inline-btn" id="details-mark-read-btn" onclick="toggleReadFromDetails()">Прочитано</button>
+                    <div class="details-download-area">
+                        <button type="button" class="download-btn large-download-btn" id="details-download" onclick="downloadBook()">Скачать</button>
                     </div>
 
                     <p id="details-translation-note" class="translation-note" style="display: none;">
@@ -129,7 +127,7 @@
                 </div>
             </div>
 
-            <!-- ОСТРОВОК НАВИГАЦИИ (БЕЗ ПРОФИЛЯ) -->
+            <!-- ОСТРОВОК НАВИГАЦИИ -->
             <nav class="floating-nav" id="bottom-nav">
                 <div class="nav-item active-pill" id="nav-home">
                     <div class="nav-icon">
@@ -334,11 +332,6 @@
                         </div>
 
                         <div class="field-group">
-                            <label class="field-label" for="cfg-mark-read-btn-label">Кнопка «Прочитано» в книге</label>
-                            <input type="text" id="cfg-mark-read-btn-label" class="text-input">
-                        </div>
-
-                        <div class="field-group">
                             <label class="field-label" for="cfg-translation-note">Текст при книге в переводе</label>
                             <input type="text" id="cfg-translation-note" class="text-input">
                         </div>
@@ -351,6 +344,22 @@
                         <div class="field-group">
                             <label class="field-label" for="cfg-nav-all-label">Меню: Все</label>
                             <input type="text" id="cfg-nav-all-label" class="text-input">
+                        </div>
+
+                        <h3 class="admin-sub-heading" style="margin-top: 8px;">Интервалы (между карточками, плашками, строками)</h3>
+                        <div class="typo-fields-row">
+                            <div class="field-group">
+                                <label class="field-label" for="cfg-line-height">Межстрочный текст</label>
+                                <input type="number" step="0.05" min="1" max="2.5" id="cfg-line-height" class="text-input" value="1.35">
+                            </div>
+                            <div class="field-group">
+                                <label class="field-label" for="cfg-grid-gap">Шаг между карточками (px)</label>
+                                <input type="number" min="2" max="32" id="cfg-grid-gap" class="text-input" value="8">
+                            </div>
+                            <div class="field-group">
+                                <label class="field-label" for="cfg-section-gap">Шаг между плашками (px)</label>
+                                <input type="number" min="4" max="48" id="cfg-section-gap" class="text-input" value="20">
+                            </div>
                         </div>
 
                         <h3 class="admin-sub-heading" style="margin-top: 8px;">Типографика всего текста (размер, жирность, выравнивание)</h3>
@@ -430,6 +439,6 @@
         <div id="fullscreen-preview-stage" class="fullscreen-preview-stage"></div>
     </div>
 
-    <script src="app.js?ver=87"></script>
+    <script src="app.js?ver=88"></script>
 </body>
 </html>
