@@ -1,13 +1,15 @@
 /* ============================================================================
    WOMBOOKS — TELEGRAM MINI APP
-   Админка открыта строго для @aennaea (плюс крипто-проверка на стороне сервера)
+   Админка открыта строго для @aennaea (плюс резервная проверка по Telegram ID)
    ============================================================================ */
 
 const APP_CONFIG = {
   ADMIN_USERNAME: 'aennaea',
-  // Вставьте ссылку на вашу платёжную форму Prodamus
+  // Опционально: впишите сюда свой числовой Telegram ID (в кавычках), чтобы админка открывалась даже при смене ника
+  ADMIN_IDS: [],
+  // Ссылка на вашу платёжную форму Prodamus
   PRODAMUS_URL: 'https://your-shop.payform.ru/',
-  // Вставьте URL развёрнутого Google Apps Script (Web App)
+  // URL развёрнутого Google Apps Script (Web App)
   API_URL: '',
 };
 
@@ -47,7 +49,7 @@ const DEMO_BOOKS = [
     author: 'Молли Гоинс',
     genre: 'Маленький город • Слоубёрн',
     price: 250,
-    releaseAt: Date.now() + 4 * 24 * 60 * 60 * 1000,
+    releaseAt: 0, // 0 = статус «Скоро»
     cover: '',
     blurb:
       'Возвращение в Астер-Крик должно было стать тихой передышкой, но старые письма меняют все планы.',
@@ -76,37 +78,60 @@ const state = {
   orders: [],
   selectedBookId: null,
   fontSize: 16,
-  pendingCoverData: '', // Хранит текущую обложку (Data URL или сохранённую ссылку) в форме админки
+  pendingCoverData: '',
 };
 
-/* ==================== 1. TELEGRAM MINI APP ==================== */
+/* ==================== 1. TELEGRAM MINI APP И ПРАВА АДМИНА ==================== */
+function parseUserFromInitData(initData) {
+  try {
+    if (!initData) return null;
+    const params = new URLSearchParams(initData);
+    const rawUser = params.get('user');
+    return rawUser ? JSON.parse(rawUser) : null;
+  } catch (_) {
+    return null;
+  }
+}
+
 function initTelegram() {
   const tg = window.Telegram?.WebApp || null;
   state.tg = tg;
 
   if (tg) {
-    tg.ready();
-    tg.expand();
-    if (typeof tg.disableVerticalSwipes === 'function') tg.disableVerticalSwipes();
-    if (typeof tg.setHeaderColor === 'function') tg.setHeaderColor('#FBD6E8');
-    if (typeof tg.setBackgroundColor === 'function') tg.setBackgroundColor('#FEF1F7');
+    try {
+      tg.ready();
+      tg.expand();
+      if (typeof tg.disableVerticalSwipes === 'function') tg.disableVerticalSwipes();
+      if (typeof tg.setHeaderColor === 'function') tg.setHeaderColor('#FBD6E8');
+      if (typeof tg.setBackgroundColor === 'function') tg.setBackgroundColor('#FEF1F7');
+      tg.BackButton?.onClick(handleBackButton);
+    } catch (_) {}
 
     state.initData = tg.initData || '';
-    const u = tg.initDataUnsafe?.user;
+    const u = tg.initDataUnsafe?.user || parseUserFromInitData(state.initData);
+
     if (u) {
       state.user = {
-        id: u.id,
-        username: (u.username || '').replace(/^@/, '').trim(),
+        id: u.id || null,
+        username: String(u.username || '').replace(/^@/, '').trim(),
         firstName: u.first_name || 'Читатель',
         lastName: u.last_name || '',
         photoUrl: u.photo_url || '',
       };
     }
-
-    tg.BackButton.onClick(handleBackButton);
   }
 
-  state.isAdmin = state.user.username.toLowerCase() === APP_CONFIG.ADMIN_USERNAME.toLowerCase();
+  const byUsername = state.user.username.toLowerCase() === APP_CONFIG.ADMIN_USERNAME.toLowerCase();
+  const byId =
+    state.user.id !== null &&
+    APP_CONFIG.ADMIN_IDS.map((x) => String(x)).includes(String(state.user.id));
+
+  state.isAdmin = byUsername || byId;
+}
+
+function renderRoleVisibility() {
+  document.getElementById('nav-admin-btn')?.classList.toggle('hidden', !state.isAdmin);
+  document.getElementById('profile-admin-shortcut')?.classList.toggle('hidden', !state.isAdmin);
 }
 
 function haptic(type = 'light') {
@@ -122,9 +147,9 @@ function syncBackButton() {
   const tg = state.tg;
   if (!tg?.BackButton) return;
   const hasModal =
-    !document.getElementById('checkout-modal').classList.contains('hidden') ||
-    !document.getElementById('reader-view').classList.contains('hidden') ||
-    !document.getElementById('book-modal').classList.contains('hidden');
+    !document.getElementById('checkout-modal')?.classList.contains('hidden') ||
+    !document.getElementById('reader-view')?.classList.contains('hidden') ||
+    !document.getElementById('book-modal')?.classList.contains('hidden');
 
   if (hasModal || state.activeTab !== 'catalog') tg.BackButton.show();
   else tg.BackButton.hide();
@@ -132,9 +157,9 @@ function syncBackButton() {
 
 function handleBackButton() {
   haptic('light');
-  if (!document.getElementById('checkout-modal').classList.contains('hidden')) return closeCheckoutModal();
-  if (!document.getElementById('reader-view').classList.contains('hidden')) return closeReader();
-  if (!document.getElementById('book-modal').classList.contains('hidden')) return closeBookModal();
+  if (!document.getElementById('checkout-modal')?.classList.contains('hidden')) return closeCheckoutModal();
+  if (!document.getElementById('reader-view')?.classList.contains('hidden')) return closeReader();
+  if (!document.getElementById('book-modal')?.classList.contains('hidden')) return closeBookModal();
   if (state.activeTab !== 'catalog') switchTab('catalog');
 }
 
@@ -176,38 +201,38 @@ async function syncAdminData() {
   const statusEl = document.getElementById('admin-sync-status');
 
   if (!APP_CONFIG.API_URL) {
-    statusEl.textContent = 'Локальный демо-режим (укажите API_URL в app.js)';
+    if (statusEl) statusEl.textContent = 'Локальный демо-режим (укажите API_URL в app.js)';
     renderAdmin();
     return;
   }
 
-  statusEl.textContent = 'Синхронизация с Google Таблицей...';
+  if (statusEl) statusEl.textContent = 'Синхронизация с Google Таблицей...';
   try {
     const data = await apiPost({ action: 'admin_sync' });
     if (!data.ok) {
-      statusEl.textContent = data.error || 'Ошибка доступа к серверу';
+      if (statusEl) statusEl.textContent = data.error || 'Ошибка доступа к серверу';
       showToast(data.error || 'Ошибка синхронизации');
       return;
     }
     if (Array.isArray(data.books) && data.books.length) state.books = data.books;
     state.orders = Array.isArray(data.orders) ? data.orders : [];
-    statusEl.textContent = 'Синхронизировано: ' + new Date().toLocaleTimeString('ru-RU');
+    if (statusEl) statusEl.textContent = 'Синхронизировано: ' + new Date().toLocaleTimeString('ru-RU');
     renderCatalog();
     renderAdmin();
   } catch (_) {
-    statusEl.textContent = 'Ошибка соединения с Google Apps Script';
+    if (statusEl) statusEl.textContent = 'Ошибка соединения с Google Apps Script';
   }
 }
 
-/* ==================== 3. ФОРМАТИРОВАНИЕ ТАЙМЕРА И СЕРИИ ==================== */
-function isBookReleased(book) {
-  return !book.releaseAt || book.releaseAt <= Date.now() || Number(book.price) === 0;
+/* ==================== 3. СТАТУС «СКОРО», ТАЙМЕР И СЕРИЯ ==================== */
+function isBookSoon(book) {
+  return !book.releaseAt || Number(book.releaseAt) <= Date.now() || book.status === 'soon';
 }
 
-// Чистое время "Нд Нч" (без подписи "до выхода")
+// Чистое время "Нд Нч" (без подписи «до выхода») — используется внутри карточки книги
 function formatTimeShort(releaseAt) {
-  const diff = releaseAt - Date.now();
-  if (diff <= 0) return 'Уже в канале';
+  const diff = Number(releaseAt) - Date.now();
+  if (!releaseAt || diff <= 0) return 'Скоро';
   const d = Math.floor(diff / 86400000);
   const h = Math.floor((diff / 3600000) % 24);
   if (d === 0 && h === 0) {
@@ -217,11 +242,11 @@ function formatTimeShort(releaseAt) {
   return `${d}д ${h}ч`;
 }
 
-// HTML для таймера на карточке витрины: "Нд Нч" + строкой ниже "до выхода"
+// Таймер на карточке витрины: "Нд Нч" и ниже строка "до выхода" (или "Скоро")
 function renderCardCountdownInner(releaseAt) {
-  const diff = releaseAt - Date.now();
-  if (diff <= 0) {
-    return `<span class="cd-time">Уже в канале</span>`;
+  const diff = Number(releaseAt) - Date.now();
+  if (!releaseAt || diff <= 0) {
+    return `<span class="cd-time">Скоро</span>`;
   }
   return `<span class="cd-time">${formatTimeShort(releaseAt)}</span><span class="cd-sub">до выхода</span>`;
 }
@@ -259,24 +284,22 @@ function switchTab(tabName) {
 }
 window.switchTab = switchTab;
 
-function renderRoleVisibility() {
-  document.getElementById('nav-admin-btn').classList.toggle('hidden', !state.isAdmin);
-  document.getElementById('profile-admin-shortcut').classList.toggle('hidden', !state.isAdmin);
-}
-
 function renderCatalog() {
   const grid = document.getElementById('catalog-grid');
+  if (!grid) return;
+
   const q = state.search.trim().toLowerCase();
 
   const list = state.books.filter((b) => {
-    const released = isBookReleased(b);
-    if (state.filter === 'early' && released) return false;
-    if (state.filter === 'free' && !released) return false;
+    const soon = isBookSoon(b);
+    if (state.filter === 'early' && soon) return false;
+    if (state.filter === 'soon' && !soon) return false;
     if (q && !`${b.title} ${b.author} ${b.genre} ${b.series || ''}`.toLowerCase().includes(q)) return false;
     return true;
   });
 
-  document.getElementById('hero-count').textContent = `${list.length} ${pluralizeBooks(list.length)}`;
+  const countEl = document.getElementById('hero-count');
+  if (countEl) countEl.textContent = `${list.length} ${pluralizeBooks(list.length)}`;
 
   if (!list.length) {
     grid.innerHTML = `<div class="glass-card" style="grid-column:1/-1;padding:28px;text-align:center;">
@@ -286,7 +309,7 @@ function renderCatalog() {
 
   grid.innerHTML = list
     .map((book) => {
-      const released = isBookReleased(book);
+      const soon = isBookSoon(book);
       const seriesLabel = formatSeriesLabel(book);
       const coverHtml = book.cover
         ? `<img class="book-cover-img" src="${escapeHtml(book.cover)}" alt="" loading="lazy" />`
@@ -296,8 +319,8 @@ function renderCatalog() {
         <article class="book-card" onclick="openBookModal('${book.id}')">
           <div class="book-cover-wrap">
             ${coverHtml}
-            <span class="cover-badge ${released ? 'badge-free' : 'badge-early'}">
-              ${released ? 'В канале' : 'Ранний доступ'}
+            <span class="cover-badge ${soon ? 'badge-soon' : 'badge-early'}">
+              ${soon ? 'Скоро' : 'Ранний доступ'}
             </span>
           </div>
           ${seriesLabel ? `<span class="book-card-series">${escapeHtml(seriesLabel)}</span>` : ''}
@@ -307,7 +330,7 @@ function renderCatalog() {
             <div class="countdown-pill" data-release="${book.releaseAt || 0}" data-mode="card">
               ${renderCardCountdownInner(book.releaseAt)}
             </div>
-            <span class="price-tag">${released ? '0 ₽' : `${book.price} ₽`}</span>
+            <span class="price-tag">${soon ? 'Скоро' : `${book.price} ₽`}</span>
           </div>
         </article>`;
     })
@@ -317,17 +340,24 @@ function renderCatalog() {
 function renderProfile() {
   const avatar = document.getElementById('profile-avatar');
   const fullName = `${state.user.firstName} ${state.user.lastName}`.trim() || 'Читатель';
-  avatar.innerHTML = state.user.photoUrl
-    ? `<img src="${escapeHtml(state.user.photoUrl)}" alt="" />`
-    : escapeHtml(fullName.slice(0, 2).toUpperCase());
+  if (avatar) {
+    avatar.innerHTML = state.user.photoUrl
+      ? `<img src="${escapeHtml(state.user.photoUrl)}" alt="" />`
+      : escapeHtml(fullName.slice(0, 2).toUpperCase());
+  }
 
-  document.getElementById('profile-name').textContent = fullName;
-  document.getElementById('profile-username').textContent = state.user.username ? `@${state.user.username}` : 'Без @username';
-  document.getElementById('profile-id').textContent = `Telegram ID: ${state.user.id || 'локальный просмотр'}`;
-
+  const nameEl = document.getElementById('profile-name');
+  const userEl = document.getElementById('profile-username');
+  const idEl = document.getElementById('profile-id');
   const badge = document.getElementById('profile-role-badge');
-  badge.textContent = state.isAdmin ? 'Администратор' : 'Читатель';
-  badge.classList.toggle('admin', state.isAdmin);
+
+  if (nameEl) nameEl.textContent = fullName;
+  if (userEl) userEl.textContent = state.user.username ? `@${state.user.username}` : 'Открыто вне Telegram или без @username';
+  if (idEl) idEl.textContent = `Telegram ID: ${state.user.id || 'не передан'}`;
+  if (badge) {
+    badge.textContent = state.isAdmin ? 'Администратор' : 'Читатель';
+    badge.classList.toggle('admin', state.isAdmin);
+  }
 }
 
 /* ==================== 5. КАРТОЧКА КНИГИ И ПОКУПКА В PRODAMUS ==================== */
@@ -337,7 +367,7 @@ function openBookModal(bookId) {
   state.selectedBookId = bookId;
   haptic('light');
 
-  const released = isBookReleased(book);
+  const soon = isBookSoon(book);
   const seriesLabel = formatSeriesLabel(book);
   const hasPreview = Boolean(book.chapters && book.chapters[0]?.text);
   const noteText = (book.note !== undefined ? book.note : DEFAULT_BOOK_NOTE).trim();
@@ -358,7 +388,7 @@ function openBookModal(bookId) {
     </div>
 
     <div class="detail-countdown-box">
-      <span class="muted-label">${released ? 'Статус' : 'До выхода в общий канал'}</span>
+      <span class="muted-label">${soon ? 'Статус' : 'До выхода в общий канал'}</span>
       <strong data-release="${book.releaseAt || 0}" data-mode="detail">${formatTimeShort(book.releaseAt)}</strong>
     </div>
 
@@ -369,8 +399,8 @@ function openBookModal(bookId) {
     <div class="detail-actions">
       ${hasPreview ? `<button class="btn-dark full-width" onclick="openReader('${book.id}')">Читать ознакомительный фрагмент</button>` : ''}
       ${
-        released
-          ? `<p class="muted-label" style="text-align:center;">Книга уже опубликована в основном канале.</p>`
+        soon
+          ? `<div class="soon-notice">Скоро откроется в раннем доступе</div>`
           : `<button class="btn-bordeaux full-width" onclick="openCheckoutModal('${book.id}')">
                Купить ранний доступ — ${book.price} ₽
              </button>`
@@ -378,13 +408,13 @@ function openBookModal(bookId) {
     </div>
   `;
 
-  document.getElementById('book-modal').classList.remove('hidden');
+  document.getElementById('book-modal')?.classList.remove('hidden');
   syncBackButton();
 }
 window.openBookModal = openBookModal;
 
 function closeBookModal() {
-  document.getElementById('book-modal').classList.add('hidden');
+  document.getElementById('book-modal')?.classList.add('hidden');
   syncBackButton();
 }
 window.closeBookModal = closeBookModal;
@@ -400,14 +430,14 @@ function openCheckoutModal(bookId) {
     ? `@${state.user.username}`
     : `ID ${state.user.id || '—'}`;
 
-  document.getElementById('checkout-modal').classList.remove('hidden');
+  document.getElementById('checkout-modal')?.classList.remove('hidden');
   haptic('light');
   syncBackButton();
 }
 window.openCheckoutModal = openCheckoutModal;
 
 function closeCheckoutModal() {
-  document.getElementById('checkout-modal').classList.add('hidden');
+  document.getElementById('checkout-modal')?.classList.add('hidden');
   syncBackButton();
 }
 window.closeCheckoutModal = closeCheckoutModal;
@@ -462,6 +492,7 @@ function openReader(bookId) {
 
   state.selectedBookId = bookId;
   document.getElementById('reader-book-title').textContent = book.title;
+
   const article = document.getElementById('reader-content');
   article.style.fontSize = `${state.fontSize}px`;
   article.innerHTML = text
@@ -470,18 +501,24 @@ function openReader(bookId) {
     .map((p) => `<p>${escapeHtml(p)}</p>`)
     .join('');
 
-  document.getElementById('reader-buy-btn').onclick = () => {
-    closeReader();
-    openCheckoutModal(book.id);
-  };
+  const ctaBox = document.getElementById('reader-cta-box');
+  if (ctaBox) ctaBox.classList.toggle('hidden', isBookSoon(book));
 
-  document.getElementById('reader-view').classList.remove('hidden');
+  const buyBtn = document.getElementById('reader-buy-btn');
+  if (buyBtn) {
+    buyBtn.onclick = () => {
+      closeReader();
+      openCheckoutModal(book.id);
+    };
+  }
+
+  document.getElementById('reader-view')?.classList.remove('hidden');
   syncBackButton();
 }
 window.openReader = openReader;
 
 function closeReader() {
-  document.getElementById('reader-view').classList.add('hidden');
+  document.getElementById('reader-view')?.classList.add('hidden');
   syncBackButton();
 }
 window.closeReader = closeReader;
@@ -491,6 +528,7 @@ function updateCoverPreviewUI(src) {
   const wrap = document.getElementById('cover-preview-wrap');
   const img = document.getElementById('cover-preview-img');
   const clearBtn = document.getElementById('clear-cover-btn');
+  if (!wrap || !img || !clearBtn) return;
 
   if (src) {
     img.src = src;
@@ -517,7 +555,6 @@ function handleCoverFileSelect(e) {
   reader.onload = () => {
     const img = new Image();
     img.onload = () => {
-      // Оптимизируем размер обложки для быстрой загрузки в Telegram Mini App
       const maxWidth = 600;
       const scale = Math.min(1, maxWidth / img.width);
       const w = Math.round(img.width * scale);
@@ -526,8 +563,7 @@ function handleCoverFileSelect(e) {
       const canvas = document.createElement('canvas');
       canvas.width = w;
       canvas.height = h;
-      const ctx = canvas.getContext('2d');
-      ctx.drawImage(img, 0, 0, w, h);
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
 
       const outMime = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
       const dataUrl = outMime === 'image/png' ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', 0.84);
@@ -546,6 +582,7 @@ function handleCoverFileSelect(e) {
 function updateAdminBadge() {
   const waitingCount = state.orders.filter((o) => o.status !== 'sent').length;
   const badge = document.getElementById('admin-nav-badge');
+  if (!badge) return;
   badge.textContent = waitingCount;
   badge.classList.toggle('hidden', waitingCount === 0);
 }
@@ -625,7 +662,7 @@ function renderAdmin() {
       return `
         <div class="admin-item">
           <div class="admin-item-meta">
-            <strong>${escapeHtml(b.title)} (${b.price} ₽)</strong>
+            <strong>${escapeHtml(b.title)} (${isBookSoon(b) ? 'Скоро' : b.price + ' ₽'})</strong>
             <span>${seriesLabel ? escapeHtml(seriesLabel) + ' • ' : ''}${escapeHtml(b.author)} • ${formatTimeShort(b.releaseAt)}</span>
             <span class="file-status ${attached ? 'ok' : 'miss'}">
               ${attached ? '📎 Файл прикреплён' : '⚠️ Файл не прикреплён'}
@@ -717,14 +754,19 @@ function startEditBook(bookId) {
   const book = state.books.find((b) => b.id === bookId);
   if (!book) return;
 
+  const soon = isBookSoon(book);
   document.getElementById('edit-book-id').value = book.id;
   document.getElementById('new-title').value = book.title;
   document.getElementById('new-series').value = book.series || '';
   document.getElementById('new-series-num').value = book.seriesNumber || '';
   document.getElementById('new-author').value = book.author;
   document.getElementById('new-price').value = book.price;
-  const daysLeft = Math.max(0, Math.ceil((book.releaseAt - Date.now()) / 86400000));
+  document.getElementById('new-status').value = soon ? 'soon' : 'early';
+
+  const daysLeft = soon ? 0 : Math.max(1, Math.ceil((book.releaseAt - Date.now()) / 86400000));
   document.getElementById('new-days').value = daysLeft;
+  document.getElementById('new-days').disabled = soon;
+
   document.getElementById('new-genre').value = book.genre || '';
   document.getElementById('new-file-url').value = book.fileUrl || '';
   document.getElementById('new-blurb').value = book.blurb || '';
@@ -742,13 +784,21 @@ function startEditBook(bookId) {
 window.startEditBook = startEditBook;
 
 function resetBookForm() {
-  document.getElementById('admin-book-form').reset();
-  document.getElementById('edit-book-id').value = '';
-  document.getElementById('new-note').value = DEFAULT_BOOK_NOTE;
+  document.getElementById('admin-book-form')?.reset();
+  const editId = document.getElementById('edit-book-id');
+  const noteEl = document.getElementById('new-note');
+  const daysEl = document.getElementById('new-days');
+  if (editId) editId.value = '';
+  if (noteEl) noteEl.value = DEFAULT_BOOK_NOTE;
+  if (daysEl) {
+    daysEl.value = 10;
+    daysEl.disabled = false;
+  }
   state.pendingCoverData = '';
   updateCoverPreviewUI('');
-  document.getElementById('book-form-title').textContent = 'Добавить книгу и прикрепить файл';
-  document.getElementById('cancel-edit-btn').classList.add('hidden');
+  const titleEl = document.getElementById('book-form-title');
+  if (titleEl) titleEl.textContent = 'Добавить книгу и прикрепить файл';
+  document.getElementById('cancel-edit-btn')?.classList.add('hidden');
 }
 
 async function handleSaveBook(e) {
@@ -756,8 +806,10 @@ async function handleSaveBook(e) {
   if (!state.isAdmin) return;
 
   const existingId = document.getElementById('edit-book-id').value;
+  const statusVal = document.getElementById('new-status').value;
   const days = Number(document.getElementById('new-days').value) || 0;
   const previewText = document.getElementById('new-preview').value.trim();
+  const isSoon = statusVal === 'soon' || days <= 0;
 
   const book = {
     id: existingId || `book-${Date.now()}`,
@@ -766,7 +818,7 @@ async function handleSaveBook(e) {
     seriesNumber: document.getElementById('new-series-num').value.trim(),
     author: document.getElementById('new-author').value.trim(),
     price: Number(document.getElementById('new-price').value) || 0,
-    releaseAt: days > 0 ? Date.now() + days * 86400000 : Date.now() - 1000,
+    releaseAt: isSoon ? 0 : Date.now() + days * 86400000,
     genre: document.getElementById('new-genre').value.trim() || 'Перевод',
     cover: state.pendingCoverData || '',
     fileUrl: document.getElementById('new-file-url').value.trim(),
@@ -869,6 +921,11 @@ async function createTestOrder() {
 }
 
 /* ==================== УТИЛИТЫ И СТАРТ ==================== */
+function on(id, event, handler) {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener(event, handler);
+}
+
 function copyText(text, msg) {
   navigator.clipboard?.writeText(text || '').then(() => {
     haptic('light');
@@ -879,6 +936,7 @@ window.copyText = copyText;
 
 function showToast(message) {
   const t = document.getElementById('toast');
+  if (!t) return;
   t.textContent = message;
   t.classList.remove('hidden');
   clearTimeout(showToast._t);
@@ -903,7 +961,8 @@ function pluralizeBooks(n) {
 
 function bindEvents() {
   document.querySelectorAll('.nav-item').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
-  document.getElementById('search-input').addEventListener('input', (e) => {
+
+  on('search-input', 'input', (e) => {
     state.search = e.target.value;
     renderCatalog();
   });
@@ -926,35 +985,44 @@ function bindEvents() {
     });
   });
 
-  document.getElementById('book-modal-backdrop').addEventListener('click', closeBookModal);
-  document.getElementById('pay-prodamus-btn').addEventListener('click', proceedToProdamus);
-  document.getElementById('admin-book-form').addEventListener('submit', handleSaveBook);
-  document.getElementById('cancel-edit-btn').addEventListener('click', resetBookForm);
-  document.getElementById('admin-refresh-btn').addEventListener('click', syncAdminData);
-  document.getElementById('admin-test-order-btn').addEventListener('click', createTestOrder);
+  on('book-modal-backdrop', 'click', closeBookModal);
+  on('pay-prodamus-btn', 'click', proceedToProdamus);
+  on('admin-book-form', 'submit', handleSaveBook);
+  on('cancel-edit-btn', 'click', resetBookForm);
+  on('admin-refresh-btn', 'click', syncAdminData);
+  on('admin-test-order-btn', 'click', createTestOrder);
 
-  // Загрузка и очистка файла обложки
-  document.getElementById('new-cover-file').addEventListener('change', handleCoverFileSelect);
-  document.getElementById('clear-cover-btn').addEventListener('click', () => {
+  on('new-status', 'change', (e) => {
+    const daysInput = document.getElementById('new-days');
+    if (!daysInput) return;
+    const isSoon = e.target.value === 'soon';
+    daysInput.disabled = isSoon;
+    daysInput.value = isSoon ? 0 : daysInput.value > 0 ? daysInput.value : 10;
+  });
+
+  on('new-cover-file', 'change', handleCoverFileSelect);
+  on('clear-cover-btn', 'click', () => {
     state.pendingCoverData = '';
-    document.getElementById('new-cover-file').value = '';
+    const fileInput = document.getElementById('new-cover-file');
+    if (fileInput) fileInput.value = '';
     updateCoverPreviewUI('');
   });
 
-  document.getElementById('font-dec-btn').addEventListener('click', () => {
+  on('font-dec-btn', 'click', () => {
     state.fontSize = Math.max(13, state.fontSize - 1);
-    document.getElementById('reader-content').style.fontSize = `${state.fontSize}px`;
-  });
-  document.getElementById('font-inc-btn').addEventListener('click', () => {
-    state.fontSize = Math.min(24, state.fontSize + 1);
-    document.getElementById('reader-content').style.fontSize = `${state.fontSize}px`;
+    const content = document.getElementById('reader-content');
+    if (content) content.style.fontSize = `${state.fontSize}px`;
   });
 
-  // Обновление таймеров каждую минуту
+  on('font-inc-btn', 'click', () => {
+    state.fontSize = Math.min(24, state.fontSize + 1);
+    const content = document.getElementById('reader-content');
+    if (content) content.style.fontSize = `${state.fontSize}px`;
+  });
+
   setInterval(() => {
     document.querySelectorAll('[data-release]').forEach((el) => {
       const ts = Number(el.dataset.release);
-      if (!ts) return;
       if (el.dataset.mode === 'card') {
         el.innerHTML = renderCardCountdownInner(ts);
       } else {
@@ -966,9 +1034,12 @@ function bindEvents() {
 
 (async function bootstrap() {
   initTelegram();
+  renderRoleVisibility(); // Сразу открываем админку для @aennaea до любых других действий
   bindEvents();
-  document.getElementById('new-note').value = DEFAULT_BOOK_NOTE;
-  renderRoleVisibility();
+
+  const noteEl = document.getElementById('new-note');
+  if (noteEl) noteEl.value = DEFAULT_BOOK_NOTE;
+
   await loadPublicCatalog();
   renderCatalog();
   if (state.isAdmin) syncAdminData();
