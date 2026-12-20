@@ -5,10 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Velvet Pages — Ранний доступ</title>
 
-  <!-- Обязательный SDK Telegram Mini App (подключать строго до app.js) -->
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
-  <!-- Шрифт Inter как на референсе -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -16,7 +14,6 @@
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
-  <!-- Фоновое мягкое свечение -->
   <div class="ambient-bg" aria-hidden="true">
     <div class="blob blob-1"></div>
     <div class="blob blob-2"></div>
@@ -24,7 +21,7 @@
   </div>
 
   <div id="app" class="app-shell">
-    <!-- ==================== 1. КАТАЛОГ (РАННИЙ ДОСТУП) ==================== -->
+    <!-- ==================== 1. КАТАЛОГ ==================== -->
     <main id="view-catalog" class="view active">
       <header class="hero-header">
         <div class="hero-top-row">
@@ -32,9 +29,8 @@
           <span class="live-pill"><span class="live-dot"></span>Ранний доступ −10 дней</span>
         </div>
         <h1 class="hero-title">Истории, которые<br>читают первыми.</h1>
-        <p id="hero-greeting" class="hero-subtitle">Загружаем библиотеку...</p>
+        <p id="hero-greeting" class="hero-subtitle">Загружаем витрину...</p>
 
-        <!-- Поиск -->
         <div class="search-box glass-pill">
           <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="11" cy="11" r="7"></circle>
@@ -43,16 +39,14 @@
           <input id="search-input" type="search" placeholder="Найти книгу, автора или троп..." autocomplete="off" />
         </div>
 
-        <!-- Фильтры -->
-        <div id="filter-pills" class="filter-row">
+        <div class="filter-row">
           <button class="filter-chip active" data-filter="all">Все книги</button>
           <button class="filter-chip" data-filter="early">В раннем доступе</button>
-          <button class="filter-chip" data-filter="owned">Купленные</button>
-          <button class="filter-chip" data-filter="free">Открытые</button>
+          <button class="filter-chip" data-filter="free">Уже в канале</button>
         </div>
       </header>
 
-      <section class="catalog-section">
+      <section>
         <div class="section-head">
           <h2>Витрина переводов</h2>
           <span id="hero-count" class="muted-label">0 книг</span>
@@ -61,27 +55,11 @@
       </section>
     </main>
 
-    <!-- ==================== 2. МОЯ БИБЛИОТЕКА ==================== -->
-    <main id="view-library" class="view">
-      <header class="page-header">
-        <h1>Моя полка</h1>
-        <p class="muted-label">Книги с открытым доступом и закладки</p>
-      </header>
-
-      <div id="library-list" class="library-list"></div>
-      <div id="library-empty" class="empty-card glass-card hidden">
-        <div class="empty-emoji">📖</div>
-        <h3>Полка пока пуста</h3>
-        <p>Здесь появятся книги, к которым вы открыли ранний доступ.</p>
-        <button class="btn-dark" onclick="switchTab('catalog')">Перейти в каталог</button>
-      </div>
-    </main>
-
-    <!-- ==================== 3. ПРОФИЛЬ ==================== -->
+    <!-- ==================== 2. КАК ПОЛУЧИТЬ КНИГУ / ПРОФИЛЬ ==================== -->
     <main id="view-profile" class="view">
       <header class="page-header">
         <h1>Профиль</h1>
-        <p class="muted-label">Ваш аккаунт Telegram</p>
+        <p class="muted-label">Ваш аккаунт Telegram и получение файлов</p>
       </header>
 
       <section class="profile-card glass-card">
@@ -96,84 +74,81 @@
         </div>
       </section>
 
-      <section class="stats-mini-grid">
-        <div class="glass-card stat-box">
-          <span class="stat-label">Открыто книг</span>
-          <strong id="profile-books-count" class="stat-value">0</strong>
-        </div>
-        <div class="glass-card stat-box">
-          <span class="stat-label">Фора релиза</span>
-          <strong class="stat-value">10 дней</strong>
-        </div>
-      </section>
-
       <section class="glass-card info-block">
-        <h3>Как работает ранний доступ?</h3>
+        <h3>Как вы получите файл книги?</h3>
         <ul class="clean-list">
-          <li>Оплата проходит через официальную форму <strong>Prodamus</strong> (СБП, карты РФ и мира).</li>
-          <li>Доступ привязывается к вашему Telegram-аккаунту.</li>
-          <li>Через 10 дней после старта раннего доступа книга выходит в общий канал бесплатно.</li>
+          <li>Выберите книгу и оплатите ранний доступ через <strong>Prodamus</strong> (СБП, карты РФ и мира).</li>
+          <li>После оплаты уведомление с вашей почтой сразу поступает администратору.</li>
+          <li>Файл книги придёт прямо сюда — <strong>в личный чат с этим ботом</strong>.</li>
+          <li>Через 10 дней книга выйдет в общий канал бесплатно.</li>
         </ul>
       </section>
 
-      <!-- Кнопка быстрого перехода в админку (рендерится только для @aennaea) -->
       <button id="profile-admin-shortcut" class="btn-bordeaux full-width hidden" onclick="switchTab('admin')">
         Открыть панель администратора
       </button>
     </main>
 
-    <!-- ==================== 4. ПАНЕЛЬ АДМИНИСТРАТОРА (ТОЛЬКО @aennaea) ==================== -->
+    <!-- ==================== 3. ПАНЕЛЬ АДМИНИСТРАТОРА (ТОЛЬКО @aennaea) ==================== -->
     <main id="view-admin" class="view">
       <header class="page-header">
         <div class="admin-badge-row">
           <h1>Панель админа</h1>
-          <span class="role-badge admin">@aennaea</span>
+          <div class="admin-head-actions">
+            <button id="admin-refresh-btn" class="btn-ghost-sm">↻ Обновить</button>
+            <span class="role-badge admin">@aennaea</span>
+          </div>
         </div>
-        <p class="muted-label">Управление книгами, доступами и Prodamus</p>
+        <p id="admin-sync-status" class="muted-label">Заказы и каталог синхронизированы</p>
       </header>
 
       <!-- KPI -->
       <section class="kpi-grid">
         <div class="glass-card kpi-card">
+          <span class="stat-label">Ждут файл</span>
+          <strong id="kpi-waiting" class="kpi-val">0</strong>
+        </div>
+        <div class="glass-card kpi-card">
           <span class="stat-label">Выручка</span>
           <strong id="kpi-revenue" class="kpi-val">0 ₽</strong>
         </div>
         <div class="glass-card kpi-card">
-          <span class="stat-label">Покупок</span>
+          <span class="stat-label">Всего заказов</span>
           <strong id="kpi-orders" class="kpi-val">0</strong>
         </div>
-        <div class="glass-card kpi-card">
-          <span class="stat-label">Книг</span>
-          <strong id="kpi-books" class="kpi-val">0</strong>
-        </div>
       </section>
 
-      <!-- Настройки Prodamus -->
+      <!-- Входящие заказы (главный блок) -->
       <section class="glass-card admin-section">
-        <h3>Настройки Prodamus</h3>
-        <div class="form-group">
-          <label for="prodamus-url-input">Платежная ссылка Prodamus</label>
-          <input id="prodamus-url-input" type="url" placeholder="https://yourname.payform.ru/" />
+        <div class="section-head-inline">
+          <h3>Заказы от Prodamus</h3>
+          <button id="admin-test-order-btn" class="btn-ghost-sm">+ Тест-заказ</button>
         </div>
-        <label class="toggle-row">
-          <span>Демо-режим оплаты (без перехода на сайт)</span>
-          <input id="prodamus-demo-toggle" type="checkbox" checked />
-        </label>
-        <button id="save-settings-btn" class="btn-dark full-width">Сохранить настройки</button>
+        <div class="order-tabs">
+          <button class="order-tab active" data-ostatus="waiting">Ждут файл</button>
+          <button class="order-tab" data-ostatus="sent">Отправлены</button>
+          <button class="order-tab" data-ostatus="all">Все</button>
+        </div>
+        <div id="admin-orders-list" class="orders-list"></div>
       </section>
 
-      <!-- Добавление книги -->
+      <!-- Добавить / Редактировать книгу -->
       <section class="glass-card admin-section">
-        <h3>Добавить книгу в ранний доступ</h3>
-        <form id="admin-add-form" class="admin-form">
+        <div class="section-head-inline">
+          <h3 id="book-form-title">Добавить книгу и прикрепить файл</h3>
+          <button id="cancel-edit-btn" class="btn-ghost-sm hidden">Отмена</button>
+        </div>
+
+        <form id="admin-book-form" class="admin-form">
+          <input id="edit-book-id" type="hidden" />
           <div class="form-group">
             <label for="new-title">Название книги</label>
-            <input id="new-title" type="text" required placeholder="Например: Тёмные узы" />
+            <input id="new-title" type="text" required placeholder="Например: Дикие раны" />
           </div>
           <div class="form-row-2">
             <div class="form-group">
               <label for="new-author">Автор</label>
-              <input id="new-author" type="text" required placeholder="Л. Харрис" />
+              <input id="new-author" type="text" required placeholder="Лилиан Харрис" />
             </div>
             <div class="form-group">
               <label for="new-price">Цена (₽)</label>
@@ -182,80 +157,52 @@
           </div>
           <div class="form-row-2">
             <div class="form-group">
-              <label for="new-days">Дней до релиза</label>
+              <label for="new-days">Дней до общего выхода</label>
               <input id="new-days" type="number" min="0" max="60" value="10" required />
             </div>
             <div class="form-group">
               <label for="new-genre">Тропы / Жанр</label>
-              <input id="new-genre" type="text" placeholder="Дарк романс, 18+" />
+              <input id="new-genre" type="text" placeholder="Дарк романс • 18+" />
             </div>
           </div>
+
+          <div class="form-group file-field-box">
+            <label for="new-file-url">📎 Файл книги (прикрепляется 1 раз)</label>
+            <input id="new-file-url" type="text" placeholder="Ссылка на файл в Google Диске или tg:file_id" />
+            <span class="field-hint">Покупатель не видит эту ссылку. Бот отправит сам файл по нажатию кнопки в заказе.</span>
+          </div>
+
           <div class="form-group">
             <label for="new-cover">URL обложки (необязательно)</label>
             <input id="new-cover" type="url" placeholder="https://..." />
           </div>
           <div class="form-group">
             <label for="new-blurb">Аннотация</label>
-            <textarea id="new-blurb" rows="3" placeholder="Короткое описание сюжета..."></textarea>
+            <textarea id="new-blurb" rows="3" placeholder="О чём книга..."></textarea>
           </div>
           <div class="form-group">
-            <label for="new-chapter">Текст 1-й главы (для читалки)</label>
-            <textarea id="new-chapter" rows="4" placeholder="Вставьте фрагмент перевода..."></textarea>
+            <label for="new-preview">Ознакомительный фрагмент (бесплатно в карточке)</label>
+            <textarea id="new-preview" rows="3" placeholder="Первые абзацы для разогрева интереса..."></textarea>
           </div>
-          <button type="submit" class="btn-bordeaux full-width">Опубликовать книгу</button>
+          <button id="save-book-btn" type="submit" class="btn-bordeaux full-width">Сохранить книгу</button>
         </form>
       </section>
 
-      <!-- Ручная выдача доступа -->
+      <!-- Список книг в каталоге -->
       <section class="glass-card admin-section">
-        <h3>Выдать доступ вручную</h3>
-        <p class="muted-label small-gap">Если читатель оплатил переводом или нужен тест-доступ.</p>
-        <div class="form-group">
-          <label for="grant-username">Ник читателя в Telegram</label>
-          <input id="grant-username" type="text" placeholder="@username" />
-        </div>
-        <div class="form-group">
-          <label for="grant-book-select">Выберите книгу</label>
-          <select id="grant-book-select"></select>
-        </div>
-        <button id="grant-btn" class="btn-dark full-width">Выдать доступ</button>
-      </section>
-
-      <!-- Список книг -->
-      <section class="glass-card admin-section">
-        <div class="section-head-inline">
-          <h3>Каталог книг</h3>
-          <div class="btn-group-sm">
-            <button id="copy-json-btn" class="btn-ghost-sm">Копировать JSON</button>
-            <button id="export-json-btn" class="btn-ghost-sm">Скачать books.json</button>
-          </div>
-        </div>
+        <h3>Книги на витрине</h3>
         <div id="admin-books-list" class="admin-list"></div>
-      </section>
-
-      <!-- Последние заказы -->
-      <section class="glass-card admin-section">
-        <h3>История покупок и выдач</h3>
-        <div id="admin-orders-list" class="admin-list"></div>
       </section>
     </main>
 
     <!-- ==================== НИЖНЯЯ НАВИГАЦИЯ ==================== -->
-    <nav id="bottom-nav" class="bottom-nav glass-pill">
+    <nav class="bottom-nav glass-pill">
       <button class="nav-item active" data-tab="catalog">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M3 10.5L12 3l9 7.5"></path>
           <path d="M5 9.5V20h14V9.5"></path>
         </svg>
         <span>Витрина</span>
-      </button>
-
-      <button class="nav-item" data-tab="library">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-        </svg>
-        <span>Полка</span>
       </button>
 
       <button class="nav-item" data-tab="profile">
@@ -266,11 +213,14 @@
         <span>Профиль</span>
       </button>
 
-      <!-- Кнопка админки скрыта в DOM и разблокируется только для @aennaea -->
+      <!-- Показывается только для @aennaea -->
       <button id="nav-admin-btn" class="nav-item hidden" data-tab="admin">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M12 2l3 6 6 .8-4.5 4.2 1.1 6-5.6-3-5.6 3 1.1-6L3 8.8 9 8l3-6z"></path>
-        </svg>
+        <span class="nav-icon-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2l3 6 6 .8-4.5 4.2 1.1 6-5.6-3-5.6 3 1.1-6L3 8.8 9 8l3-6z"></path>
+          </svg>
+          <span id="admin-nav-badge" class="nav-badge hidden">0</span>
+        </span>
         <span>Админ</span>
       </button>
     </nav>
@@ -295,41 +245,37 @@
 
       <div class="checkout-body">
         <div class="checkout-head">
-          <span class="prodamus-badge">Prodamus • Безопасная оплата</span>
-          <span id="checkout-demo-badge" class="demo-tag">Демо-режим</span>
+          <span class="prodamus-badge">Prodamus • Оплата</span>
+          <span class="delivery-tag">📩 Файл пришлёт бот</span>
         </div>
 
         <h2 id="checkout-book-title">Название книги</h2>
-        <p class="muted-label">Мгновенный доступ в приложении + привязка к вашему Telegram.</p>
-
-        <div class="promo-row">
-          <input id="promo-input" type="text" placeholder="Промокод (например: EARLY10)" />
-          <button id="apply-promo-btn" class="btn-ghost-sm">Применить</button>
-        </div>
-        <p id="promo-msg" class="promo-msg"></p>
+        <p class="muted-label">
+          После оплаты администратор получит уведомление и отправит файл книги прямо в ваш чат с ботом.
+        </p>
 
         <div class="price-summary glass-card">
           <div class="price-line">
             <span>Ранний доступ (−10 дней)</span>
             <span id="checkout-price">290 ₽</span>
           </div>
-          <div class="price-line total">
-            <span>К оплате</span>
-            <strong id="checkout-final-price">290 ₽</strong>
+          <div class="price-line">
+            <span>Получатель в Telegram</span>
+            <strong id="checkout-tg-user">@guest</strong>
           </div>
         </div>
 
         <button id="pay-prodamus-btn" class="btn-bordeaux full-width">
-          Оплатить через Prodamus
+          Перейти к оплате в Prodamus
         </button>
         <p class="checkout-footnote">
-          Поддерживаются СБП, МИР, Visa/Mastercard и зарубежные карты.
+          СБП, карты РФ и мира. Укажите свою почту в форме Prodamus для чека и подтверждения заказа.
         </p>
       </div>
     </div>
   </div>
 
-  <!-- ==================== ВСТРОЕННАЯ ЧИТАЛКА ==================== -->
+  <!-- ==================== ПРОСМОТР ОЗНАКОМИТЕЛЬНОГО ФРАГМЕНТА ==================== -->
   <div id="reader-view" class="reader-overlay theme-soft hidden">
     <header class="reader-topbar">
       <button class="icon-btn" onclick="closeReader()" aria-label="Назад">
@@ -337,40 +283,24 @@
           <path d="M15 18l-6-6 6-6"></path>
         </svg>
       </button>
-
       <div class="reader-titles">
         <strong id="reader-book-title">Книга</strong>
-        <span id="reader-chapter-title">Глава 1</span>
+        <span>Ознакомительный фрагмент</span>
       </div>
-
       <div class="reader-controls-inline">
         <button id="font-dec-btn" class="mini-pill-btn">A−</button>
         <button id="font-inc-btn" class="mini-pill-btn">A+</button>
       </div>
     </header>
-
-    <div class="reader-toolbar">
-      <select id="reader-chapters-select" class="chapter-select"></select>
-      <div class="theme-dots">
-        <button class="theme-dot soft active" data-theme="theme-soft" title="Розовый"></button>
-        <button class="theme-dot cream" data-theme="theme-cream" title="Кремовый"></button>
-        <button class="theme-dot dark" data-theme="theme-dark" title="Бордо ночь"></button>
-      </div>
-    </div>
-
     <div class="reader-body-wrap">
-      <!-- Динамический водяной знак для защиты перевода от сливов -->
-      <div id="reader-watermark" class="reader-watermark" aria-hidden="true"></div>
       <article id="reader-content" class="reader-article"></article>
-
-      <div class="reader-nav-footer">
-        <button id="reader-prev-btn" class="btn-ghost-sm">← Пред. глава</button>
-        <button id="reader-next-btn" class="btn-dark">След. глава →</button>
+      <div class="reader-cta-box glass-card">
+        <p>Понравился перевод? Получите полную книгу на 10 дней раньше общего релиза.</p>
+        <button id="reader-buy-btn" class="btn-bordeaux full-width">Купить ранний доступ</button>
       </div>
     </div>
   </div>
 
-  <!-- Уведомление (Toast) -->
   <div id="toast" class="toast hidden"></div>
 
   <script src="./app.js"></script>
