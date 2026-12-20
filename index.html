@@ -11,8 +11,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
-  <!-- ?v=4 сбрасывает старый кэш Telegram WebView -->
-  <link rel="stylesheet" href="./style.css?v=4" />
+  <!-- ?v=5 сбрасывает старый кэш Telegram WebView -->
+  <link rel="stylesheet" href="./style.css?v=5" />
 </head>
 <body>
   <div class="ambient-bg" aria-hidden="true">
@@ -22,22 +22,18 @@
   </div>
 
   <div id="app" class="app-shell">
-    <!-- ==================== 1. КАТАЛОГ ==================== -->
+    <!-- ==================== 1. ВИТРИНА ==================== -->
     <main id="view-catalog" class="view active">
       <header class="hero-header">
         <div class="hero-top-row">
           <span class="brand-pill">WOMBOOKS</span>
-          <span class="live-pill"><span class="live-dot"></span>Ранний доступ −10 дней</span>
+          <span class="live-pill"><span class="live-dot"></span>Ранний доступ</span>
         </div>
-        <h1 class="hero-title">Ранний доступ к полюбившимся историям</h1>
 
-        <div class="search-box glass-pill">
-          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="11" cy="11" r="7"></circle>
-            <path d="M20 20l-3.5-3.5"></path>
-          </svg>
-          <input id="search-input" type="search" placeholder="Найти книгу, автора, серию или троп..." autocomplete="off" />
-        </div>
+        <h1 class="hero-title">Ранний доступ к полюбившимся историям</h1>
+        <p class="hero-subtitle">
+          Ваша поддержка очень важна для нас и позволяет переводам выходить чаще. Спасибо, что вы с нами!
+        </p>
 
         <div class="filter-row">
           <button class="filter-chip active" data-filter="all">Все книги</button>
@@ -59,7 +55,6 @@
     <main id="view-profile" class="view">
       <header class="page-header">
         <h1>Профиль</h1>
-        <p class="muted-label">Ваш аккаунт Telegram и получение файлов</p>
       </header>
 
       <section class="profile-card glass-card">
@@ -75,13 +70,20 @@
       </section>
 
       <section class="glass-card info-block">
-        <h3>Как вы получите файл книги?</h3>
+        <h3>Как вы получите файл</h3>
         <ul class="clean-list">
-          <li>Выберите книгу и оплатите ранний доступ через <strong>Prodamus</strong> (СБП, карты РФ и мира).</li>
-          <li>После оплаты уведомление с вашей почтой сразу поступает администратору.</li>
-          <li>Файл книги придёт прямо сюда — <strong>в личный чат с этим ботом</strong>.</li>
-          <li>Через 10 дней книга выйдет в общий канал бесплатно.</li>
+          <li>Выберите книгу и оплатите ранний доступ.</li>
+          <li>После оплаты файл книги придет в личный чат с ботом.</li>
+          <li>Если по какой-то причине бот не отправил вам файл книги или отправил не тот, который вы оплатили, пожалуйста, напишите свою почту и юз в Telegram в личные сообщение чата, наш анонимный бот или на почту продавца.</li>
+          <li>Через 10 дней после появления в раннем доступе книга выйдет на канале бесплатно.</li>
         </ul>
+      </section>
+
+      <section class="glass-card info-block remember-block">
+        <h3>Пожалуйста, помните</h3>
+        <p class="info-paragraph">
+          Материалы предназначены исключительно для ознакомительного чтения. Любая публикация данного материала до выхода в общий доступ строго запрещена. Любое коммерческое и иное использование материала, кроме предварительного чтения, запрещено.
+        </p>
       </section>
 
       <button id="profile-admin-shortcut" class="btn-bordeaux full-width hidden" onclick="switchTab('admin')">
@@ -93,10 +95,9 @@
     <main id="view-admin" class="view">
       <header class="page-header">
         <div class="admin-badge-row">
-          <h1>Панель админа</h1>
+          <h1 class="admin-title-single">Панель админа</h1>
           <div class="admin-head-actions">
             <button id="admin-refresh-btn" class="btn-ghost-sm">↻ Обновить</button>
-            <span class="role-badge admin">@aennaea</span>
           </div>
         </div>
         <p id="admin-sync-status" class="muted-label">Заказы и каталог синхронизированы</p>
@@ -192,7 +193,7 @@
             <label for="new-cover-file">🖼 Обложка книги (PNG или JPEG)</label>
             <div class="cover-upload-row">
               <div id="cover-preview-wrap" class="cover-preview-thumb hidden">
-                <img id="cover-preview-img" src="" alt="Превью обложки" />
+                <img id="cover-preview-img" src="" alt="Превью обложки" referrerpolicy="no-referrer" />
               </div>
               <div class="cover-upload-controls">
                 <input id="new-cover-file" type="file" accept="image/png, image/jpeg" class="file-input-styled" />
@@ -340,7 +341,7 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <!-- ?v=4 сбрасывает старый кэш Telegram WebView -->
-  <script src="./app.js?v=4"></script>
+  <!-- ?v=5 сбрасывает старый кэш Telegram WebView -->
+  <script src="./app.js?v=5"></script>
 </body>
 </html>
