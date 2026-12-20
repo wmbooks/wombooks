@@ -5,8 +5,8 @@
 
 const APP_CONFIG = {
   ADMIN_USERNAME: 'aennaea',
-  // Опционально: впишите сюда свой числовой Telegram ID (в кавычках), чтобы админка открывалась даже при смене ника
-  ADMIN_IDS: [1098066054],
+  // Опционально: впишите сюда свой числовой Telegram ID (в кавычках)
+  ADMIN_IDS: [],
   // Ссылка на вашу платёжную форму Prodamus
   PRODAMUS_URL: 'https://your-shop.payform.ru/',
   // URL развёрнутого Google Apps Script (Web App)
@@ -49,7 +49,7 @@ const DEMO_BOOKS = [
     author: 'Молли Гоинс',
     genre: 'Маленький город • Слоубёрн',
     price: 250,
-    releaseAt: 0, // 0 = статус «Скоро»
+    releaseAt: 0,
     cover: '',
     blurb:
       'Возвращение в Астер-Крик должно было стать тихой передышкой, но старые письма меняют все планы.',
@@ -73,7 +73,6 @@ const state = {
   activeTab: 'catalog',
   filter: 'all',
   orderFilter: 'waiting',
-  search: '',
   books: [],
   orders: [],
   selectedBookId: null,
@@ -163,7 +162,56 @@ function handleBackButton() {
   if (state.activeTab !== 'catalog') switchTab('catalog');
 }
 
-/* ==================== 2. API (GOOGLE APPS SCRIPT) ==================== */
+/* ==================== 2. ОБЛОЖКИ ДЛЯ ВСЕХ ПОЛЬЗОВАТЕЛЕЙ ==================== */
+function extractDriveId(url) {
+  const s = String(url || '').trim();
+  if (!s || s.startsWith('data:image/')) return '';
+  const mLh3 = s.match(/lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]{20,})/);
+  if (mLh3) return mLh3[1];
+  const mD = s.match(/\/d\/([a-zA-Z0-9_-]{20,})/);
+  if (mD) return mD[1];
+  const mId = s.match(/[?&]id=([a-zA-Z0-9_-]{20,})/);
+  if (mId) return mId[1];
+  return '';
+}
+
+function normalizeCoverUrl(url) {
+  const s = String(url || '').trim();
+  if (!s || s.startsWith('data:image/')) return s;
+  const driveId = extractDriveId(s);
+  return driveId ? `https://lh3.googleusercontent.com/d/${driveId}=w800` : s;
+}
+
+function handleCoverError(imgEl) {
+  const driveId = imgEl.dataset.driveId || '';
+  const step = Number(imgEl.dataset.fallbackStep || '0');
+
+  // Пробуем резервный адрес миниатюры Google Диска
+  if (driveId && step === 0) {
+    imgEl.dataset.fallbackStep = '1';
+    imgEl.src = `https://drive.google.com/thumbnail?id=${driveId}&sz=w800`;
+    return;
+  }
+
+  // Если картинка недоступна — аккуратная градиентная обложка вместо битой иконки
+  const title = imgEl.dataset.title || '';
+  const fallback = document.createElement('div');
+  fallback.className = imgEl.classList.contains('detail-cover') ? 'detail-cover cover-fallback' : 'cover-fallback';
+  fallback.innerHTML = `<strong>${escapeHtml(title)}</strong>`;
+  imgEl.replaceWith(fallback);
+}
+window.handleCoverError = handleCoverError;
+
+function renderCoverHtml(book, imgClass, fallbackClass) {
+  const src = normalizeCoverUrl(book.cover);
+  if (!src) {
+    return `<div class="${fallbackClass}"><strong>${escapeHtml(book.title)}</strong></div>`;
+  }
+  const driveId = extractDriveId(book.cover);
+  return `<img class="${imgClass}" src="${escapeHtml(src)}" alt="${escapeHtml(book.title)}" loading="lazy" referrerpolicy="no-referrer" data-drive-id="${escapeHtml(driveId)}" data-title="${escapeHtml(book.title)}" onerror="handleCoverError(this)" />`;
+}
+
+/* ==================== 3. API (GOOGLE APPS SCRIPT) ==================== */
 async function apiPost(payload) {
   const res = await fetch(APP_CONFIG.API_URL, {
     method: 'POST',
@@ -224,12 +272,11 @@ async function syncAdminData() {
   }
 }
 
-/* ==================== 3. СТАТУС «СКОРО», ТАЙМЕР И СЕРИЯ ==================== */
+/* ==================== 4. СТАТУС «СКОРО», ТАЙМЕР И СЕРИЯ ==================== */
 function isBookSoon(book) {
   return !book.releaseAt || Number(book.releaseAt) <= Date.now() || book.status === 'soon';
 }
 
-// Чистое время "Нд Нч" (без подписи «до выхода») — используется внутри карточки книги
 function formatTimeShort(releaseAt) {
   const diff = Number(releaseAt) - Date.now();
   if (!releaseAt || diff <= 0) return 'Скоро';
@@ -242,7 +289,6 @@ function formatTimeShort(releaseAt) {
   return `${d}д ${h}ч`;
 }
 
-// Таймер на карточке витрины: "Нд Нч" и ниже строка "до выхода" (или "Скоро")
 function renderCardCountdownInner(releaseAt) {
   const diff = Number(releaseAt) - Date.now();
   if (!releaseAt || diff <= 0) {
@@ -259,7 +305,7 @@ function formatSeriesLabel(book) {
   return s || `Книга #${num}`;
 }
 
-/* ==================== 4. НАВИГАЦИЯ И ВИТРИНА ==================== */
+/* ==================== 5. НАВИГАЦИЯ И ВИТРИНА ==================== */
 function switchTab(tabName) {
   if (tabName === 'admin' && !state.isAdmin) {
     showToast('Доступ только для @' + APP_CONFIG.ADMIN_USERNAME);
@@ -288,13 +334,10 @@ function renderCatalog() {
   const grid = document.getElementById('catalog-grid');
   if (!grid) return;
 
-  const q = state.search.trim().toLowerCase();
-
   const list = state.books.filter((b) => {
     const soon = isBookSoon(b);
     if (state.filter === 'early' && soon) return false;
     if (state.filter === 'soon' && !soon) return false;
-    if (q && !`${b.title} ${b.author} ${b.genre} ${b.series || ''}`.toLowerCase().includes(q)) return false;
     return true;
   });
 
@@ -311,12 +354,10 @@ function renderCatalog() {
     .map((book) => {
       const soon = isBookSoon(book);
       const seriesLabel = formatSeriesLabel(book);
-      const coverHtml = book.cover
-        ? `<img class="book-cover-img" src="${escapeHtml(book.cover)}" alt="" loading="lazy" />`
-        : `<div class="cover-fallback"><strong>${escapeHtml(book.title)}</strong></div>`;
+      const coverHtml = renderCoverHtml(book, 'book-cover-img', 'cover-fallback');
 
       return `
-        <article class="book-card" onclick="openBookModal('${book.id}')">
+        <article class="book-card" onclick="openBookModal('${escapeHtml(book.id)}')">
           <div class="book-cover-wrap">
             ${coverHtml}
             <span class="cover-badge ${soon ? 'badge-soon' : 'badge-early'}">
@@ -342,7 +383,7 @@ function renderProfile() {
   const fullName = `${state.user.firstName} ${state.user.lastName}`.trim() || 'Читатель';
   if (avatar) {
     avatar.innerHTML = state.user.photoUrl
-      ? `<img src="${escapeHtml(state.user.photoUrl)}" alt="" />`
+      ? `<img src="${escapeHtml(state.user.photoUrl)}" alt="" referrerpolicy="no-referrer" />`
       : escapeHtml(fullName.slice(0, 2).toUpperCase());
   }
 
@@ -360,7 +401,7 @@ function renderProfile() {
   }
 }
 
-/* ==================== 5. КАРТОЧКА КНИГИ И ПОКУПКА В PRODAMUS ==================== */
+/* ==================== 6. КАРТОЧКА КНИГИ И ПОКУПКА В PRODAMUS ==================== */
 function openBookModal(bookId) {
   const book = state.books.find((b) => b.id === bookId);
   if (!book) return;
@@ -371,10 +412,7 @@ function openBookModal(bookId) {
   const seriesLabel = formatSeriesLabel(book);
   const hasPreview = Boolean(book.chapters && book.chapters[0]?.text);
   const noteText = (book.note !== undefined ? book.note : DEFAULT_BOOK_NOTE).trim();
-
-  const coverHtml = book.cover
-    ? `<img class="detail-cover" src="${escapeHtml(book.cover)}" alt="" />`
-    : `<div class="detail-cover cover-fallback"><strong>${escapeHtml(book.title)}</strong></div>`;
+  const coverHtml = renderCoverHtml(book, 'detail-cover', 'detail-cover cover-fallback');
 
   document.getElementById('book-modal-content').innerHTML = `
     <div class="detail-hero">
@@ -397,11 +435,11 @@ function openBookModal(bookId) {
     ${noteText ? `<div class="detail-note-box">${escapeHtml(noteText)}</div>` : ''}
 
     <div class="detail-actions">
-      ${hasPreview ? `<button class="btn-dark full-width" onclick="openReader('${book.id}')">Читать ознакомительный фрагмент</button>` : ''}
+      ${hasPreview ? `<button class="btn-dark full-width" onclick="openReader('${escapeHtml(book.id)}')">Читать ознакомительный фрагмент</button>` : ''}
       ${
         soon
           ? `<div class="soon-notice">Скоро откроется в раннем доступе</div>`
-          : `<button class="btn-bordeaux full-width" onclick="openCheckoutModal('${book.id}')">
+          : `<button class="btn-bordeaux full-width" onclick="openCheckoutModal('${escapeHtml(book.id)}')">
                Купить ранний доступ — ${book.price} ₽
              </button>`
       }
@@ -484,7 +522,7 @@ function proceedToProdamus() {
   }
 }
 
-/* ==================== 6. ОЗНАКОМИТЕЛЬНЫЙ ФРАГМЕНТ ==================== */
+/* ==================== 7. ОЗНАКОМИТЕЛЬНЫЙ ФРАГМЕНТ ==================== */
 function openReader(bookId) {
   const book = state.books.find((b) => b.id === bookId);
   const text = book?.chapters?.[0]?.text;
@@ -523,15 +561,16 @@ function closeReader() {
 }
 window.closeReader = closeReader;
 
-/* ==================== 7. ЗАГРУЗКА И СЖАТИЕ ОБЛОЖКИ PNG / JPEG ==================== */
+/* ==================== 8. ЗАГРУЗКА И СЖАТИЕ ОБЛОЖКИ PNG / JPEG ==================== */
 function updateCoverPreviewUI(src) {
   const wrap = document.getElementById('cover-preview-wrap');
   const img = document.getElementById('cover-preview-img');
   const clearBtn = document.getElementById('clear-cover-btn');
   if (!wrap || !img || !clearBtn) return;
 
-  if (src) {
-    img.src = src;
+  const normalized = normalizeCoverUrl(src);
+  if (normalized) {
+    img.src = normalized;
     wrap.classList.remove('hidden');
     clearBtn.classList.remove('hidden');
   } else {
@@ -555,7 +594,7 @@ function handleCoverFileSelect(e) {
   reader.onload = () => {
     const img = new Image();
     img.onload = () => {
-      const maxWidth = 600;
+      const maxWidth = 540;
       const scale = Math.min(1, maxWidth / img.width);
       const w = Math.round(img.width * scale);
       const h = Math.round(img.height * scale);
@@ -578,7 +617,7 @@ function handleCoverFileSelect(e) {
   reader.readAsDataURL(file);
 }
 
-/* ==================== 8. ПАНЕЛЬ АДМИНИСТРАТОРА (@aennaea) ==================== */
+/* ==================== 9. ПАНЕЛЬ АДМИНИСТРАТОРА (@aennaea) ==================== */
 function updateAdminBadge() {
   const waitingCount = state.orders.filter((o) => o.status !== 'sent').length;
   const badge = document.getElementById('admin-nav-badge');
@@ -669,8 +708,8 @@ function renderAdmin() {
             </span>
           </div>
           <div class="admin-item-btns">
-            <button class="btn-ghost-sm" onclick="startEditBook('${b.id}')">Изм.</button>
-            <button class="btn-danger-sm" onclick="deleteBook('${b.id}')">✕</button>
+            <button class="btn-ghost-sm" onclick="startEditBook('${escapeHtml(b.id)}')">Изм.</button>
+            <button class="btn-danger-sm" onclick="deleteBook('${escapeHtml(b.id)}')">✕</button>
           </div>
         </div>`;
     })
@@ -856,6 +895,8 @@ async function handleSaveBook(e) {
     } else {
       showToast(res.error || 'Ошибка сохранения');
     }
+  } catch (_) {
+    showToast('Ошибка сети при сохранении книги');
   } finally {
     btn.disabled = false;
     btn.textContent = 'Сохранить книгу';
@@ -948,7 +989,8 @@ function escapeHtml(s) {
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
 function pluralizeBooks(n) {
@@ -961,11 +1003,6 @@ function pluralizeBooks(n) {
 
 function bindEvents() {
   document.querySelectorAll('.nav-item').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
-
-  on('search-input', 'input', (e) => {
-    state.search = e.target.value;
-    renderCatalog();
-  });
 
   document.querySelectorAll('.filter-chip').forEach((c) => {
     c.addEventListener('click', () => {
@@ -1023,6 +1060,7 @@ function bindEvents() {
   setInterval(() => {
     document.querySelectorAll('[data-release]').forEach((el) => {
       const ts = Number(el.dataset.release);
+      if (!ts) return;
       if (el.dataset.mode === 'card') {
         el.innerHTML = renderCardCountdownInner(ts);
       } else {
@@ -1034,7 +1072,7 @@ function bindEvents() {
 
 (async function bootstrap() {
   initTelegram();
-  renderRoleVisibility(); // Сразу открываем админку для @aennaea до любых других действий
+  renderRoleVisibility();
   bindEvents();
 
   const noteEl = document.getElementById('new-note');
