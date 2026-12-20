@@ -1,444 +1,378 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>WOMBOOKS</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Velvet Pages — Ранний доступ</title>
 
-    <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Involve:wght@400;500;600;700&family=Playfair+Display+SC:wght@400;700&display=swap" rel="stylesheet">
+  <!-- Обязательный SDK Telegram Mini App (подключать строго до app.js) -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
-    <link rel="stylesheet" href="style.css?ver=89">
+  <!-- Шрифт Inter как на референсе -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
-    <div id="toast" class="toast"></div>
+  <!-- Фоновое мягкое свечение -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
 
-    <header class="top-header">
-        <div class="header-center-controls" id="header-center-controls" style="display: none;">
-            <button type="button" class="header-action-icon" id="header-theme-btn" onclick="toggleTheme()" aria-label="Сменить тему"></button>
-            <button type="button" class="header-action-icon" id="header-logout-btn" onclick="logoutAccount()" aria-label="Выйти из профиля">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
-            </button>
+  <div id="app" class="app-shell">
+    <!-- ==================== 1. КАТАЛОГ (РАННИЙ ДОСТУП) ==================== -->
+    <main id="view-catalog" class="view active">
+      <header class="hero-header">
+        <div class="hero-top-row">
+          <span class="brand-pill">Velvet Pages</span>
+          <span class="live-pill"><span class="live-dot"></span>Ранний доступ −10 дней</span>
         </div>
+        <h1 class="hero-title">Истории, которые<br>читают первыми.</h1>
+        <p id="hero-greeting" class="hero-subtitle">Загружаем библиотеку...</p>
+
+        <!-- Поиск -->
+        <div class="search-box glass-pill">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="M20 20l-3.5-3.5"></path>
+          </svg>
+          <input id="search-input" type="search" placeholder="Найти книгу, автора или троп..." autocomplete="off" />
+        </div>
+
+        <!-- Фильтры -->
+        <div id="filter-pills" class="filter-row">
+          <button class="filter-chip active" data-filter="all">Все книги</button>
+          <button class="filter-chip" data-filter="early">В раннем доступе</button>
+          <button class="filter-chip" data-filter="owned">Купленные</button>
+          <button class="filter-chip" data-filter="free">Открытые</button>
+        </div>
+      </header>
+
+      <section class="catalog-section">
+        <div class="section-head">
+          <h2>Витрина переводов</h2>
+          <span id="hero-count" class="muted-label">0 книг</span>
+        </div>
+        <div id="catalog-grid" class="book-grid"></div>
+      </section>
+    </main>
+
+    <!-- ==================== 2. МОЯ БИБЛИОТЕКА ==================== -->
+    <main id="view-library" class="view">
+      <header class="page-header">
+        <h1>Моя полка</h1>
+        <p class="muted-label">Книги с открытым доступом и закладки</p>
+      </header>
+
+      <div id="library-list" class="library-list"></div>
+      <div id="library-empty" class="empty-card glass-card hidden">
+        <div class="empty-emoji">📖</div>
+        <h3>Полка пока пуста</h3>
+        <p>Здесь появятся книги, к которым вы открыли ранний доступ.</p>
+        <button class="btn-dark" onclick="switchTab('catalog')">Перейти в каталог</button>
+      </div>
+    </main>
+
+    <!-- ==================== 3. ПРОФИЛЬ ==================== -->
+    <main id="view-profile" class="view">
+      <header class="page-header">
+        <h1>Профиль</h1>
+        <p class="muted-label">Ваш аккаунт Telegram</p>
+      </header>
+
+      <section class="profile-card glass-card">
+        <div id="profile-avatar" class="avatar-circle">VP</div>
+        <div class="profile-info">
+          <div class="profile-name-row">
+            <h2 id="profile-name">Читатель</h2>
+            <span id="profile-role-badge" class="role-badge">Читатель</span>
+          </div>
+          <p id="profile-username" class="muted-label">@guest</p>
+          <p id="profile-id" class="id-label">Telegram ID: —</p>
+        </div>
+      </section>
+
+      <section class="stats-mini-grid">
+        <div class="glass-card stat-box">
+          <span class="stat-label">Открыто книг</span>
+          <strong id="profile-books-count" class="stat-value">0</strong>
+        </div>
+        <div class="glass-card stat-box">
+          <span class="stat-label">Фора релиза</span>
+          <strong class="stat-value">10 дней</strong>
+        </div>
+      </section>
+
+      <section class="glass-card info-block">
+        <h3>Как работает ранний доступ?</h3>
+        <ul class="clean-list">
+          <li>Оплата проходит через официальную форму <strong>Prodamus</strong> (СБП, карты РФ и мира).</li>
+          <li>Доступ привязывается к вашему Telegram-аккаунту.</li>
+          <li>Через 10 дней после старта раннего доступа книга выходит в общий канал бесплатно.</li>
+        </ul>
+      </section>
+
+      <!-- Кнопка быстрого перехода в админку (рендерится только для @aennaea) -->
+      <button id="profile-admin-shortcut" class="btn-bordeaux full-width hidden" onclick="switchTab('admin')">
+        Открыть панель администратора
+      </button>
+    </main>
+
+    <!-- ==================== 4. ПАНЕЛЬ АДМИНИСТРАТОРА (ТОЛЬКО @aennaea) ==================== -->
+    <main id="view-admin" class="view">
+      <header class="page-header">
+        <div class="admin-badge-row">
+          <h1>Панель админа</h1>
+          <span class="role-badge admin">@aennaea</span>
+        </div>
+        <p class="muted-label">Управление книгами, доступами и Prodamus</p>
+      </header>
+
+      <!-- KPI -->
+      <section class="kpi-grid">
+        <div class="glass-card kpi-card">
+          <span class="stat-label">Выручка</span>
+          <strong id="kpi-revenue" class="kpi-val">0 ₽</strong>
+        </div>
+        <div class="glass-card kpi-card">
+          <span class="stat-label">Покупок</span>
+          <strong id="kpi-orders" class="kpi-val">0</strong>
+        </div>
+        <div class="glass-card kpi-card">
+          <span class="stat-label">Книг</span>
+          <strong id="kpi-books" class="kpi-val">0</strong>
+        </div>
+      </section>
+
+      <!-- Настройки Prodamus -->
+      <section class="glass-card admin-section">
+        <h3>Настройки Prodamus</h3>
+        <div class="form-group">
+          <label for="prodamus-url-input">Платежная ссылка Prodamus</label>
+          <input id="prodamus-url-input" type="url" placeholder="https://yourname.payform.ru/" />
+        </div>
+        <label class="toggle-row">
+          <span>Демо-режим оплаты (без перехода на сайт)</span>
+          <input id="prodamus-demo-toggle" type="checkbox" checked />
+        </label>
+        <button id="save-settings-btn" class="btn-dark full-width">Сохранить настройки</button>
+      </section>
+
+      <!-- Добавление книги -->
+      <section class="glass-card admin-section">
+        <h3>Добавить книгу в ранний доступ</h3>
+        <form id="admin-add-form" class="admin-form">
+          <div class="form-group">
+            <label for="new-title">Название книги</label>
+            <input id="new-title" type="text" required placeholder="Например: Тёмные узы" />
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="new-author">Автор</label>
+              <input id="new-author" type="text" required placeholder="Л. Харрис" />
+            </div>
+            <div class="form-group">
+              <label for="new-price">Цена (₽)</label>
+              <input id="new-price" type="number" min="0" value="290" required />
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="new-days">Дней до релиза</label>
+              <input id="new-days" type="number" min="0" max="60" value="10" required />
+            </div>
+            <div class="form-group">
+              <label for="new-genre">Тропы / Жанр</label>
+              <input id="new-genre" type="text" placeholder="Дарк романс, 18+" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="new-cover">URL обложки (необязательно)</label>
+            <input id="new-cover" type="url" placeholder="https://..." />
+          </div>
+          <div class="form-group">
+            <label for="new-blurb">Аннотация</label>
+            <textarea id="new-blurb" rows="3" placeholder="Короткое описание сюжета..."></textarea>
+          </div>
+          <div class="form-group">
+            <label for="new-chapter">Текст 1-й главы (для читалки)</label>
+            <textarea id="new-chapter" rows="4" placeholder="Вставьте фрагмент перевода..."></textarea>
+          </div>
+          <button type="submit" class="btn-bordeaux full-width">Опубликовать книгу</button>
+        </form>
+      </section>
+
+      <!-- Ручная выдача доступа -->
+      <section class="glass-card admin-section">
+        <h3>Выдать доступ вручную</h3>
+        <p class="muted-label small-gap">Если читатель оплатил переводом или нужен тест-доступ.</p>
+        <div class="form-group">
+          <label for="grant-username">Ник читателя в Telegram</label>
+          <input id="grant-username" type="text" placeholder="@username" />
+        </div>
+        <div class="form-group">
+          <label for="grant-book-select">Выберите книгу</label>
+          <select id="grant-book-select"></select>
+        </div>
+        <button id="grant-btn" class="btn-dark full-width">Выдать доступ</button>
+      </section>
+
+      <!-- Список книг -->
+      <section class="glass-card admin-section">
+        <div class="section-head-inline">
+          <h3>Каталог книг</h3>
+          <div class="btn-group-sm">
+            <button id="copy-json-btn" class="btn-ghost-sm">Копировать JSON</button>
+            <button id="export-json-btn" class="btn-ghost-sm">Скачать books.json</button>
+          </div>
+        </div>
+        <div id="admin-books-list" class="admin-list"></div>
+      </section>
+
+      <!-- Последние заказы -->
+      <section class="glass-card admin-section">
+        <h3>История покупок и выдач</h3>
+        <div id="admin-orders-list" class="admin-list"></div>
+      </section>
+    </main>
+
+    <!-- ==================== НИЖНЯЯ НАВИГАЦИЯ ==================== -->
+    <nav id="bottom-nav" class="bottom-nav glass-pill">
+      <button class="nav-item active" data-tab="catalog">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 10.5L12 3l9 7.5"></path>
+          <path d="M5 9.5V20h14V9.5"></path>
+        </svg>
+        <span>Витрина</span>
+      </button>
+
+      <button class="nav-item" data-tab="library">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+        </svg>
+        <span>Полка</span>
+      </button>
+
+      <button class="nav-item" data-tab="profile">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="8" r="4"></circle>
+          <path d="M4 20c1.8-4 5-6 8-6s6.2 2 8 6"></path>
+        </svg>
+        <span>Профиль</span>
+      </button>
+
+      <!-- Кнопка админки скрыта в DOM и разблокируется только для @aennaea -->
+      <button id="nav-admin-btn" class="nav-item hidden" data-tab="admin">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2l3 6 6 .8-4.5 4.2 1.1 6-5.6-3-5.6 3 1.1-6L3 8.8 9 8l3-6z"></path>
+        </svg>
+        <span>Админ</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== КАРТОЧКА КНИГИ (BOTTOM SHEET) ==================== -->
+  <div id="book-modal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div id="book-modal-backdrop" class="modal-backdrop"></div>
+    <div class="sheet-container">
+      <div class="sheet-handle"></div>
+      <button class="sheet-close-btn" onclick="closeBookModal()" aria-label="Закрыть">✕</button>
+      <div id="book-modal-content" class="sheet-scroll"></div>
+    </div>
+  </div>
+
+  <!-- ==================== ОПЛАТА ЧЕРЕЗ PRODAMUS ==================== -->
+  <div id="checkout-modal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" onclick="closeCheckoutModal()"></div>
+    <div class="sheet-container sheet-compact">
+      <div class="sheet-handle"></div>
+      <button class="sheet-close-btn" onclick="closeCheckoutModal()" aria-label="Закрыть">✕</button>
+
+      <div class="checkout-body">
+        <div class="checkout-head">
+          <span class="prodamus-badge">Prodamus • Безопасная оплата</span>
+          <span id="checkout-demo-badge" class="demo-tag">Демо-режим</span>
+        </div>
+
+        <h2 id="checkout-book-title">Название книги</h2>
+        <p class="muted-label">Мгновенный доступ в приложении + привязка к вашему Telegram.</p>
+
+        <div class="promo-row">
+          <input id="promo-input" type="text" placeholder="Промокод (например: EARLY10)" />
+          <button id="apply-promo-btn" class="btn-ghost-sm">Применить</button>
+        </div>
+        <p id="promo-msg" class="promo-msg"></p>
+
+        <div class="price-summary glass-card">
+          <div class="price-line">
+            <span>Ранний доступ (−10 дней)</span>
+            <span id="checkout-price">290 ₽</span>
+          </div>
+          <div class="price-line total">
+            <span>К оплате</span>
+            <strong id="checkout-final-price">290 ₽</strong>
+          </div>
+        </div>
+
+        <button id="pay-prodamus-btn" class="btn-bordeaux full-width">
+          Оплатить через Prodamus
+        </button>
+        <p class="checkout-footnote">
+          Поддерживаются СБП, МИР, Visa/Mastercard и зарубежные карты.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ВСТРОЕННАЯ ЧИТАЛКА ==================== -->
+  <div id="reader-view" class="reader-overlay theme-soft hidden">
+    <header class="reader-topbar">
+      <button class="icon-btn" onclick="closeReader()" aria-label="Назад">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M15 18l-6-6 6-6"></path>
+        </svg>
+      </button>
+
+      <div class="reader-titles">
+        <strong id="reader-book-title">Книга</strong>
+        <span id="reader-chapter-title">Глава 1</span>
+      </div>
+
+      <div class="reader-controls-inline">
+        <button id="font-dec-btn" class="mini-pill-btn">A−</button>
+        <button id="font-inc-btn" class="mini-pill-btn">A+</button>
+      </div>
     </header>
 
-    <div id="app">
-        <!-- ЭКРАН ВХОДА ПО ИНДИВИДУАЛЬНОМУ ПАРОЛЮ / WMADMIN -->
-        <section id="auth-gate" class="auth-wrapper">
-            <div class="access-card">
-                <div id="gate-hero-block" class="gate-hero-block">
-                    <img id="gate-hero-image" class="gate-hero-image" alt="WOMBOOKS" style="display: none;">
-                    <h1 id="gate-title" class="gate-title">WOMBOOKS</h1>
-                    <p id="gate-subtitle" class="gate-subtitle">Закрытая библиотека переводов и новинок</p>
-                </div>
-
-                <form id="auth-form" class="gate-form" novalidate>
-                    <input
-                        type="password"
-                        id="auth-password-input"
-                        class="text-input"
-                        placeholder="Индивидуальный пароль"
-                        autocomplete="off"
-                        required
-                    >
-                    <p id="auth-error" class="error-message" style="display: none;"></p>
-                    <button type="submit" id="auth-submit-btn" class="primary-btn">Войти</button>
-                </form>
-            </div>
-            <p id="gate-footer-note" class="gate-footer-note">Ключ доступа выдается администратором канала.</p>
-        </section>
-
-        <!-- ОСНОВНОЕ ПРИЛОЖЕНИЕ (БИБЛИОТЕКА) -->
-        <div id="main-library" style="display: none;">
-            <!-- СТРАНИЦА: ГЛАВНАЯ -->
-            <div id="page-home">
-                <div class="disclaimer-container" id="disclaimer-box">
-                    <div class="disclaimer-icon">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
-                    </div>
-                    <div class="disclaimer-text" id="disclaimer-text-content"></div>
-                </div>
-
-                <div class="search-container">
-                    <input type="text" class="search-input" id="main-search-input" placeholder="Найти книгу или автора">
-                    <span class="search-clear" id="search-clear-btn" style="display: none;">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-                    </span>
-                    <span class="search-icon">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                    </span>
-                </div>
-
-                <div id="home-catalog-sections" class="home-sections-stack"></div>
-
-                <div class="books-grid-3" id="search-grid" style="display: none;"></div>
-            </div>
-
-            <!-- СТРАНИЦА: ВСЕ КНИГИ -->
-            <div id="page-all" style="display: none;">
-                <div class="category-filters-container">
-                    <div class="category-filters-row" style="justify-content: center;">
-                        <button type="button" class="pill-btn active-filter" id="filter-authors">Авторы</button>
-                        <button type="button" class="pill-btn" id="filter-standalones">Одиночные</button>
-                    </div>
-                </div>
-
-                <div class="authors-list-container" id="authors-container"></div>
-                <div class="books-grid-3" id="standalones-container" style="display: none;"></div>
-            </div>
-
-            <!-- СТРАНИЦА: ДЕТАЛИ КНИГИ -->
-            <div id="page-book-details" style="display: none;">
-                <div class="details-top-bar">
-                    <button type="button" class="back-btn" id="details-back-btn" onclick="closeBook()">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
-                        <span id="details-back-label">Назад</span>
-                    </button>
-                    <div class="top-bar-actions">
-                        <button type="button" class="action-btn" id="details-share-btn" onclick="shareBook()">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
-                        </button>
-                    </div>
-                </div>
-
-                <div class="details-content">
-                    <div class="details-hero-row">
-                        <div class="details-cover-wrapper">
-                            <img src="" alt="" class="details-cover" id="details-cover">
-                        </div>
-                        <div class="details-hero-meta">
-                            <div class="details-series-wrapper" id="details-series-container"></div>
-                            <h2 class="details-title" id="details-title">Название</h2>
-                            <p class="details-author" id="details-author">Автор</p>
-                        </div>
-                    </div>
-
-                    <div id="details-dynamic-sections" class="details-dynamic-stack"></div>
-
-                    <div class="details-download-area">
-                        <button type="button" class="download-btn large-download-btn" id="details-download" onclick="downloadBook()">Скачать</button>
-                    </div>
-
-                    <p id="details-translation-note" class="translation-note" style="display: none;">
-                        Книга находится в переводе и пока недоступна для скачивания.
-                    </p>
-                </div>
-            </div>
-
-            <!-- ОСТРОВОК НАВИГАЦИИ -->
-            <nav class="floating-nav" id="bottom-nav">
-                <div class="nav-item active-pill" id="nav-home">
-                    <div class="nav-icon">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
-                    </div>
-                    <span class="nav-text" id="nav-home-label">Главная</span>
-                </div>
-                <div class="nav-item" id="nav-all">
-                    <div class="nav-icon">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>
-                    </div>
-                    <span class="nav-text" id="nav-all-label">Все</span>
-                </div>
-            </nav>
-        </div>
-
-        <!-- ПАНЕЛЬ АДМИНИСТРАТОРА (ВХОД ПО WMADMIN) -->
-        <section id="admin-panel" class="admin-panel" style="display: none;">
-            <div class="admin-top-bar">
-                <h2 class="admin-heading">Панель администратора</h2>
-                <button type="button" id="exit-admin-btn" class="secondary-btn">Выйти</button>
-            </div>
-
-            <div class="admin-tabs-row">
-                <button type="button" id="admin-tab-books" class="pill-btn active-filter">Книги</button>
-                <button type="button" id="admin-tab-appearance" class="pill-btn">Оформление и тексты</button>
-                <button type="button" id="open-fullscreen-preview-btn" class="secondary-btn">Открыть предпросмотр</button>
-            </div>
-
-            <!-- ВКЛАДКА: КНИГИ -->
-            <div id="admin-books-tab-content" class="admin-tab-content">
-                <div class="admin-card">
-                    <div id="admin-edit-banner" class="edit-mode-banner" style="display: none;">
-                        <span id="admin-edit-banner-text" class="edit-mode-text"></span>
-                        <button type="button" id="cancel-edit-btn" class="secondary-btn mini-btn">Отменить</button>
-                    </div>
-
-                    <form id="admin-book-form" class="admin-form" novalidate>
-                        <div class="field-group">
-                            <label class="field-label" for="admin-book-status">Раздел книги</label>
-                            <select id="admin-book-status" class="text-input select-input">
-                                <option value="published">В доступе (библиотека и новинки)</option>
-                                <option value="upcoming">Скоро появится (в переводе)</option>
-                            </select>
-                        </div>
-
-                        <div class="field-group">
-                            <label class="field-label" for="admin-cover-input">Обложка книги (необязательно)</label>
-                            <input type="file" id="admin-cover-input" class="file-input" accept="image/*">
-                            <img id="admin-cover-preview" class="admin-cover-preview" alt="Обложка" style="display: none;">
-                        </div>
-
-                        <div class="field-group">
-                            <label class="field-label" for="admin-title-input">Название (если пусто — будет «—»)</label>
-                            <input type="text" id="admin-title-input" class="text-input" placeholder="Название книги">
-                        </div>
-
-                        <div class="field-group">
-                            <label class="field-label" for="admin-author-input">Автор (если пусто — будет «—»)</label>
-                            <input type="text" id="admin-author-input" class="text-input" placeholder="Автор">
-                        </div>
-
-                        <div class="field-group">
-                            <label class="field-label" for="admin-series-mode">Серия или одиночная</label>
-                            <select id="admin-series-mode" class="text-input select-input">
-                                <option value="standalone">Одиночная книга</option>
-                                <option value="series">Входит в серию</option>
-                            </select>
-                        </div>
-
-                        <div id="admin-series-fields" class="series-extra-row" style="display: none;">
-                            <input type="text" id="admin-series-name-input" class="text-input" placeholder="Название серии">
-                            <input type="text" id="admin-series-num-input" class="text-input" placeholder="Номер в серии (например, 1)">
-                        </div>
-
-                        <div class="field-group">
-                            <label class="field-label" for="admin-gallery-input">Галерея (арты/картинки, необязательно)</label>
-                            <input type="file" id="admin-gallery-input" class="file-input" accept="image/*" multiple>
-                            <div id="admin-gallery-preview" class="admin-gallery-preview-grid"></div>
-                        </div>
-
-                        <div class="field-group">
-                            <label class="field-label" for="admin-tropes-input">Тропы (через запятую)</label>
-                            <input type="text" id="admin-tropes-input" class="text-input" placeholder="Например: мафия, брак по договоренности">
-                        </div>
-
-                        <div class="field-group">
-                            <label class="field-label" for="admin-warnings-input">Предупреждения (через запятую)</label>
-                            <input type="text" id="admin-warnings-input" class="text-input" placeholder="Например: 18+, насилие">
-                        </div>
-
-                        <div class="field-group">
-                            <label class="field-label" for="admin-annotation-input">Аннотация</label>
-                            <textarea
-                                id="admin-annotation-input"
-                                class="text-input admin-textarea"
-                                placeholder="Аннотация с сохранением абзацев..."
-                                rows="4"
-                            ></textarea>
-                        </div>
-
-                        <div class="field-group">
-                            <label class="field-label" for="admin-book-file-input">Файл книги (необязательно)</label>
-                            <input type="file" id="admin-book-file-input" class="file-input" accept=".epub,.fb2,.pdf,.txt,.doc,.docx">
-                            <p id="admin-book-file-name" class="file-meta-hint"></p>
-                        </div>
-
-                        <p id="admin-form-status" class="form-status" style="display: none;"></p>
-                        <button type="submit" id="admin-save-book-btn" class="primary-btn">Добавить книгу</button>
-                    </form>
-                </div>
-
-                <div class="admin-card">
-                    <h3 class="admin-sub-heading">Книги в приложении (<span id="admin-books-count">0</span>)</h3>
-                    <div id="admin-books-list" class="admin-books-list"></div>
-                </div>
-            </div>
-
-            <!-- ВКЛАДКА: ОФОРМЛЕНИЕ И ТЕКСТЫ ВСЕГО ПРИЛОЖЕНИЯ -->
-            <div id="admin-appearance-tab-content" class="admin-tab-content" style="display: none;">
-                <div class="admin-card">
-                    <form id="admin-appearance-form" class="admin-form" novalidate>
-                        <h3 class="admin-sub-heading">Экран входа</h3>
-                        <div class="field-group">
-                            <label class="field-label" for="cfg-gate-image-file">Картинка на входе (файл)</label>
-                            <input type="file" id="cfg-gate-image-file" class="file-input" accept="image/*">
-                        </div>
-
-                        <div class="field-group">
-                            <label class="field-label" for="cfg-gate-image-url">Или ссылка на картинку входа</label>
-                            <input type="text" id="cfg-gate-image-url" class="text-input" placeholder="https://...">
-                            <div class="admin-inline-actions">
-                                <img id="cfg-gate-image-preview" class="admin-cover-preview" alt="Превью входа" style="display: none;">
-                                <button type="button" id="cfg-clear-gate-image-btn" class="secondary-btn mini-btn">Убрать картинку</button>
-                            </div>
-                        </div>
-
-                        <div class="field-group">
-                            <label class="field-label" for="cfg-gate-title">Заголовок входа</label>
-                            <input type="text" id="cfg-gate-title" class="text-input">
-                        </div>
-
-                        <div class="field-group">
-                            <label class="field-label" for="cfg-gate-subtitle">Подтекст входа</label>
-                            <textarea id="cfg-gate-subtitle" class="text-input admin-textarea" rows="2"></textarea>
-                        </div>
-
-                        <div class="field-group">
-                            <label class="field-label" for="cfg-gate-placeholder">Подсказка поля пароля</label>
-                            <input type="text" id="cfg-gate-placeholder" class="text-input">
-                        </div>
-
-                        <div class="field-group">
-                            <label class="field-label" for="cfg-gate-login-btn">Текст кнопки входа</label>
-                            <input type="text" id="cfg-gate-login-btn" class="text-input">
-                        </div>
-
-                        <div class="field-group">
-                            <label class="field-label" for="cfg-gate-footer">Подпись под плашкой входа</label>
-                            <input type="text" id="cfg-gate-footer" class="text-input">
-                        </div>
-
-                        <h3 class="admin-sub-heading" style="margin-top: 8px;">Главная, «Все» и навигация</h3>
-                        <div class="field-group">
-                            <label class="field-label" for="cfg-search-placeholder">Подсказка поиска</label>
-                            <input type="text" id="cfg-search-placeholder" class="text-input">
-                        </div>
-
-                        <div class="field-group">
-                            <label class="field-label" for="cfg-recent-title">Заголовок «Недавно добавленное»</label>
-                            <input type="text" id="cfg-recent-title" class="text-input">
-                        </div>
-
-                        <div class="field-group">
-                            <label class="field-label" for="cfg-upcoming-title">Заголовок «Скоро появится»</label>
-                            <input type="text" id="cfg-upcoming-title" class="text-input">
-                        </div>
-
-                        <div class="field-group">
-                            <label class="field-label" for="cfg-disclaimer-text">Текст дисклеймера</label>
-                            <textarea id="cfg-disclaimer-text" class="text-input admin-textarea" rows="3"></textarea>
-                        </div>
-
-                        <div class="field-group">
-                            <label class="field-label" for="cfg-filter-authors-label">Плашка «Авторы»</label>
-                            <input type="text" id="cfg-filter-authors-label" class="text-input">
-                        </div>
-
-                        <div class="field-group">
-                            <label class="field-label" for="cfg-filter-standalones-label">Плашка «Одиночные»</label>
-                            <input type="text" id="cfg-filter-standalones-label" class="text-input">
-                        </div>
-
-                        <div class="field-group">
-                            <label class="field-label" for="cfg-back-btn-label">Кнопка «Назад» в книге</label>
-                            <input type="text" id="cfg-back-btn-label" class="text-input">
-                        </div>
-
-                        <div class="field-group">
-                            <label class="field-label" for="cfg-download-btn-label">Кнопка «Скачать» в книге</label>
-                            <input type="text" id="cfg-download-btn-label" class="text-input">
-                        </div>
-
-                        <div class="field-group">
-                            <label class="field-label" for="cfg-translation-note">Текст при книге в переводе</label>
-                            <input type="text" id="cfg-translation-note" class="text-input">
-                        </div>
-
-                        <div class="field-group">
-                            <label class="field-label" for="cfg-nav-home-label">Меню: Главная</label>
-                            <input type="text" id="cfg-nav-home-label" class="text-input">
-                        </div>
-
-                        <div class="field-group">
-                            <label class="field-label" for="cfg-nav-all-label">Меню: Все</label>
-                            <input type="text" id="cfg-nav-all-label" class="text-input">
-                        </div>
-
-                        <h3 class="admin-sub-heading" style="margin-top: 8px;">Интервалы (между карточками, плашками, строками)</h3>
-                        <div class="typo-fields-row">
-                            <div class="field-group">
-                                <label class="field-label" for="cfg-line-height">Межстрочный текст</label>
-                                <input type="number" step="0.05" min="1" max="2.5" id="cfg-line-height" class="text-input" value="1.35">
-                            </div>
-                            <div class="field-group">
-                                <label class="field-label" for="cfg-grid-gap">Шаг между карточками (px)</label>
-                                <input type="number" min="2" max="32" id="cfg-grid-gap" class="text-input" value="8">
-                            </div>
-                            <div class="field-group">
-                                <label class="field-label" for="cfg-section-gap">Шаг между плашками (px)</label>
-                                <input type="number" min="4" max="48" id="cfg-section-gap" class="text-input" value="20">
-                            </div>
-                        </div>
-
-                        <h3 class="admin-sub-heading" style="margin-top: 8px;">Типографика всего текста (размер, жирность, выравнивание)</h3>
-                        <div id="admin-typo-controls" class="typo-controls-grid"></div>
-
-                        <h3 class="admin-sub-heading" style="margin-top: 8px;">Перемещение блоков</h3>
-                        <div class="field-group">
-                            <label class="field-label">Порядок разделов на главной</label>
-                            <div id="admin-home-order-list" class="order-controls-list"></div>
-                        </div>
-
-                        <div class="field-group">
-                            <label class="field-label">Порядок разделов внутри книги</label>
-                            <div id="admin-details-order-list" class="order-controls-list"></div>
-                        </div>
-
-                        <h3 class="admin-sub-heading" style="margin-top: 8px;">Цвета и скругления</h3>
-                        <div class="field-group">
-                            <label class="field-label" for="cfg-accent-color">Акцентный цвет (HEX)</label>
-                            <div class="color-picker-row">
-                                <input type="color" id="cfg-accent-color" class="color-swatch-input" value="#D673AB">
-                                <input type="text" id="cfg-accent-hex" class="text-input" value="#D673AB" maxlength="7">
-                            </div>
-                        </div>
-
-                        <div class="field-group">
-                            <label class="field-label" for="cfg-card-bg">Цвет плашек и карточек (HEX)</label>
-                            <div class="color-picker-row">
-                                <input type="color" id="cfg-card-bg" class="color-swatch-input" value="#FFFFFF">
-                                <input type="text" id="cfg-card-bg-hex" class="text-input" value="#FFFFFF" maxlength="7">
-                            </div>
-                        </div>
-
-                        <div class="field-group">
-                            <label class="field-label" for="cfg-border-color">Цвет обводки плашек (HEX)</label>
-                            <div class="color-picker-row">
-                                <input type="color" id="cfg-border-color" class="color-swatch-input" value="#F0F0F0">
-                                <input type="text" id="cfg-border-hex" class="text-input" value="#F0F0F0" maxlength="7">
-                            </div>
-                        </div>
-
-                        <div class="field-group">
-                            <label class="field-label" for="cfg-card-radius">Скругление карточек и плашек (px)</label>
-                            <input type="number" id="cfg-card-radius" class="text-input" min="4" max="28" value="16">
-                        </div>
-
-                        <div class="field-group">
-                            <label class="field-label" for="cfg-btn-radius">Скругление кнопок (px)</label>
-                            <input type="number" id="cfg-btn-radius" class="text-input" min="4" max="32" value="24">
-                        </div>
-
-                        <p id="admin-appearance-status" class="form-status" style="display: none;"></p>
-                        <div class="admin-inline-actions">
-                            <button type="submit" class="primary-btn">Сохранить все настройки</button>
-                            <button type="button" id="reset-appearance-btn" class="secondary-btn">Сбросить</button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </section>
+    <div class="reader-toolbar">
+      <select id="reader-chapters-select" class="chapter-select"></select>
+      <div class="theme-dots">
+        <button class="theme-dot soft active" data-theme="theme-soft" title="Розовый"></button>
+        <button class="theme-dot cream" data-theme="theme-cream" title="Кремовый"></button>
+        <button class="theme-dot dark" data-theme="theme-dark" title="Бордо ночь"></button>
+      </div>
     </div>
 
-    <!-- ПОЛНОЭКРАННЫЙ ПРЕДПРОСМОТР ВСЕХ ЭКРАНОВ -->
-    <div id="fullscreen-preview-overlay" class="fullscreen-preview-overlay" style="display: none;">
-        <div class="fullscreen-preview-topbar">
-            <div class="fullscreen-preview-switcher">
-                <button type="button" id="fs-screen-home" class="pill-btn active-filter mini-btn">Главная</button>
-                <button type="button" id="fs-screen-all" class="pill-btn mini-btn">Все</button>
-                <button type="button" id="fs-screen-details" class="pill-btn mini-btn">Книга</button>
-                <button type="button" id="fs-screen-gate" class="pill-btn mini-btn">Вход</button>
-            </div>
-            <div class="fullscreen-preview-right-actions">
-                <button type="button" id="fs-toggle-theme-btn" class="secondary-btn mini-btn">Тема</button>
-                <button type="button" id="close-fullscreen-preview-btn" class="secondary-btn mini-btn">Закрыть предпросмотр</button>
-            </div>
-        </div>
-        <div id="fullscreen-preview-stage" class="fullscreen-preview-stage"></div>
-    </div>
+    <div class="reader-body-wrap">
+      <!-- Динамический водяной знак для защиты перевода от сливов -->
+      <div id="reader-watermark" class="reader-watermark" aria-hidden="true"></div>
+      <article id="reader-content" class="reader-article"></article>
 
-    <script src="app.js?ver=89"></script>
+      <div class="reader-nav-footer">
+        <button id="reader-prev-btn" class="btn-ghost-sm">← Пред. глава</button>
+        <button id="reader-next-btn" class="btn-dark">След. глава →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Уведомление (Toast) -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="./app.js"></script>
 </body>
 </html>
