@@ -10,7 +10,7 @@ const APP_CONFIG = {
   // Ссылка на вашу платёжную форму Prodamus
   PRODAMUS_URL: 'https://link.payform.ru/?paymentLinkId=1622fba7-bcff-4309-af4e-8b466ee7d3cc',
   // URL развёрнутого Google Apps Script (Web App)
-  API_URL: '',
+  API_URL: 'https://script.google.com/macros/s/AKfycbyxl7PUZ62Axe9UFZFxdem8qtIx-lwZZQl3S4w6r4ypYMMJaq6KZHDuto_hRGx4aQogJw/exec',
 };
 
 const DEFAULT_BOOK_NOTE =
