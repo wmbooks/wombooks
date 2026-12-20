@@ -1,1907 +1,1007 @@
-document.addEventListener('DOMContentLoaded', () => {
-    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-    if (tg) {
-        try {
-            tg.expand();
-            if (tg.requestFullscreen) {
-                tg.requestFullscreen();
-            }
-        } catch (e) {}
-    }
-
-    const ACCESS_SESSION_KEY = 'wombooks_access_session_v1';
-    const BOOKS_STORE_KEY = 'wombooks_catalog_books_v1';
-    const APPEARANCE_STORE_KEY = 'wombooks_appearance_settings_v1';
-
-    const READER_PASSWORD = 'wmbooks';
-    const ADMIN_PASSWORD = 'wmadmin';
-    const CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQofE7L59iFriQgwIJ-P0MclqfZ2QhBHR-zbk6FgaaZ7VSJ_dmtv823zjZkXBRWDodnCJ11B_Pa1oPc/pub?output=csv';
-
-    const TYPO_TARGETS = [
-        { id: 'gateTitle', label: 'Заголовок входа', fsVar: '--fs-gate-title', fwVar: '--fw-gate-title', taVar: '--ta-gate-title', defaultFs: 24, defaultFw: '400', defaultTa: 'center' },
-        { id: 'gateSubtitle', label: 'Подтекст входа', fsVar: '--fs-gate-subtitle', fwVar: '--fw-gate-subtitle', taVar: '--ta-gate-subtitle', defaultFs: 13, defaultFw: '400', defaultTa: 'center' },
-        { id: 'sectionTitle', label: 'Заголовки блоков главной', fsVar: '--fs-section-title', fwVar: '--fw-section-title', taVar: '--ta-section-title', defaultFs: 16, defaultFw: '400', defaultTa: 'left' },
-        { id: 'disclaimer', label: 'Текст дисклеймера', fsVar: '--fs-disclaimer', fwVar: '--fw-disclaimer', taVar: '--ta-disclaimer', defaultFs: 11, defaultFw: '400', defaultTa: 'justify' },
-        { id: 'bookSeries', label: 'Серия в карточке книги', fsVar: '--fs-book-series', fwVar: '--fw-book-series', taVar: '--ta-book-series', defaultFs: 9, defaultFw: '400', defaultTa: 'center' },
-        { id: 'bookTitle', label: 'Название в карточке книги', fsVar: '--fs-book-title', fwVar: '--fw-book-title', taVar: '--ta-book-title', defaultFs: 11, defaultFw: '400', defaultTa: 'center' },
-        { id: 'bookAuthor', label: 'Автор в карточке книги', fsVar: '--fs-book-author', fwVar: '--fw-book-author', taVar: '--ta-book-author', defaultFs: 9, defaultFw: '400', defaultTa: 'center' },
-        { id: 'detailsSeries', label: 'Серия на странице книги', fsVar: '--fs-details-series', fwVar: '--fw-details-series', taVar: '--ta-details-series', defaultFs: 12, defaultFw: '400', defaultTa: 'left' },
-        { id: 'detailsTitle', label: 'Название на странице книги', fsVar: '--fs-details-title', fwVar: '--fw-details-title', taVar: '--ta-details-title', defaultFs: 22, defaultFw: '400', defaultTa: 'left' },
-        { id: 'detailsAuthor', label: 'Автор на странице книги', fsVar: '--fs-details-author', fwVar: '--fw-details-author', taVar: '--ta-details-author', defaultFs: 12, defaultFw: '400', defaultTa: 'left' },
-        { id: 'detailHeading', label: 'Заголовки внутри книги', fsVar: '--fs-detail-heading', fwVar: '--fw-detail-heading', taVar: '--ta-detail-heading', defaultFs: 18, defaultFw: '400', defaultTa: 'center' },
-        { id: 'annotation', label: 'Текст аннотации', fsVar: '--fs-annotation', fwVar: '--fw-annotation', taVar: '--ta-annotation', defaultFs: 12, defaultFw: '400', defaultTa: 'justify' }
-    ];
-
-    const DETAILS_SECTION_LABELS = {
-        gallery: 'Галерея',
-        tropes: 'Тропы',
-        warnings: 'Предупреждения',
-        annotation: 'Аннотация'
-    };
-
-    const arrowRightSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>';
-    const moonSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
-    const sunSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>';
-
-    function buildDefaultTypo() {
-        const obj = {};
-        TYPO_TARGETS.forEach((t) => {
-            obj[t.id] = {
-                fontSize: t.defaultFs,
-                fontWeight: t.defaultFw,
-                textAlign: t.defaultTa
-            };
-        });
-        return obj;
-    }
-
-    const DEFAULT_APPEARANCE = {
-        gateImage: '',
-        gateTitle: 'WOMBOOKS',
-        gateSubtitle: 'Закрытая библиотека переводов и новинок',
-        gatePlaceholder: 'Индивидуальный пароль',
-        gateLoginBtn: 'Войти',
-        gateFooter: 'Ключ доступа выдается администратором канала.',
-        searchPlaceholder: 'Найти книгу или автора',
-        recentTitle: 'Недавно добавленное',
-        upcomingTitle: 'Скоро появится',
-        disclaimerText: 'Данное сообщество, как и все материалы в нем, не преследует за собой коммерческой выгоды.\nЛюбая публикация материалов без ссылки на телеграм-канал переводчика строго запрещена.',
-        filterAuthorsLabel: 'Авторы',
-        filterStandalonesLabel: 'Одиночные',
-        backBtnLabel: 'Назад',
-        downloadBtnLabel: 'Скачать',
-        translationNote: 'Книга находится в переводе и пока недоступна для скачивания.',
-        navHomeLabel: 'Главная',
-        navAllLabel: 'Все',
-        lineHeight: 1.35,
-        gridGap: 8,
-        sectionGap: 20,
-        homeOrder: ['recent', 'upcoming'],
-        detailsOrder: ['gallery', 'tropes', 'warnings', 'annotation'],
-        typo: buildDefaultTypo(),
-        accentColor: '#D673AB',
-        cardBg: '#FFFFFF',
-        borderColor: '#F0F0F0',
-        cardRadius: 16,
-        btnRadius: 24
-    };
-
-    function isValidHexColor(val) {
-        return /^#[0-9A-Fa-f]{6}$/.test(String(val || '').trim());
-    }
-
-    let toastTimeout;
-    window.showToast = function(message) {
-        const toast = document.getElementById('toast');
-        if (!toast) return;
-        toast.innerText = message;
-        toast.classList.add('show');
-        clearTimeout(toastTimeout);
-        toastTimeout = setTimeout(() => {
-            toast.classList.remove('show');
-        }, 2200);
-    };
-
-    function safeStorageSet(key, value) {
-        try {
-            localStorage.setItem(key, value);
-            return true;
-        } catch (err) {
-            showToast('Не хватило памяти устройства для сохранения');
-            return false;
-        }
-    }
-
-    function compressImageFile(file, maxWidth, quality) {
-        return new Promise((resolve) => {
-            const reader = new FileReader();
-            reader.onload = () => {
-                const img = new Image();
-                img.onload = () => {
-                    const scale = img.width > maxWidth ? maxWidth / img.width : 1;
-                    const targetW = Math.max(1, Math.round(img.width * scale));
-                    const targetH = Math.max(1, Math.round(img.height * scale));
-                    const canvas = document.createElement('canvas');
-                    canvas.width = targetW;
-                    canvas.height = targetH;
-                    const ctx = canvas.getContext('2d');
-                    if (ctx) {
-                        ctx.drawImage(img, 0, 0, targetW, targetH);
-                        resolve(canvas.toDataURL('image/jpeg', quality));
-                    } else {
-                        resolve(typeof reader.result === 'string' ? reader.result : '');
-                    }
-                };
-                img.onerror = () => resolve(typeof reader.result === 'string' ? reader.result : '');
-                img.src = typeof reader.result === 'string' ? reader.result : '';
-            };
-            reader.onerror = () => resolve('');
-            reader.readAsDataURL(file);
-        });
-    }
-
-    function loadAppearanceSettings() {
-        try {
-            const raw = localStorage.getItem(APPEARANCE_STORE_KEY);
-            const parsed = raw ? JSON.parse(raw) : {};
-            const homeOrder = Array.isArray(parsed.homeOrder) && parsed.homeOrder.length === 2
-                ? parsed.homeOrder
-                : [...DEFAULT_APPEARANCE.homeOrder];
-            const detailsOrder = Array.isArray(parsed.detailsOrder) && parsed.detailsOrder.length === 4
-                ? parsed.detailsOrder
-                : [...DEFAULT_APPEARANCE.detailsOrder];
-            const mergedTypo = buildDefaultTypo();
-            if (parsed.typo && typeof parsed.typo === 'object') {
-                TYPO_TARGETS.forEach((t) => {
-                    if (parsed.typo[t.id] && typeof parsed.typo[t.id] === 'object') {
-                        mergedTypo[t.id] = {
-                            fontSize: Number(parsed.typo[t.id].fontSize) || t.defaultFs,
-                            fontWeight: String(parsed.typo[t.id].fontWeight || t.defaultFw),
-                            textAlign: String(parsed.typo[t.id].textAlign || t.defaultTa)
-                        };
-                    }
-                });
-            }
-            return {
-                ...DEFAULT_APPEARANCE,
-                ...(parsed && typeof parsed === 'object' ? parsed : {}),
-                lineHeight: Number(parsed.lineHeight) || DEFAULT_APPEARANCE.lineHeight,
-                gridGap: Number(parsed.gridGap) || DEFAULT_APPEARANCE.gridGap,
-                sectionGap: Number(parsed.sectionGap) || DEFAULT_APPEARANCE.sectionGap,
-                homeOrder,
-                detailsOrder,
-                typo: mergedTypo
-            };
-        } catch (e) {
-            return {
-                ...DEFAULT_APPEARANCE,
-                homeOrder: [...DEFAULT_APPEARANCE.homeOrder],
-                detailsOrder: [...DEFAULT_APPEARANCE.detailsOrder],
-                typo: buildDefaultTypo()
-            };
-        }
-    }
-
-    let appearance = loadAppearanceSettings();
-    let allBooks = [];
-    let currentOpenBookId = null;
-    let editingBookId = null;
-    let uploadedCoverDataUrl = '';
-    let uploadedGalleryImages = [];
-    let uploadedBookFileName = '';
-    let catalogLoaded = false;
-    let fsPreviewScreen = 'home';
-
-    const headerCenterControls = document.getElementById('header-center-controls');
-    const headerThemeBtn = document.getElementById('header-theme-btn');
-
-    const gateHeroImage = document.getElementById('gate-hero-image');
-    const gateTitleEl = document.getElementById('gate-title');
-    const gateSubtitleEl = document.getElementById('gate-subtitle');
-    const gateFooterNoteEl = document.getElementById('gate-footer-note');
-    const disclaimerTextContentEl = document.getElementById('disclaimer-text-content');
-    const detailsTranslationNoteEl = document.getElementById('details-translation-note');
-    const detailsBackLabelEl = document.getElementById('details-back-label');
-    const navHomeLabelEl = document.getElementById('nav-home-label');
-    const navAllLabelEl = document.getElementById('nav-all-label');
-
-    const cfgGateImageFile = document.getElementById('cfg-gate-image-file');
-    const cfgGateImageUrl = document.getElementById('cfg-gate-image-url');
-    const cfgGateImagePreview = document.getElementById('cfg-gate-image-preview');
-    const cfgClearGateImageBtn = document.getElementById('cfg-clear-gate-image-btn');
-    const cfgGateTitle = document.getElementById('cfg-gate-title');
-    const cfgGateSubtitle = document.getElementById('cfg-gate-subtitle');
-    const cfgGatePlaceholder = document.getElementById('cfg-gate-placeholder');
-    const cfgGateLoginBtn = document.getElementById('cfg-gate-login-btn');
-    const cfgGateFooter = document.getElementById('cfg-gate-footer');
-    const cfgSearchPlaceholder = document.getElementById('cfg-search-placeholder');
-    const cfgRecentTitle = document.getElementById('cfg-recent-title');
-    const cfgUpcomingTitle = document.getElementById('cfg-upcoming-title');
-    const cfgDisclaimerText = document.getElementById('cfg-disclaimer-text');
-    const cfgFilterAuthorsLabel = document.getElementById('cfg-filter-authors-label');
-    const cfgFilterStandalonesLabel = document.getElementById('cfg-filter-standalones-label');
-    const cfgBackBtnLabel = document.getElementById('cfg-back-btn-label');
-    const cfgDownloadBtnLabel = document.getElementById('cfg-download-btn-label');
-    const cfgTranslationNote = document.getElementById('cfg-translation-note');
-    const cfgNavHomeLabel = document.getElementById('cfg-nav-home-label');
-    const cfgNavAllLabel = document.getElementById('cfg-nav-all-label');
-    const cfgLineHeight = document.getElementById('cfg-line-height');
-    const cfgGridGap = document.getElementById('cfg-grid-gap');
-    const cfgSectionGap = document.getElementById('cfg-section-gap');
-    const adminTypoControls = document.getElementById('admin-typo-controls');
-    const adminHomeOrderList = document.getElementById('admin-home-order-list');
-    const adminDetailsOrderList = document.getElementById('admin-details-order-list');
-
-    const cfgAccentColor = document.getElementById('cfg-accent-color');
-    const cfgAccentHex = document.getElementById('cfg-accent-hex');
-    const cfgCardBg = document.getElementById('cfg-card-bg');
-    const cfgCardBgHex = document.getElementById('cfg-card-bg-hex');
-    const cfgBorderColor = document.getElementById('cfg-border-color');
-    const cfgBorderHex = document.getElementById('cfg-border-hex');
-    const cfgCardRadius = document.getElementById('cfg-card-radius');
-    const cfgBtnRadius = document.getElementById('cfg-btn-radius');
-    const adminAppearanceForm = document.getElementById('admin-appearance-form');
-    const adminAppearanceStatus = document.getElementById('admin-appearance-status');
-    const resetAppearanceBtn = document.getElementById('reset-appearance-btn');
-
-    const openFullscreenPreviewBtn = document.getElementById('open-fullscreen-preview-btn');
-    const fullscreenPreviewOverlay = document.getElementById('fullscreen-preview-overlay');
-    const fullscreenPreviewStage = document.getElementById('fullscreen-preview-stage');
-    const closeFullscreenPreviewBtn = document.getElementById('close-fullscreen-preview-btn');
-    const fsToggleThemeBtn = document.getElementById('fs-toggle-theme-btn');
-    const fsScreenHomeBtn = document.getElementById('fs-screen-home');
-    const fsScreenAllBtn = document.getElementById('fs-screen-all');
-    const fsScreenDetailsBtn = document.getElementById('fs-screen-details');
-    const fsScreenGateBtn = document.getElementById('fs-screen-gate');
-
-    const authGate = document.getElementById('auth-gate');
-    const mainLibrary = document.getElementById('main-library');
-    const adminPanel = document.getElementById('admin-panel');
-    const authForm = document.getElementById('auth-form');
-    const authPasswordInput = document.getElementById('auth-password-input');
-    const authSubmitBtn = document.getElementById('auth-submit-btn');
-    const authError = document.getElementById('auth-error');
-
-    const homeCatalogSections = document.getElementById('home-catalog-sections');
-    const searchGrid = document.getElementById('search-grid');
-    const authorsContainer = document.getElementById('authors-container');
-    const standalonesContainer = document.getElementById('standalones-container');
-    const searchInput = document.getElementById('main-search-input');
-    const searchClearBtn = document.getElementById('search-clear-btn');
-
-    const pageHome = document.getElementById('page-home');
-    const pageAll = document.getElementById('page-all');
-    const pageDetails = document.getElementById('page-book-details');
-    const bottomNav = document.getElementById('bottom-nav');
-
-    const filterAuthors = document.getElementById('filter-authors');
-    const filterStandalones = document.getElementById('filter-standalones');
-    const navHome = document.getElementById('nav-home');
-    const navAll = document.getElementById('nav-all');
-    const detailsDownloadBtn = document.getElementById('details-download');
-
-    const exitAdminBtn = document.getElementById('exit-admin-btn');
-    const adminTabBooks = document.getElementById('admin-tab-books');
-    const adminTabAppearance = document.getElementById('admin-tab-appearance');
-    const adminBooksTabContent = document.getElementById('admin-books-tab-content');
-    const adminAppearanceTabContent = document.getElementById('admin-appearance-tab-content');
-
-    const adminBookForm = document.getElementById('admin-book-form');
-    const adminBookStatus = document.getElementById('admin-book-status');
-    const adminCoverInput = document.getElementById('admin-cover-input');
-    const adminCoverPreview = document.getElementById('admin-cover-preview');
-    const adminTitleInput = document.getElementById('admin-title-input');
-    const adminAuthorInput = document.getElementById('admin-author-input');
-    const adminSeriesMode = document.getElementById('admin-series-mode');
-    const adminSeriesFields = document.getElementById('admin-series-fields');
-    const adminSeriesNameInput = document.getElementById('admin-series-name-input');
-    const adminSeriesNumInput = document.getElementById('admin-series-num-input');
-    const adminGalleryInput = document.getElementById('admin-gallery-input');
-    const adminGalleryPreview = document.getElementById('admin-gallery-preview');
-    const adminTropesInput = document.getElementById('admin-tropes-input');
-    const adminWarningsInput = document.getElementById('admin-warnings-input');
-    const adminAnnotationInput = document.getElementById('admin-annotation-input');
-    const adminBookFileInput = document.getElementById('admin-book-file-input');
-    const adminBookFileName = document.getElementById('admin-book-file-name');
-    const adminFormStatus = document.getElementById('admin-form-status');
-    const adminSaveBookBtn = document.getElementById('admin-save-book-btn');
-    const adminEditBanner = document.getElementById('admin-edit-banner');
-    const adminEditBannerText = document.getElementById('admin-edit-banner-text');
-    const cancelEditBtn = document.getElementById('cancel-edit-btn');
-    const adminBooksCount = document.getElementById('admin-books-count');
-    const adminBooksList = document.getElementById('admin-books-list');
-
-    function applyTypographyVars() {
-        TYPO_TARGETS.forEach((target) => {
-            const cfg = (appearance.typo && appearance.typo[target.id]) || {
-                fontSize: target.defaultFs,
-                fontWeight: target.defaultFw,
-                textAlign: target.defaultTa
-            };
-            const fs = Math.min(40, Math.max(8, Number(cfg.fontSize) || target.defaultFs));
-            const fw = ['400', '500', '600', '700'].includes(String(cfg.fontWeight)) ? String(cfg.fontWeight) : target.defaultFw;
-            const ta = ['left', 'center', 'right', 'justify'].includes(String(cfg.textAlign)) ? String(cfg.textAlign) : target.defaultTa;
-
-            document.documentElement.style.setProperty(target.fsVar, `${fs}px`);
-            document.documentElement.style.setProperty(target.fwVar, fw);
-            document.documentElement.style.setProperty(target.taVar, ta);
-        });
-    }
-
-    function applySpacingVars() {
-        const lh = Math.min(2.5, Math.max(1, Number(appearance.lineHeight) || DEFAULT_APPEARANCE.lineHeight));
-        const gGap = Math.min(32, Math.max(2, Number(appearance.gridGap) || DEFAULT_APPEARANCE.gridGap));
-        const sGap = Math.min(48, Math.max(4, Number(appearance.sectionGap) || DEFAULT_APPEARANCE.sectionGap));
-
-        document.documentElement.style.setProperty('--app-line-height', String(lh));
-        document.documentElement.style.setProperty('--grid-gap', `${gGap}px`);
-        document.documentElement.style.setProperty('--section-gap', `${sGap}px`);
-    }
-
-    function applyAppearanceToUI() {
-        const accent = isValidHexColor(appearance.accentColor) ? appearance.accentColor.trim() : DEFAULT_APPEARANCE.accentColor;
-        const cardBgVal = isValidHexColor(appearance.cardBg) ? appearance.cardBg.trim() : DEFAULT_APPEARANCE.cardBg;
-        const borderVal = isValidHexColor(appearance.borderColor) ? appearance.borderColor.trim() : DEFAULT_APPEARANCE.borderColor;
-        const cardRad = Math.min(28, Math.max(4, Number(appearance.cardRadius) || 16));
-        const btnRad = Math.min(32, Math.max(4, Number(appearance.btnRadius) || 24));
-
-        document.documentElement.style.setProperty('--main-pink', accent);
-        document.documentElement.style.setProperty('--shadow-pink', accent);
-        document.documentElement.style.setProperty('--card-bg', cardBgVal);
-        document.documentElement.style.setProperty('--border-light', borderVal);
-        document.documentElement.style.setProperty('--card-radius', `${cardRad}px`);
-        document.documentElement.style.setProperty('--btn-radius', `${btnRad}px`);
-        applyTypographyVars();
-        applySpacingVars();
-
-        if (gateTitleEl) {
-            gateTitleEl.textContent = appearance.gateTitle || '';
-            gateTitleEl.style.display = appearance.gateTitle ? 'block' : 'none';
-        }
-        if (gateSubtitleEl) {
-            gateSubtitleEl.textContent = appearance.gateSubtitle || '';
-            gateSubtitleEl.style.display = appearance.gateSubtitle ? 'block' : 'none';
-        }
-        if (gateFooterNoteEl) {
-            gateFooterNoteEl.textContent = appearance.gateFooter || '';
-            gateFooterNoteEl.style.display = appearance.gateFooter ? 'block' : 'none';
-        }
-        if (gateHeroImage) {
-            if (appearance.gateImage) {
-                gateHeroImage.src = appearance.gateImage;
-                gateHeroImage.style.display = 'block';
-            } else {
-                gateHeroImage.removeAttribute('src');
-                gateHeroImage.style.display = 'none';
-            }
-        }
-        if (authPasswordInput) authPasswordInput.placeholder = appearance.gatePlaceholder || DEFAULT_APPEARANCE.gatePlaceholder;
-        if (authSubmitBtn) authSubmitBtn.textContent = appearance.gateLoginBtn || DEFAULT_APPEARANCE.gateLoginBtn;
-        if (searchInput) searchInput.placeholder = appearance.searchPlaceholder || DEFAULT_APPEARANCE.searchPlaceholder;
-        if (filterAuthors) filterAuthors.textContent = appearance.filterAuthorsLabel || DEFAULT_APPEARANCE.filterAuthorsLabel;
-        if (filterStandalones) filterStandalones.textContent = appearance.filterStandalonesLabel || DEFAULT_APPEARANCE.filterStandalonesLabel;
-        if (detailsBackLabelEl) detailsBackLabelEl.textContent = appearance.backBtnLabel || DEFAULT_APPEARANCE.backBtnLabel;
-        if (detailsTranslationNoteEl) detailsTranslationNoteEl.textContent = appearance.translationNote || DEFAULT_APPEARANCE.translationNote;
-        if (navHomeLabelEl) navHomeLabelEl.textContent = appearance.navHomeLabel || DEFAULT_APPEARANCE.navHomeLabel;
-        if (navAllLabelEl) navAllLabelEl.textContent = appearance.navAllLabel || DEFAULT_APPEARANCE.navAllLabel;
-
-        if (disclaimerTextContentEl) {
-            const lines = String(appearance.disclaimerText || '').split('\n').filter(l => l.trim() !== '');
-            disclaimerTextContentEl.innerHTML = lines.map((line, idx) =>
-                `<p style="${idx === 0 ? 'margin-bottom: 6px;' : ''}">${line}</p>`
-            ).join('');
-        }
-
-        renderHomeSections();
-        updateDetailsDownloadState();
-        renderOrderControls();
-        if (fullscreenPreviewOverlay && fullscreenPreviewOverlay.style.display === 'flex') {
-            renderFullscreenPreview();
-        }
-    }
-
-    function renderTypographyControls() {
-        if (!adminTypoControls) return;
-        adminTypoControls.innerHTML = '';
-
-        TYPO_TARGETS.forEach((target) => {
-            const cfg = (appearance.typo && appearance.typo[target.id]) || {
-                fontSize: target.defaultFs,
-                fontWeight: target.defaultFw,
-                textAlign: target.defaultTa
-            };
-
-            const card = document.createElement('div');
-            card.className = 'typo-item-card';
-
-            const title = document.createElement('p');
-            title.className = 'typo-item-title';
-            title.textContent = target.label;
-
-            const row = document.createElement('div');
-            row.className = 'typo-fields-row';
-
-            const sizeInput = document.createElement('input');
-            sizeInput.type = 'number';
-            sizeInput.min = '8';
-            sizeInput.max = '40';
-            sizeInput.className = 'text-input';
-            sizeInput.value = String(cfg.fontSize);
-            sizeInput.title = 'Размер шрифта (px)';
-
-            const weightSelect = document.createElement('select');
-            weightSelect.className = 'text-input select-input';
-            [
-                { v: '400', t: 'Обычный' },
-                { v: '500', t: 'Средний' },
-                { v: '600', t: 'Полужирный' },
-                { v: '700', t: 'Жирный' }
-            ].forEach((opt) => {
-                const o = document.createElement('option');
-                o.value = opt.v;
-                o.textContent = opt.t;
-                if (String(cfg.fontWeight) === opt.v) o.selected = true;
-                weightSelect.appendChild(o);
-            });
-
-            const alignSelect = document.createElement('select');
-            alignSelect.className = 'text-input select-input';
-            [
-                { v: 'left', t: 'Слева' },
-                { v: 'center', t: 'По центру' },
-                { v: 'right', t: 'Справа' },
-                { v: 'justify', t: 'По ширине' }
-            ].forEach((opt) => {
-                const o = document.createElement('option');
-                o.value = opt.v;
-                o.textContent = opt.t;
-                if (String(cfg.textAlign) === opt.v) o.selected = true;
-                alignSelect.appendChild(o);
-            });
-
-            const updateLive = () => {
-                appearance.typo[target.id] = {
-                    fontSize: Number(sizeInput.value) || target.defaultFs,
-                    fontWeight: weightSelect.value,
-                    textAlign: alignSelect.value
-                };
-                applyTypographyVars();
-                if (fullscreenPreviewOverlay && fullscreenPreviewOverlay.style.display === 'flex') {
-                    renderFullscreenPreview();
-                }
-            };
-
-            sizeInput.addEventListener('input', updateLive);
-            weightSelect.addEventListener('change', updateLive);
-            alignSelect.addEventListener('change', updateLive);
-
-            row.appendChild(sizeInput);
-            row.appendChild(weightSelect);
-            row.appendChild(alignSelect);
-            card.appendChild(title);
-            card.appendChild(row);
-            adminTypoControls.appendChild(card);
-        });
-    }
-
-    function syncAppearanceFormInputs() {
-        if (cfgGateTitle) cfgGateTitle.value = appearance.gateTitle || '';
-        if (cfgGateSubtitle) cfgGateSubtitle.value = appearance.gateSubtitle || '';
-        if (cfgGatePlaceholder) cfgGatePlaceholder.value = appearance.gatePlaceholder || '';
-        if (cfgGateLoginBtn) cfgGateLoginBtn.value = appearance.gateLoginBtn || '';
-        if (cfgGateFooter) cfgGateFooter.value = appearance.gateFooter || '';
-        if (cfgSearchPlaceholder) cfgSearchPlaceholder.value = appearance.searchPlaceholder || '';
-        if (cfgRecentTitle) cfgRecentTitle.value = appearance.recentTitle || '';
-        if (cfgUpcomingTitle) cfgUpcomingTitle.value = appearance.upcomingTitle || '';
-        if (cfgDisclaimerText) cfgDisclaimerText.value = appearance.disclaimerText || '';
-        if (cfgFilterAuthorsLabel) cfgFilterAuthorsLabel.value = appearance.filterAuthorsLabel || '';
-        if (cfgFilterStandalonesLabel) cfgFilterStandalonesLabel.value = appearance.filterStandalonesLabel || '';
-        if (cfgBackBtnLabel) cfgBackBtnLabel.value = appearance.backBtnLabel || '';
-        if (cfgDownloadBtnLabel) cfgDownloadBtnLabel.value = appearance.downloadBtnLabel || '';
-        if (cfgTranslationNote) cfgTranslationNote.value = appearance.translationNote || '';
-        if (cfgNavHomeLabel) cfgNavHomeLabel.value = appearance.navHomeLabel || '';
-        if (cfgNavAllLabel) cfgNavAllLabel.value = appearance.navAllLabel || '';
-        if (cfgLineHeight) cfgLineHeight.value = String(appearance.lineHeight || 1.35);
-        if (cfgGridGap) cfgGridGap.value = String(appearance.gridGap || 8);
-        if (cfgSectionGap) cfgSectionGap.value = String(appearance.sectionGap || 20);
-
-        const accent = isValidHexColor(appearance.accentColor) ? appearance.accentColor : DEFAULT_APPEARANCE.accentColor;
-        const cardBg = isValidHexColor(appearance.cardBg) ? appearance.cardBg : DEFAULT_APPEARANCE.cardBg;
-        const borderC = isValidHexColor(appearance.borderColor) ? appearance.borderColor : DEFAULT_APPEARANCE.borderColor;
-
-        if (cfgAccentColor) cfgAccentColor.value = accent;
-        if (cfgAccentHex) cfgAccentHex.value = accent;
-        if (cfgCardBg) cfgCardBg.value = cardBg;
-        if (cfgCardBgHex) cfgCardBgHex.value = cardBg;
-        if (cfgBorderColor) cfgBorderColor.value = borderC;
-        if (cfgBorderHex) cfgBorderHex.value = borderC;
-        if (cfgCardRadius) cfgCardRadius.value = String(appearance.cardRadius || 16);
-        if (cfgBtnRadius) cfgBtnRadius.value = String(appearance.btnRadius || 24);
-
-        const isUrl = appearance.gateImage && /^https?:\/\//i.test(appearance.gateImage);
-        if (cfgGateImageUrl) cfgGateImageUrl.value = isUrl ? appearance.gateImage : '';
-        if (cfgGateImagePreview) {
-            if (appearance.gateImage) {
-                cfgGateImagePreview.src = appearance.gateImage;
-                cfgGateImagePreview.style.display = 'block';
-            } else {
-                cfgGateImagePreview.removeAttribute('src');
-                cfgGateImagePreview.style.display = 'none';
-            }
-        }
-        renderTypographyControls();
-        renderOrderControls();
-    }
-
-    function moveArrayItem(arr, index, delta) {
-        const next = [...arr];
-        const targetIndex = index + delta;
-        if (targetIndex < 0 || targetIndex >= next.length) return next;
-        const temp = next[index];
-        next[index] = next[targetIndex];
-        next[targetIndex] = temp;
-        return next;
-    }
-
-    function renderOrderControls() {
-        if (adminHomeOrderList) {
-            adminHomeOrderList.innerHTML = '';
-            appearance.homeOrder.forEach((key, idx) => {
-                const row = document.createElement('div');
-                row.className = 'order-row-item';
-                const label = document.createElement('span');
-                label.textContent = key === 'upcoming'
-                    ? (appearance.upcomingTitle || DEFAULT_APPEARANCE.upcomingTitle)
-                    : (appearance.recentTitle || DEFAULT_APPEARANCE.recentTitle);
-
-                const btns = document.createElement('div');
-                btns.className = 'order-move-btns';
-
-                const upBtn = document.createElement('button');
-                upBtn.type = 'button';
-                upBtn.className = 'secondary-btn mini-btn';
-                upBtn.textContent = '↑';
-                upBtn.disabled = idx === 0;
-                upBtn.addEventListener('click', () => {
-                    appearance.homeOrder = moveArrayItem(appearance.homeOrder, idx, -1);
-                    safeStorageSet(APPEARANCE_STORE_KEY, JSON.stringify(appearance));
-                    applyAppearanceToUI();
-                });
-
-                const downBtn = document.createElement('button');
-                downBtn.type = 'button';
-                downBtn.className = 'secondary-btn mini-btn';
-                downBtn.textContent = '↓';
-                downBtn.disabled = idx === appearance.homeOrder.length - 1;
-                downBtn.addEventListener('click', () => {
-                    appearance.homeOrder = moveArrayItem(appearance.homeOrder, idx, 1);
-                    safeStorageSet(APPEARANCE_STORE_KEY, JSON.stringify(appearance));
-                    applyAppearanceToUI();
-                });
-
-                btns.appendChild(upBtn);
-                btns.appendChild(downBtn);
-                row.appendChild(label);
-                row.appendChild(btns);
-                adminHomeOrderList.appendChild(row);
-            });
-        }
-
-        if (adminDetailsOrderList) {
-            adminDetailsOrderList.innerHTML = '';
-            appearance.detailsOrder.forEach((key, idx) => {
-                const row = document.createElement('div');
-                row.className = 'order-row-item';
-                const label = document.createElement('span');
-                label.textContent = DETAILS_SECTION_LABELS[key] || key;
-
-                const btns = document.createElement('div');
-                btns.className = 'order-move-btns';
-
-                const upBtn = document.createElement('button');
-                upBtn.type = 'button';
-                upBtn.className = 'secondary-btn mini-btn';
-                upBtn.textContent = '↑';
-                upBtn.disabled = idx === 0;
-                upBtn.addEventListener('click', () => {
-                    appearance.detailsOrder = moveArrayItem(appearance.detailsOrder, idx, -1);
-                    safeStorageSet(APPEARANCE_STORE_KEY, JSON.stringify(appearance));
-                    applyAppearanceToUI();
-                });
-
-                const downBtn = document.createElement('button');
-                downBtn.type = 'button';
-                downBtn.className = 'secondary-btn mini-btn';
-                downBtn.textContent = '↓';
-                downBtn.disabled = idx === appearance.detailsOrder.length - 1;
-                downBtn.addEventListener('click', () => {
-                    appearance.detailsOrder = moveArrayItem(appearance.detailsOrder, idx, 1);
-                    safeStorageSet(APPEARANCE_STORE_KEY, JSON.stringify(appearance));
-                    applyAppearanceToUI();
-                });
-
-                btns.appendChild(upBtn);
-                btns.appendChild(downBtn);
-                row.appendChild(label);
-                row.appendChild(btns);
-                adminDetailsOrderList.appendChild(row);
-            });
-        }
-    }
-
-    const savedTheme = localStorage.getItem('wombooks_theme');
-    const isDarkInitial = savedTheme === 'dark';
-
-    function syncThemeIcons(isDark) {
-        if (headerThemeBtn) headerThemeBtn.innerHTML = isDark ? sunSvg : moonSvg;
-    }
-
-    if (isDarkInitial) {
-        document.body.classList.add('dark-theme');
-    }
-    syncThemeIcons(isDarkInitial);
-
-    if (tg) {
-        try {
-            if (tg.setHeaderColor) tg.setHeaderColor(isDarkInitial ? '#121212' : '#FFFFFF');
-            if (tg.setBackgroundColor) tg.setBackgroundColor(isDarkInitial ? '#121212' : '#FFFFFF');
-        } catch (e) {}
-    }
-
-    function showAuthError(msg) {
-        if (!authError) return;
-        authError.textContent = msg;
-        authError.style.display = 'block';
-    }
-
-    function hideAuthError() {
-        if (!authError) return;
-        authError.textContent = '';
-        authError.style.display = 'none';
-    }
-
-    function loadStoredBooks() {
-        try {
-            const raw = localStorage.getItem(BOOKS_STORE_KEY);
-            const parsed = raw ? JSON.parse(raw) : [];
-            return Array.isArray(parsed) ? parsed : [];
-        } catch (e) {
-            return [];
-        }
-    }
-
-    function saveStoredBooks(books) {
-        return safeStorageSet(BOOKS_STORE_KEY, JSON.stringify(books));
-    }
-
-    function showScreen(mode) {
-        if (authGate) authGate.style.display = 'none';
-        if (mainLibrary) mainLibrary.style.display = 'none';
-        if (adminPanel) adminPanel.style.display = 'none';
-
-        if (headerCenterControls) {
-            headerCenterControls.style.display = mode === 'reader' ? 'inline-flex' : 'none';
-        }
-
-        if (mode === 'reader') {
-            if (mainLibrary) mainLibrary.style.display = 'block';
-            ensureCatalogReady();
-        } else if (mode === 'admin') {
-            if (adminPanel) adminPanel.style.display = 'flex';
-            syncAppearanceFormInputs();
-            ensureCatalogReady().then(() => {
-                renderAdminBooksList();
-            });
-        } else {
-            if (authGate) authGate.style.display = 'flex';
-        }
-    }
-
-    function parseCSV(str) {
-        const arr = [];
-        let quote = false;
-        for (let row = 0, col = 0, c = 0; c < str.length; c++) {
-            const cc = str[c];
-            const nc = str[c + 1];
-            arr[row] = arr[row] || [];
-            arr[row][col] = arr[row][col] || '';
-            if (cc === '"' && quote && nc === '"') { arr[row][col] += cc; ++c; continue; }
-            if (cc === '"') { quote = !quote; continue; }
-            if (cc === ',' && !quote) { ++col; continue; }
-            if (cc === '\r' && nc === '\n' && !quote) { ++row; col = 0; ++c; continue; }
-            if ((cc === '\n' || cc === '\r') && !quote) { ++row; col = 0; continue; }
-            arr[row][col] += cc;
-        }
-
-        const headers = arr.length ? arr[0].map(h => String(h || '').trim().toLowerCase()) : [];
-        const galleryIdx = headers.indexOf('gallery');
-        const statusIdx = headers.indexOf('status');
-
-        const parsedBooks = [];
-        for (let i = 1; i < arr.length; i++) {
-            if (arr[i].length >= 2 && arr[i][0]) {
-                const galleryRaw = galleryIdx !== -1 && arr[i][galleryIdx] ? arr[i][galleryIdx].trim() : '';
-                const statusRaw = statusIdx !== -1 && arr[i][statusIdx] ? arr[i][statusIdx].trim().toLowerCase() : '';
-                const isUpcoming = statusRaw === 'upcoming' || statusRaw === 'скоро';
-                parsedBooks.push({
-                    id: arr[i][0].trim(),
-                    title: arr[i][1] ? arr[i][1].trim() : '—',
-                    author: arr[i][2] ? arr[i][2].trim() : '—',
-                    series: arr[i][3] ? arr[i][3].trim() : '—',
-                    tropes: arr[i][4] ? arr[i][4].trim() : '—',
-                    annotation: arr[i][5] ? arr[i][5].trim() : '—',
-                    seriesNumber: arr[i][6] ? arr[i][6].trim() : '',
-                    pages: arr[i][7] ? arr[i][7].trim() : '',
-                    warnings: arr[i][8] ? arr[i][8].trim() : '—',
-                    gallery: galleryRaw ? galleryRaw.split(',').map(s => s.trim()).filter(Boolean) : [],
-                    status: isUpcoming ? 'upcoming' : 'published',
-                    customCoverDataUrl: '',
-                    bookFileName: ''
-                });
-            }
-        }
-        return parsedBooks;
-    }
-
-    async function ensureCatalogReady() {
-        const stored = loadStoredBooks();
-        if (stored.length) {
-            allBooks = stored;
-            catalogLoaded = true;
-            renderHomeSections();
-            renderAuthorsList();
-            return;
-        }
-
-        if (catalogLoaded) {
-            renderHomeSections();
-            renderAuthorsList();
-            return;
-        }
-
-        try {
-            const response = await fetch(CSV_URL);
-            const data = await response.text();
-            const imported = parseCSV(data);
-            allBooks = imported;
-            saveStoredBooks(allBooks);
-        } catch (err) {
-            allBooks = [];
-        }
-
-        catalogLoaded = true;
-        renderHomeSections();
-        renderAuthorsList();
-    }
-
-    function getCoverSrc(book) {
-        if (book && book.customCoverDataUrl) return book.customCoverDataUrl;
-        return `covers/${book.id}.PNG`;
-    }
-
-    function formatSeriesLabel(book) {
-        const rawSeries = (book && book.series ? book.series : '').trim();
-        if (!rawSeries || rawSeries === '—') {
-            return '—';
-        }
-        const lower = rawSeries.toLowerCase();
-        if (lower === 'одиночная' || lower === 'одиночные') {
-            return 'Одиночная';
-        }
-        const num = (book.seriesNumber || '').trim();
-        if (num) {
-            return `${rawSeries}, #${num.replace(/^#/, '')}`;
-        }
-        return rawSeries;
-    }
-
-    function splitCommaList(rawStr) {
-        if (!rawStr || String(rawStr).trim() === '—') return [];
-        return String(rawStr).split(',').map(item => item.trim()).filter(Boolean);
-    }
-
-    function createTileCardHTML(book, options = {}) {
-        const showSeries = options.showSeries !== false;
-        const seriesText = formatSeriesLabel(book);
-        const seriesHtml = showSeries ? `<p class="tile-series">${seriesText}</p>` : '';
-
-        return `
-            <div class="book-tile-card" onclick="openBook('${book.id}')">
-                <div class="tile-cover-box">
-                    <img
-                        src="${getCoverSrc(book)}"
-                        alt="${book.title}"
-                        class="tile-cover-img"
-                        onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\\'http://www.w3.org/2000/svg\\'><rect width=\\'100%\\' height=\\'100%\\' fill=\\'%23F8EBF0\\'/></svg>'"
-                    >
-                </div>
-                <div class="tile-info-col">
-                    ${seriesHtml}
-                    <h3 class="tile-title">${book.title || '—'}</h3>
-                    <p class="tile-author">${book.author || '—'}</p>
-                </div>
-            </div>
-        `;
-    }
-
-    function renderBooksGrid3(books, gridElement, emptyText, options = {}) {
-        if (!gridElement) return;
-        gridElement.innerHTML = '';
-        if (!books.length) {
-            gridElement.innerHTML = `<p style="grid-column: 1 / -1; text-align:center; font-size: 12px; color: var(--gray-text); padding: 12px 0;">${emptyText}</p>`;
-            return;
-        }
-        books.forEach((book) => {
-            const temp = document.createElement('div');
-            temp.innerHTML = createTileCardHTML(book, options);
-            gridElement.appendChild(temp.firstElementChild);
-        });
-    }
-
-    function renderHomeSections() {
-        if (!homeCatalogSections) return;
-        homeCatalogSections.innerHTML = '';
-
-        const publishedBooks = allBooks.filter(b => b.status !== 'upcoming');
-        const upcomingBooks = allBooks.filter(b => b.status === 'upcoming');
-        const recentBooks = publishedBooks.slice(-3).reverse();
-
-        appearance.homeOrder.forEach((secKey) => {
-            const block = document.createElement('div');
-            block.className = 'home-section-block';
-
-            const header = document.createElement('div');
-            header.className = 'section-header';
-
-            const heading = document.createElement('h2');
-            heading.className = 'section-title';
-
-            const grid = document.createElement('div');
-            grid.className = 'books-grid-3';
-
-            if (secKey === 'upcoming') {
-                heading.textContent = appearance.upcomingTitle || DEFAULT_APPEARANCE.upcomingTitle;
-                renderBooksGrid3(upcomingBooks, grid, 'Книг в переводе пока нет.', { showSeries: true });
-            } else {
-                heading.textContent = appearance.recentTitle || DEFAULT_APPEARANCE.recentTitle;
-                renderBooksGrid3(recentBooks, grid, 'Пока нет доступных книг.', { showSeries: true });
-            }
-
-            header.appendChild(heading);
-            block.appendChild(header);
-            block.appendChild(grid);
-            homeCatalogSections.appendChild(block);
-        });
-    }
-
-    function renderAuthorsList() {
-        if (!authorsContainer) return;
-        authorsContainer.innerHTML = '';
-
-        const authorsMap = {};
-        const authorMaxIndex = {};
-
-        allBooks.forEach((book, index) => {
-            if (book.series) {
-                const s = book.series.trim().toLowerCase();
-                if (s === 'одиночная' || s === 'одиночные') return;
-            }
-            const author = book.author && book.author.trim() ? book.author.trim() : '—';
-            if (!authorsMap[author]) authorsMap[author] = {};
-            const series = book.series && book.series.trim() ? book.series.trim() : '—';
-            if (!authorsMap[author][series]) authorsMap[author][series] = [];
-            authorsMap[author][series].push(book);
-
-            if (authorMaxIndex[author] === undefined || index > authorMaxIndex[author]) {
-                authorMaxIndex[author] = index;
-            }
-        });
-
-        const allAuthors = Object.keys(authorsMap);
-        if (!allAuthors.length) {
-            authorsContainer.innerHTML = '<p style="text-align:center; font-size: 12px; color: var(--gray-text);">Авторов пока нет.</p>';
-            return;
-        }
-
-        const topAuthorsOrder = ['Эмили Рат', 'Лили Голд', 'К.Р. Джейн', 'Оливия Хейл', 'Э. Сальвадор'];
-        const fixedAuthors = topAuthorsOrder.filter(a => authorsMap[a]);
-        const otherAuthors = allAuthors.filter(a => !topAuthorsOrder.includes(a)).sort((a, b) => authorMaxIndex[b] - authorMaxIndex[a]);
-
-        const renderAuthorItem = (author) => {
-            const authorItem = document.createElement('div');
-            authorItem.className = 'author-item';
-            const authorHeader = document.createElement('div');
-            authorHeader.className = 'author-header';
-            authorHeader.onclick = function() { toggleAuthor(this); };
-            authorHeader.innerHTML = `<span>${author}</span><span class="round-arrow">${arrowRightSvg}</span>`;
-
-            const seriesList = document.createElement('div');
-            seriesList.className = 'author-series-list';
-
-            Object.keys(authorsMap[author]).sort().forEach((series) => {
-                const seriesItem = document.createElement('div');
-                seriesItem.className = 'series-item';
-                const seriesHeader = document.createElement('div');
-                seriesHeader.className = 'series-header';
-                seriesHeader.onclick = function() { toggleSeries(this); };
-                seriesHeader.innerHTML = `<span>${series}</span><span class="round-arrow">${arrowRightSvg}</span>`;
-
-                const seriesGrid = document.createElement('div');
-                seriesGrid.className = 'series-books-grid';
-                authorsMap[author][series].forEach((book) => {
-                    const temp = document.createElement('div');
-                    temp.innerHTML = createTileCardHTML(book, { showSeries: false });
-                    seriesGrid.appendChild(temp.firstElementChild);
-                });
-
-                seriesItem.appendChild(seriesHeader);
-                seriesItem.appendChild(seriesGrid);
-                seriesList.appendChild(seriesItem);
-            });
-
-            authorItem.appendChild(authorHeader);
-            authorItem.appendChild(seriesList);
-            authorsContainer.appendChild(authorItem);
-        };
-
-        fixedAuthors.forEach(renderAuthorItem);
-        if (fixedAuthors.length && otherAuthors.length) {
-            const divider = document.createElement('div');
-            divider.className = 'authors-divider';
-            authorsContainer.appendChild(divider);
-        }
-        otherAuthors.forEach(renderAuthorItem);
-    }
-
-    function renderStandalonesList() {
-        if (!standalonesContainer) return;
-        const standalones = allBooks.filter(b => {
-            if (!b.series) return true;
-            const s = b.series.trim().toLowerCase();
-            return s === 'одиночная' || s === 'одиночные' || s === '—';
-        });
-        renderBooksGrid3(standalones.slice().reverse(), standalonesContainer, 'Одиночных книг пока нет.', { showSeries: false });
-    }
-
-    if (searchClearBtn && searchInput) {
-        searchClearBtn.addEventListener('click', () => {
-            searchInput.value = '';
-            searchClearBtn.style.display = 'none';
-            searchGrid.style.display = 'none';
-            homeCatalogSections.style.display = 'flex';
-            searchInput.focus();
-        });
-    }
-
-    if (searchInput) {
-        searchInput.addEventListener('input', (e) => {
-            const query = e.target.value.toLowerCase().trim();
-            if (!query) {
-                searchClearBtn.style.display = 'none';
-                searchGrid.style.display = 'none';
-                homeCatalogSections.style.display = 'flex';
-                return;
-            }
-            searchClearBtn.style.display = 'flex';
-            homeCatalogSections.style.display = 'none';
-            searchGrid.style.display = 'grid';
-
-            const filtered = allBooks.filter(b => {
-                const t = (b.title || '').toLowerCase();
-                const a = (b.author || '').toLowerCase();
-                const s = (b.series || '').toLowerCase();
-                return t.includes(query) || a.includes(query) || s.includes(query);
-            });
-            renderBooksGrid3(filtered, searchGrid, 'Ничего не найдено.', { showSeries: true });
-        });
-    }
-
-    window.toggleTheme = function() {
-        document.body.classList.toggle('dark-theme');
-        const isDark = document.body.classList.contains('dark-theme');
-        localStorage.setItem('wombooks_theme', isDark ? 'dark' : 'light');
-        syncThemeIcons(isDark);
-
-        if (tg) {
-            try {
-                if (tg.setHeaderColor) tg.setHeaderColor(isDark ? '#121212' : '#FFFFFF');
-                if (tg.setBackgroundColor) tg.setBackgroundColor(isDark ? '#121212' : '#FFFFFF');
-            } catch (e) {}
-        }
-    };
-
-    window.toggleAuthor = function(headerElement) {
-        headerElement.parentElement.classList.toggle('open');
-    };
-    window.toggleSeries = function(headerElement) {
-        headerElement.parentElement.classList.toggle('open');
-    };
-
-    function switchTab(activeNavBtn, activePage) {
-        [navHome, navAll].forEach(btn => { if (btn) btn.classList.remove('active-pill'); });
-        activeNavBtn.classList.add('active-pill');
-        [pageHome, pageAll, pageDetails].forEach(page => { if (page) page.style.display = 'none'; });
-        activePage.style.display = 'block';
-    }
-
-    if (navHome) {
-        navHome.addEventListener('click', () => {
-            switchTab(navHome, pageHome);
-            renderHomeSections();
-        });
-    }
-
-    if (navAll) {
-        navAll.addEventListener('click', () => {
-            switchTab(navAll, pageAll);
-            filterStandalones.classList.remove('active-filter');
-            filterAuthors.classList.add('active-filter');
-            authorsContainer.style.display = 'block';
-            standalonesContainer.style.display = 'none';
-            renderAuthorsList();
-        });
-    }
-
-    if (filterAuthors) {
-        filterAuthors.addEventListener('click', () => {
-            filterStandalones.classList.remove('active-filter');
-            filterAuthors.classList.add('active-filter');
-            standalonesContainer.style.display = 'none';
-            authorsContainer.style.display = 'block';
-            renderAuthorsList();
-        });
-    }
-
-    if (filterStandalones) {
-        filterStandalones.addEventListener('click', () => {
-            filterAuthors.classList.remove('active-filter');
-            filterStandalones.classList.add('active-filter');
-            authorsContainer.style.display = 'none';
-            standalonesContainer.style.display = 'grid';
-            renderStandalonesList();
-        });
-    }
-
-    window.shareBook = function() {
-        if (!currentOpenBookId) return;
-        const book = allBooks.find(b => b.id === currentOpenBookId);
-        if (!book) return;
-
-        const shareText = `Название: ${book.title}\nСерия: ${formatSeriesLabel(book)}\nАвтор: ${book.author || '—'}`;
-        const shareUrl = `https://t.me/share/url?url=&text=${encodeURIComponent(shareText)}`;
-        if (tg && tg.openTelegramLink) tg.openTelegramLink(shareUrl);
-    };
-
-    function updateDetailsDownloadState() {
-        if (!currentOpenBookId) return;
-        const book = allBooks.find(b => b.id === currentOpenBookId);
-        const isUpcoming = book && book.status === 'upcoming';
-        const translationNote = document.getElementById('details-translation-note');
-
-        if (detailsDownloadBtn) {
-            detailsDownloadBtn.disabled = Boolean(isUpcoming);
-            detailsDownloadBtn.innerText = isUpcoming
-                ? 'В переводе'
-                : (appearance.downloadBtnLabel || DEFAULT_APPEARANCE.downloadBtnLabel);
-        }
-        if (translationNote) {
-            translationNote.style.display = isUpcoming ? 'block' : 'none';
-        }
-    }
-
-    function buildDetailsDynamicSections(book) {
-        const container = document.getElementById('details-dynamic-sections');
-        if (!container) return;
-        container.innerHTML = '';
-
-        appearance.detailsOrder.forEach((secKey) => {
-            if (secKey === 'gallery') {
-                const items = Array.isArray(book.gallery) ? book.gallery : [];
-                if (!items.length) return;
-
-                const block = document.createElement('div');
-                block.className = 'detail-accordion-block';
-
-                const trigger = document.createElement('button');
-                trigger.type = 'button';
-                trigger.className = 'accordion-trigger-row';
-                trigger.innerHTML = `<h4 class="detail-heading">${DETAILS_SECTION_LABELS.gallery}</h4><span class="mini-arrow-circle">${arrowRightSvg}</span>`;
-
-                const grid = document.createElement('div');
-                grid.className = 'gallery-images-grid';
-                items.forEach((src) => {
-                    const img = document.createElement('img');
-                    img.className = 'gallery-art-img';
-                    img.src = src;
-                    img.alt = book.title || '—';
-                    grid.appendChild(img);
-                });
-
-                trigger.addEventListener('click', () => {
-                    trigger.classList.toggle('open');
-                    grid.classList.toggle('open');
-                });
-
-                block.appendChild(trigger);
-                block.appendChild(grid);
-                container.appendChild(block);
-            } else if (secKey === 'tropes') {
-                const list = splitCommaList(book.tropes);
-                if (!list.length) return;
-
-                const block = document.createElement('div');
-                block.className = 'detail-accordion-block';
-
-                const trigger = document.createElement('button');
-                trigger.type = 'button';
-                trigger.className = 'accordion-trigger-row';
-                trigger.innerHTML = `<h4 class="detail-heading">${DETAILS_SECTION_LABELS.tropes}</h4><span class="mini-arrow-circle">${arrowRightSvg}</span>`;
-
-                const tagsWrap = document.createElement('div');
-                tagsWrap.className = 'detail-tags-list';
-                list.forEach((t) => {
-                    const tag = document.createElement('span');
-                    tag.className = 'detail-tag';
-                    tag.textContent = t;
-                    tagsWrap.appendChild(tag);
-                });
-
-                trigger.addEventListener('click', () => {
-                    trigger.classList.toggle('open');
-                    tagsWrap.classList.toggle('open');
-                });
-
-                block.appendChild(trigger);
-                block.appendChild(tagsWrap);
-                container.appendChild(block);
-            } else if (secKey === 'warnings') {
-                const list = splitCommaList(book.warnings);
-                if (!list.length) return;
-
-                const block = document.createElement('div');
-                block.className = 'detail-accordion-block';
-
-                const trigger = document.createElement('button');
-                trigger.type = 'button';
-                trigger.className = 'accordion-trigger-row';
-                trigger.innerHTML = `<h4 class="detail-heading">${DETAILS_SECTION_LABELS.warnings}</h4><span class="mini-arrow-circle">${arrowRightSvg}</span>`;
-
-                const tagsWrap = document.createElement('div');
-                tagsWrap.className = 'detail-tags-list';
-                list.forEach((w) => {
-                    const tag = document.createElement('span');
-                    tag.className = 'detail-tag';
-                    tag.textContent = w;
-                    tagsWrap.appendChild(tag);
-                });
-
-                trigger.addEventListener('click', () => {
-                    trigger.classList.toggle('open');
-                    tagsWrap.classList.toggle('open');
-                });
-
-                block.appendChild(trigger);
-                block.appendChild(tagsWrap);
-                container.appendChild(block);
-            } else if (secKey === 'annotation') {
-                const block = document.createElement('div');
-                block.className = 'annotation-block';
-
-                const heading = document.createElement('h4');
-                heading.className = 'detail-heading';
-                heading.textContent = DETAILS_SECTION_LABELS.annotation;
-
-                const textEl = document.createElement('div');
-                textEl.className = 'details-annotation';
-                textEl.textContent = book.annotation && book.annotation.trim() ? book.annotation.trim() : '—';
-
-                block.appendChild(heading);
-                block.appendChild(textEl);
-                container.appendChild(block);
-            }
-        });
-    }
-
-    window.openBook = function(id) {
-        const book = allBooks.find(b => b.id === id);
-        if (!book) return;
-        currentOpenBookId = id;
-
-        const coverEl = document.getElementById('details-cover');
-        if (coverEl) {
-            coverEl.src = getCoverSrc(book);
-            coverEl.onerror = function() {
-                this.src = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg'><rect width='100%' height='100%' fill='%23F8EBF0'/></svg>";
-            };
-        }
-
-        const titleEl = document.getElementById('details-title');
-        if (titleEl) titleEl.innerText = book.title || '—';
-
-        const authorEl = document.getElementById('details-author');
-        if (authorEl) authorEl.innerText = book.author || '—';
-
-        const seriesContainer = document.getElementById('details-series-container');
-        if (seriesContainer) {
-            seriesContainer.innerHTML = `<div class="details-series">${formatSeriesLabel(book)}</div>`;
-        }
-
-        buildDetailsDynamicSections(book);
-        updateDetailsDownloadState();
-
-        [pageHome, pageAll, bottomNav].forEach(el => { if (el) el.style.display = 'none'; });
-        if (pageDetails) pageDetails.style.display = 'block';
-        window.scrollTo(0, 0);
-    };
-
-    window.closeBook = function() {
-        if (pageDetails) pageDetails.style.display = 'none';
-        if (bottomNav) bottomNav.style.display = 'flex';
-
-        if (navHome.classList.contains('active-pill')) {
-            pageHome.style.display = 'block';
-            renderHomeSections();
-        } else {
-            pageAll.style.display = 'block';
-            renderAuthorsList();
-            renderStandalonesList();
-        }
-    };
-
-    window.downloadBook = function() {
-        if (!currentOpenBookId) return;
-        const book = allBooks.find(b => b.id === currentOpenBookId);
-        if (!book || book.status === 'upcoming') return;
-        const fileUrl = new URL(`books/${book.id}.epub`, window.location.href).href;
-        if (tg && tg.openLink) tg.openLink(fileUrl);
-    };
-
-    // ПОЛНОЭКРАННЫЙ ПРЕДПРОСМОТР ВСЕХ ЭКРАНОВ
-    function renderFullscreenPreview() {
-        if (!fullscreenPreviewStage) return;
-
-        if (fsPreviewScreen === 'gate') {
-            const imgHtml = appearance.gateImage
-                ? `<img src="${appearance.gateImage}" alt="" class="gate-hero-image">`
-                : '';
-            fullscreenPreviewStage.innerHTML = `
-                <div class="auth-wrapper" style="min-height: auto; padding-top: 20px;">
-                    <div class="access-card">
-                        <div class="gate-hero-block">
-                            ${imgHtml}
-                            <h1 class="gate-title">${appearance.gateTitle || '—'}</h1>
-                            <p class="gate-subtitle">${appearance.gateSubtitle || '—'}</p>
-                        </div>
-                        <div class="gate-form">
-                            <input type="password" class="text-input" placeholder="${appearance.gatePlaceholder || ''}" disabled>
-                            <button type="button" class="primary-btn">${appearance.gateLoginBtn || 'Войти'}</button>
-                        </div>
-                    </div>
-                    <p class="gate-footer-note">${appearance.gateFooter || ''}</p>
-                </div>
-            `;
-            return;
-        }
-
-        if (fsPreviewScreen === 'all') {
-            const sampleCards = allBooks.length
-                ? allBooks.slice(0, 6).map(b => createTileCardHTML(b, { showSeries: false })).join('')
-                : '<p style="grid-column:1/-1; text-align:center; font-size:12px; color:var(--gray-text);">Книг пока нет.</p>';
-            fullscreenPreviewStage.innerHTML = `
-                <div>
-                    <div class="category-filters-container">
-                        <div class="category-filters-row" style="justify-content:center;">
-                            <button type="button" class="pill-btn active-filter">${appearance.filterAuthorsLabel || DEFAULT_APPEARANCE.filterAuthorsLabel}</button>
-                            <button type="button" class="pill-btn">${appearance.filterStandalonesLabel || DEFAULT_APPEARANCE.filterStandalonesLabel}</button>
-                        </div>
-                    </div>
-                    <div class="books-grid-3">${sampleCards}</div>
-                </div>
-            `;
-            return;
-        }
-
-        const sampleBook = allBooks[0] || {
-            id: 'sample_1',
-            title: (adminTitleInput && adminTitleInput.value.trim()) || 'Пример книги',
-            author: (adminAuthorInput && adminAuthorInput.value.trim()) || 'Автор',
-            series: 'Одиночная',
-            tropes: 'мафия, брак по договоренности',
-            warnings: '18+',
-            annotation: 'Первый абзац аннотации книги.\n\nВторой абзац аннотации книги.',
-            status: 'published',
-            customCoverDataUrl: uploadedCoverDataUrl || '',
-            gallery: uploadedGalleryImages
-        };
-
-        if (fsPreviewScreen === 'details') {
-            const tropes = splitCommaList(sampleBook.tropes);
-            const warnings = splitCommaList(sampleBook.warnings);
-            const gallery = Array.isArray(sampleBook.gallery) ? sampleBook.gallery : [];
-
-            const blocksHtml = appearance.detailsOrder.map((k) => {
-                if (k === 'gallery' && gallery.length) {
-                    return `
-                        <div class="detail-accordion-block">
-                            <div class="accordion-trigger-row open"><h4 class="detail-heading">${DETAILS_SECTION_LABELS.gallery}</h4><span class="mini-arrow-circle">${arrowRightSvg}</span></div>
-                            <div class="gallery-images-grid open">${gallery.map(src => `<img src="${src}" class="gallery-art-img" alt="">`).join('')}</div>
-                        </div>
-                    `;
-                }
-                if (k === 'tropes' && tropes.length) {
-                    return `
-                        <div class="detail-accordion-block">
-                            <div class="accordion-trigger-row open"><h4 class="detail-heading">${DETAILS_SECTION_LABELS.tropes}</h4><span class="mini-arrow-circle">${arrowRightSvg}</span></div>
-                            <div class="detail-tags-list open">${tropes.map(t => `<span class="detail-tag">${t}</span>`).join('')}</div>
-                        </div>
-                    `;
-                }
-                if (k === 'warnings' && warnings.length) {
-                    return `
-                        <div class="detail-accordion-block">
-                            <div class="accordion-trigger-row open"><h4 class="detail-heading">${DETAILS_SECTION_LABELS.warnings}</h4><span class="mini-arrow-circle">${arrowRightSvg}</span></div>
-                            <div class="detail-tags-list open">${warnings.map(w => `<span class="detail-tag">${w}</span>`).join('')}</div>
-                        </div>
-                    `;
-                }
-                if (k === 'annotation') {
-                    return `
-                        <div class="annotation-block">
-                            <h4 class="detail-heading">${DETAILS_SECTION_LABELS.annotation}</h4>
-                            <div class="details-annotation">${sampleBook.annotation || '—'}</div>
-                        </div>
-                    `;
-                }
-                return '';
-            }).join('');
-
-            fullscreenPreviewStage.innerHTML = `
-                <div class="details-content">
-                    <div class="details-top-bar" style="margin-bottom:0;">
-                        <span class="back-btn">${appearance.backBtnLabel || 'Назад'}</span>
-                    </div>
-                    <div class="details-hero-row">
-                        <div class="details-cover-wrapper">
-                            <img src="${getCoverSrc(sampleBook)}" alt="" class="details-cover" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\\'http://www.w3.org/2000/svg\\'><rect width=\\'100%\\' height=\\'100%\\' fill=\\'%23F8EBF0\\'/></svg>'">
-                        </div>
-                        <div class="details-hero-meta">
-                            <div class="details-series-wrapper"><div class="details-series">${formatSeriesLabel(sampleBook)}</div></div>
-                            <h2 class="details-title">${sampleBook.title || '—'}</h2>
-                            <p class="details-author">${sampleBook.author || '—'}</p>
-                        </div>
-                    </div>
-                    ${blocksHtml}
-                    <div class="details-download-area">
-                        <button type="button" class="large-download-btn">${appearance.downloadBtnLabel || 'Скачать'}</button>
-                    </div>
-                </div>
-            `;
-            return;
-        }
-
-        const publishedBooks = allBooks.filter(b => b.status !== 'upcoming').slice(-3).reverse();
-        const upcomingBooks = allBooks.filter(b => b.status === 'upcoming');
-        const disclaimerLines = String(appearance.disclaimerText || '').split('\n').filter(l => l.trim() !== '');
-
-        const sectionsHtml = appearance.homeOrder.map((secKey) => {
-            const titleText = secKey === 'upcoming'
-                ? (appearance.upcomingTitle || DEFAULT_APPEARANCE.upcomingTitle)
-                : (appearance.recentTitle || DEFAULT_APPEARANCE.recentTitle);
-            const items = secKey === 'upcoming' ? upcomingBooks : publishedBooks;
-            const cardsHtml = items.length
-                ? items.map(b => createTileCardHTML(b, { showSeries: true })).join('')
-                : '<p style="grid-column:1/-1; text-align:center; font-size:12px; color:var(--gray-text); padding:10px 0;">—</p>';
-            return `
-                <div class="home-section-block">
-                    <div class="section-header"><h2 class="section-title">${titleText}</h2></div>
-                    <div class="books-grid-3">${cardsHtml}</div>
-                </div>
-            `;
-        }).join('');
-
-        fullscreenPreviewStage.innerHTML = `
-            <div>
-                <div class="disclaimer-container">
-                    <div class="disclaimer-text">${disclaimerLines.map((line, idx) => `<p style="${idx === 0 ? 'margin-bottom:6px;' : ''}">${line}</p>`).join('')}</div>
-                </div>
-                <div class="search-container">
-                    <input type="text" class="search-input" placeholder="${appearance.searchPlaceholder || ''}" disabled>
-                </div>
-                <div class="home-sections-stack">${sectionsHtml}</div>
-            </div>
-        `;
-    }
-
-    function setFsPreviewScreen(screenName) {
-        fsPreviewScreen = screenName;
-        [fsScreenHomeBtn, fsScreenAllBtn, fsScreenDetailsBtn, fsScreenGateBtn].forEach((btn) => {
-            if (btn) btn.classList.remove('active-filter');
-        });
-        if (screenName === 'all' && fsScreenAllBtn) fsScreenAllBtn.classList.add('active-filter');
-        else if (screenName === 'details' && fsScreenDetailsBtn) fsScreenDetailsBtn.classList.add('active-filter');
-        else if (screenName === 'gate' && fsScreenGateBtn) fsScreenGateBtn.classList.add('active-filter');
-        else if (fsScreenHomeBtn) fsScreenHomeBtn.classList.add('active-filter');
-        renderFullscreenPreview();
-    }
-
-    if (openFullscreenPreviewBtn && fullscreenPreviewOverlay) {
-        openFullscreenPreviewBtn.addEventListener('click', () => {
-            fullscreenPreviewOverlay.style.display = 'flex';
-            setFsPreviewScreen(fsPreviewScreen);
-        });
-    }
-
-    if (fsToggleThemeBtn) {
-        fsToggleThemeBtn.addEventListener('click', () => {
-            window.toggleTheme();
-            renderFullscreenPreview();
-        });
-    }
-
-    if (closeFullscreenPreviewBtn && fullscreenPreviewOverlay) {
-        closeFullscreenPreviewBtn.addEventListener('click', () => {
-            fullscreenPreviewOverlay.style.display = 'none';
-        });
-    }
-
-    if (fsScreenHomeBtn) fsScreenHomeBtn.addEventListener('click', () => setFsPreviewScreen('home'));
-    if (fsScreenAllBtn) fsScreenAllBtn.addEventListener('click', () => setFsPreviewScreen('all'));
-    if (fsScreenDetailsBtn) fsScreenDetailsBtn.addEventListener('click', () => setFsPreviewScreen('details'));
-    if (fsScreenGateBtn) fsScreenGateBtn.addEventListener('click', () => setFsPreviewScreen('gate'));
-
-    if (adminTabBooks && adminTabAppearance) {
-        adminTabBooks.addEventListener('click', () => {
-            adminTabBooks.classList.add('active-filter');
-            adminTabAppearance.classList.remove('active-filter');
-            if (adminBooksTabContent) adminBooksTabContent.style.display = 'flex';
-            if (adminAppearanceTabContent) adminAppearanceTabContent.style.display = 'none';
-        });
-
-        adminTabAppearance.addEventListener('click', () => {
-            adminTabAppearance.classList.add('active-filter');
-            adminTabBooks.classList.remove('active-filter');
-            if (adminAppearanceTabContent) adminAppearanceTabContent.style.display = 'flex';
-            if (adminBooksTabContent) adminBooksTabContent.style.display = 'none';
-            if (adminAppearanceStatus) adminAppearanceStatus.style.display = 'none';
-            syncAppearanceFormInputs();
-        });
-    }
-
-    function bindColorPair(pickerEl, hexEl) {
-        if (!pickerEl || !hexEl) return;
-        pickerEl.addEventListener('input', () => {
-            hexEl.value = pickerEl.value.toUpperCase();
-        });
-        hexEl.addEventListener('input', () => {
-            if (isValidHexColor(hexEl.value)) {
-                pickerEl.value = hexEl.value;
-            }
-        });
-    }
-
-    bindColorPair(cfgAccentColor, cfgAccentHex);
-    bindColorPair(cfgCardBg, cfgCardBgHex);
-    bindColorPair(cfgBorderColor, cfgBorderHex);
-
-    if (cfgGateImageFile) {
-        cfgGateImageFile.addEventListener('change', async () => {
-            const file = cfgGateImageFile.files && cfgGateImageFile.files[0];
-            if (!file) return;
-            const compressed = await compressImageFile(file, 400, 0.78);
-            if (compressed) {
-                appearance.gateImage = compressed;
-                if (cfgGateImageUrl) cfgGateImageUrl.value = '';
-                if (cfgGateImagePreview) {
-                    cfgGateImagePreview.src = compressed;
-                    cfgGateImagePreview.style.display = 'block';
-                }
-            }
-        });
-    }
-
-    if (cfgClearGateImageBtn) {
-        cfgClearGateImageBtn.addEventListener('click', () => {
-            appearance.gateImage = '';
-            if (cfgGateImageFile) cfgGateImageFile.value = '';
-            if (cfgGateImageUrl) cfgGateImageUrl.value = '';
-            if (cfgGateImagePreview) {
-                cfgGateImagePreview.removeAttribute('src');
-                cfgGateImagePreview.style.display = 'none';
-            }
-        });
-    }
-
-    if (adminAppearanceForm) {
-        adminAppearanceForm.addEventListener('submit', (event) => {
-            event.preventDefault();
-            const urlVal = cfgGateImageUrl ? cfgGateImageUrl.value.trim() : '';
-            if (urlVal) {
-                appearance.gateImage = urlVal;
-            }
-
-            const accentVal = cfgAccentHex && isValidHexColor(cfgAccentHex.value.trim())
-                ? cfgAccentHex.value.trim().toUpperCase()
-                : DEFAULT_APPEARANCE.accentColor;
-            const cardBgVal = cfgCardBgHex && isValidHexColor(cfgCardBgHex.value.trim())
-                ? cfgCardBgHex.value.trim().toUpperCase()
-                : DEFAULT_APPEARANCE.cardBg;
-            const borderVal = cfgBorderHex && isValidHexColor(cfgBorderHex.value.trim())
-                ? cfgBorderHex.value.trim().toUpperCase()
-                : DEFAULT_APPEARANCE.borderColor;
-
-            appearance = {
-                ...appearance,
-                gateTitle: cfgGateTitle ? cfgGateTitle.value : DEFAULT_APPEARANCE.gateTitle,
-                gateSubtitle: cfgGateSubtitle ? cfgGateSubtitle.value : '',
-                gatePlaceholder: cfgGatePlaceholder && cfgGatePlaceholder.value.trim() ? cfgGatePlaceholder.value.trim() : DEFAULT_APPEARANCE.gatePlaceholder,
-                gateLoginBtn: cfgGateLoginBtn && cfgGateLoginBtn.value.trim() ? cfgGateLoginBtn.value.trim() : DEFAULT_APPEARANCE.gateLoginBtn,
-                gateFooter: cfgGateFooter ? cfgGateFooter.value : '',
-                searchPlaceholder: cfgSearchPlaceholder && cfgSearchPlaceholder.value.trim() ? cfgSearchPlaceholder.value.trim() : DEFAULT_APPEARANCE.searchPlaceholder,
-                recentTitle: cfgRecentTitle && cfgRecentTitle.value.trim() ? cfgRecentTitle.value.trim() : DEFAULT_APPEARANCE.recentTitle,
-                upcomingTitle: cfgUpcomingTitle && cfgUpcomingTitle.value.trim() ? cfgUpcomingTitle.value.trim() : DEFAULT_APPEARANCE.upcomingTitle,
-                disclaimerText: cfgDisclaimerText ? cfgDisclaimerText.value : DEFAULT_APPEARANCE.disclaimerText,
-                filterAuthorsLabel: cfgFilterAuthorsLabel && cfgFilterAuthorsLabel.value.trim() ? cfgFilterAuthorsLabel.value.trim() : DEFAULT_APPEARANCE.filterAuthorsLabel,
-                filterStandalonesLabel: cfgFilterStandalonesLabel && cfgFilterStandalonesLabel.value.trim() ? cfgFilterStandalonesLabel.value.trim() : DEFAULT_APPEARANCE.filterStandalonesLabel,
-                backBtnLabel: cfgBackBtnLabel && cfgBackBtnLabel.value.trim() ? cfgBackBtnLabel.value.trim() : DEFAULT_APPEARANCE.backBtnLabel,
-                downloadBtnLabel: cfgDownloadBtnLabel && cfgDownloadBtnLabel.value.trim() ? cfgDownloadBtnLabel.value.trim() : DEFAULT_APPEARANCE.downloadBtnLabel,
-                translationNote: cfgTranslationNote && cfgTranslationNote.value.trim() ? cfgTranslationNote.value.trim() : DEFAULT_APPEARANCE.translationNote,
-                navHomeLabel: cfgNavHomeLabel && cfgNavHomeLabel.value.trim() ? cfgNavHomeLabel.value.trim() : DEFAULT_APPEARANCE.navHomeLabel,
-                navAllLabel: cfgNavAllLabel && cfgNavAllLabel.value.trim() ? cfgNavAllLabel.value.trim() : DEFAULT_APPEARANCE.navAllLabel,
-                lineHeight: cfgLineHeight ? (Number(cfgLineHeight.value) || DEFAULT_APPEARANCE.lineHeight) : DEFAULT_APPEARANCE.lineHeight,
-                gridGap: cfgGridGap ? (Number(cfgGridGap.value) || DEFAULT_APPEARANCE.gridGap) : DEFAULT_APPEARANCE.gridGap,
-                sectionGap: cfgSectionGap ? (Number(cfgSectionGap.value) || DEFAULT_APPEARANCE.sectionGap) : DEFAULT_APPEARANCE.sectionGap,
-                accentColor: accentVal,
-                cardBg: cardBgVal,
-                borderColor: borderVal,
-                cardRadius: cfgCardRadius ? (Number(cfgCardRadius.value) || 16) : 16,
-                btnRadius: cfgBtnRadius ? (Number(cfgBtnRadius.value) || 24) : 24
-            };
-
-            safeStorageSet(APPEARANCE_STORE_KEY, JSON.stringify(appearance));
-            applyAppearanceToUI();
-            if (adminAppearanceStatus) {
-                adminAppearanceStatus.textContent = 'Настройки сохранены.';
-                adminAppearanceStatus.style.display = 'block';
-            }
-            showToast('Оформление сохранено');
-        });
-    }
-
-    if (resetAppearanceBtn) {
-        resetAppearanceBtn.addEventListener('click', () => {
-            appearance = {
-                ...DEFAULT_APPEARANCE,
-                homeOrder: [...DEFAULT_APPEARANCE.homeOrder],
-                detailsOrder: [...DEFAULT_APPEARANCE.detailsOrder],
-                typo: buildDefaultTypo()
-            };
-            localStorage.removeItem(APPEARANCE_STORE_KEY);
-            applyAppearanceToUI();
-            syncAppearanceFormInputs();
-            if (adminAppearanceStatus) {
-                adminAppearanceStatus.textContent = 'Возвращены стандартные настройки.';
-                adminAppearanceStatus.style.display = 'block';
-            }
-            showToast('Настройки сброшены');
-        });
-    }
-
-    function renderAdminGalleryThumbs() {
-        if (!adminGalleryPreview) return;
-        adminGalleryPreview.innerHTML = '';
-        uploadedGalleryImages.forEach((src) => {
-            const img = document.createElement('img');
-            img.className = 'admin-gallery-thumb';
-            img.src = src;
-            img.alt = 'Арт';
-            adminGalleryPreview.appendChild(img);
-        });
-    }
-
-    function resetAdminForm() {
-        editingBookId = null;
-        uploadedCoverDataUrl = '';
-        uploadedGalleryImages = [];
-        uploadedBookFileName = '';
-
-        if (adminBookForm) adminBookForm.reset();
-        if (adminBookStatus) adminBookStatus.value = 'published';
-        if (adminSeriesMode) adminSeriesMode.value = 'standalone';
-        if (adminSeriesFields) adminSeriesFields.style.display = 'none';
-        if (adminCoverPreview) {
-            adminCoverPreview.src = '';
-            adminCoverPreview.style.display = 'none';
-        }
-        renderAdminGalleryThumbs();
-        if (adminBookFileName) adminBookFileName.textContent = '';
-        if (adminEditBanner) adminEditBanner.style.display = 'none';
-        if (adminSaveBookBtn) adminSaveBookBtn.textContent = 'Добавить книгу';
-    }
-
-    function setAdminStatusText(msg) {
-        if (!adminFormStatus) return;
-        adminFormStatus.textContent = msg;
-        adminFormStatus.style.display = 'block';
-    }
-
-    function renderAdminBooksList() {
-        if (adminBooksCount) adminBooksCount.textContent = String(allBooks.length);
-        if (!adminBooksList) return;
-        adminBooksList.innerHTML = '';
-
-        if (!allBooks.length) {
-            adminBooksList.innerHTML = '<p style="font-size: 12px; color: var(--gray-text);">Книг пока нет.</p>';
-            return;
-        }
-
-        [...allBooks].reverse().forEach((book) => {
-            const item = document.createElement('div');
-            item.className = 'admin-book-item';
-
-            const statusLabel = book.status === 'upcoming' ? 'Скоро появится' : 'В доступе';
-            const titleEl = document.createElement('p');
-            titleEl.className = 'admin-book-item-title';
-            titleEl.textContent = `${book.title || '—'} — ${book.author || '—'}`;
-
-            const metaEl = document.createElement('p');
-            metaEl.className = 'admin-book-item-meta';
-            const fileLabel = book.bookFileName ? `Файл: ${book.bookFileName}` : 'Файл: —';
-            metaEl.textContent = `${statusLabel} · ${formatSeriesLabel(book)} · ${fileLabel}`;
-
-            const actions = document.createElement('div');
-            actions.className = 'admin-book-item-actions';
-
-            const editBtn = document.createElement('button');
-            editBtn.type = 'button';
-            editBtn.className = 'admin-edit-btn';
-            editBtn.textContent = 'Изменить';
-            editBtn.addEventListener('click', () => startEditBook(book.id));
-
-            const delBtn = document.createElement('button');
-            delBtn.type = 'button';
-            delBtn.className = 'admin-delete-btn';
-            delBtn.textContent = 'Удалить';
-            delBtn.addEventListener('click', () => deleteBookById(book.id));
-
-            actions.appendChild(editBtn);
-            actions.appendChild(delBtn);
-
-            item.appendChild(titleEl);
-            item.appendChild(metaEl);
-            item.appendChild(actions);
-            adminBooksList.appendChild(item);
-        });
-    }
-
-    function startEditBook(bookId) {
-        const book = allBooks.find(b => b.id === bookId);
-        if (!book) return;
-
-        editingBookId = book.id;
-        if (adminFormStatus) adminFormStatus.style.display = 'none';
-
-        if (adminBookStatus) adminBookStatus.value = book.status === 'upcoming' ? 'upcoming' : 'published';
-        if (adminTitleInput) adminTitleInput.value = book.title && book.title !== '—' ? book.title : '';
-        if (adminAuthorInput) adminAuthorInput.value = book.author && book.author !== '—' ? book.author : '';
-
-        const rawSeries = (book.series || '').trim();
-        const hasSeries = Boolean(rawSeries && rawSeries !== '—' && rawSeries.toLowerCase() !== 'одиночная');
-        if (adminSeriesMode) adminSeriesMode.value = hasSeries ? 'series' : 'standalone';
-        if (adminSeriesFields) adminSeriesFields.style.display = hasSeries ? 'flex' : 'none';
-        if (adminSeriesNameInput) adminSeriesNameInput.value = hasSeries ? rawSeries : '';
-        if (adminSeriesNumInput) adminSeriesNumInput.value = hasSeries ? (book.seriesNumber || '') : '';
-
-        uploadedCoverDataUrl = book.customCoverDataUrl || '';
-        if (adminCoverPreview) {
-            if (uploadedCoverDataUrl) {
-                adminCoverPreview.src = uploadedCoverDataUrl;
-                adminCoverPreview.style.display = 'block';
-            } else {
-                adminCoverPreview.src = '';
-                adminCoverPreview.style.display = 'none';
-            }
-        }
-
-        uploadedGalleryImages = Array.isArray(book.gallery) ? [...book.gallery] : [];
-        renderAdminGalleryThumbs();
-
-        if (adminTropesInput) adminTropesInput.value = book.tropes && book.tropes !== '—' ? book.tropes : '';
-        if (adminWarningsInput) adminWarningsInput.value = book.warnings && book.warnings !== '—' ? book.warnings : '';
-        if (adminAnnotationInput) adminAnnotationInput.value = book.annotation && book.annotation !== '—' ? book.annotation : '';
-
-        uploadedBookFileName = book.bookFileName || '';
-        if (adminBookFileName) {
-            adminBookFileName.textContent = uploadedBookFileName ? `Файл: ${uploadedBookFileName}` : '';
-        }
-
-        if (adminEditBanner && adminEditBannerText) {
-            adminEditBannerText.textContent = `Редактирование: ${book.title || '—'}`;
-            adminEditBanner.style.display = 'flex';
-        }
-        if (adminSaveBookBtn) adminSaveBookBtn.textContent = 'Сохранить изменения';
-        adminPanel.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function deleteBookById(bookId) {
-        allBooks = allBooks.filter(b => b.id !== bookId);
-        saveStoredBooks(allBooks);
-
-        if (editingBookId === bookId) resetAdminForm();
-        if (currentOpenBookId === bookId) currentOpenBookId = null;
-
-        renderAdminBooksList();
-        renderHomeSections();
-        renderAuthorsList();
-        showToast('Книга удалена');
-    }
-
-    if (adminSeriesMode && adminSeriesFields) {
-        adminSeriesMode.addEventListener('change', () => {
-            adminSeriesFields.style.display = adminSeriesMode.value === 'series' ? 'flex' : 'none';
-        });
-    }
-
-    if (cancelEditBtn) {
-        cancelEditBtn.addEventListener('click', () => {
-            if (adminFormStatus) adminFormStatus.style.display = 'none';
-            resetAdminForm();
-        });
-    }
-
-    if (adminCoverInput) {
-        adminCoverInput.addEventListener('change', async () => {
-            const file = adminCoverInput.files && adminCoverInput.files[0];
-            if (!file) return;
-            const compressed = await compressImageFile(file, 450, 0.78);
-            if (compressed) {
-                uploadedCoverDataUrl = compressed;
-                if (adminCoverPreview) {
-                    adminCoverPreview.src = uploadedCoverDataUrl;
-                    adminCoverPreview.style.display = 'block';
-                }
-            }
-        });
-    }
-
-    if (adminGalleryInput) {
-        adminGalleryInput.addEventListener('change', async () => {
-            const files = adminGalleryInput.files ? Array.from(adminGalleryInput.files) : [];
-            if (!files.length) return;
-            const nextList = [...uploadedGalleryImages];
-            for (const file of files) {
-                const compressed = await compressImageFile(file, 500, 0.75);
-                if (compressed) nextList.push(compressed);
-            }
-            uploadedGalleryImages = nextList;
-            renderAdminGalleryThumbs();
-        });
-    }
-
-    if (adminBookFileInput) {
-        adminBookFileInput.addEventListener('change', () => {
-            const file = adminBookFileInput.files && adminBookFileInput.files[0];
-            if (file) {
-                uploadedBookFileName = file.name;
-                if (adminBookFileName) adminBookFileName.textContent = `Файл: ${uploadedBookFileName}`;
-            }
-        });
-    }
-
-    if (adminBookForm) {
-        adminBookForm.addEventListener('submit', (event) => {
-            event.preventDefault();
-            if (adminFormStatus) adminFormStatus.style.display = 'none';
-
-            const rawTitle = adminTitleInput ? adminTitleInput.value.trim() : '';
-            const rawAuthor = adminAuthorInput ? adminAuthorInput.value.trim() : '';
-            const statusVal = adminBookStatus ? adminBookStatus.value : 'published';
-            const seriesMode = adminSeriesMode ? adminSeriesMode.value : 'standalone';
-            const rawSeriesName = seriesMode === 'series' && adminSeriesNameInput ? adminSeriesNameInput.value.trim() : '';
-            const seriesNumber = seriesMode === 'series' && adminSeriesNumInput ? adminSeriesNumInput.value.trim() : '';
-            const rawTropes = adminTropesInput ? adminTropesInput.value.trim() : '';
-            const rawWarnings = adminWarningsInput ? adminWarningsInput.value.trim() : '';
-            const rawAnnotation = adminAnnotationInput ? adminAnnotationInput.value.trim() : '';
-
-            const record = {
-                id: editingBookId || `book_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-                title: rawTitle || '—',
-                author: rawAuthor || '—',
-                series: seriesMode === 'series' ? (rawSeriesName || '—') : 'Одиночная',
-                seriesNumber: seriesNumber,
-                tropes: rawTropes || '—',
-                warnings: rawWarnings || '—',
-                annotation: rawAnnotation || '—',
-                pages: '',
-                gallery: [...uploadedGalleryImages],
-                status: statusVal === 'upcoming' ? 'upcoming' : 'published',
-                customCoverDataUrl: uploadedCoverDataUrl,
-                bookFileName: uploadedBookFileName || '—'
-            };
-
-            const existingIdx = allBooks.findIndex(b => b.id === record.id);
-            if (existingIdx !== -1) {
-                allBooks[existingIdx] = record;
-            } else {
-                allBooks.push(record);
-            }
-
-            const savedOk = saveStoredBooks(allBooks);
-            if (!savedOk) return;
-
-            catalogLoaded = true;
-            const wasEditing = Boolean(editingBookId);
-            resetAdminForm();
-            renderAdminBooksList();
-            renderHomeSections();
-            renderAuthorsList();
-            setAdminStatusText(wasEditing ? 'Изменения сохранены.' : 'Книга добавлена в библиотеку.');
-            showToast(wasEditing ? 'Книга обновлена' : 'Книга добавлена');
-        });
-    }
-
-    window.logoutAccount = function() {
-        localStorage.removeItem(ACCESS_SESSION_KEY);
-        if (authPasswordInput) authPasswordInput.value = '';
-        hideAuthError();
-        showScreen('gate');
-    };
-
-    if (exitAdminBtn) {
-        exitAdminBtn.addEventListener('click', () => {
-            localStorage.removeItem(ACCESS_SESSION_KEY);
-            if (authPasswordInput) authPasswordInput.value = '';
-            hideAuthError();
-            showScreen('gate');
-        });
-    }
-
-    if (authForm) {
-        authForm.addEventListener('submit', (event) => {
-            event.preventDefault();
-            hideAuthError();
-
-            const enteredPassword = authPasswordInput ? authPasswordInput.value.trim() : '';
-            if (!enteredPassword) {
-                showAuthError('Введите индивидуальный пароль.');
-                return;
-            }
-
-            if (enteredPassword === ADMIN_PASSWORD) {
-                safeStorageSet(ACCESS_SESSION_KEY, JSON.stringify({ role: 'admin' }));
-                if (authPasswordInput) authPasswordInput.value = '';
-                showScreen('admin');
-                return;
-            }
-
-            if (enteredPassword === READER_PASSWORD) {
-                safeStorageSet(ACCESS_SESSION_KEY, JSON.stringify({ role: 'reader' }));
-                if (authPasswordInput) authPasswordInput.value = '';
-                showScreen('reader');
-                return;
-            }
-
-            showAuthError('Неверный пароль доступа.');
-        });
-    }
-
-    applyAppearanceToUI();
-    syncAppearanceFormInputs();
-
-    const activeSessionRaw = localStorage.getItem(ACCESS_SESSION_KEY);
-    if (activeSessionRaw) {
-        try {
-            const sessionObj = JSON.parse(activeSessionRaw);
-            if (sessionObj && sessionObj.role === 'admin') {
-                showScreen('admin');
-            } else if (sessionObj && sessionObj.role === 'reader') {
-                showScreen('reader');
-            } else {
-                showScreen('gate');
-            }
-        } catch (e) {
-            showScreen('gate');
-        }
+/* ============================================================================
+   VELVET PAGES — TELEGRAM MINI APP
+   Доступ к панели администратора открыт строго для Telegram-ника @aennaea
+   ============================================================================ */
+
+const ADMIN_USERNAME = 'aennaea';
+const STORAGE_KEYS = {
+  books: 'vp_books_v1',
+  orders: 'vp_orders_v1',
+  settings: 'vp_settings_v1',
+  readerPrefs: 'vp_reader_prefs_v1',
+};
+
+// Демо-каталог (используется, если рядом на GitHub ещё нет файла books.json)
+const DEFAULT_BOOKS = [
+  {
+    id: 'book-savage-wounds',
+    title: 'Дикие раны',
+    author: 'Лилиан Харрис',
+    genre: 'Дарк романс • 18+',
+    price: 290,
+    cover: '',
+    releaseAt: Date.now() + 8 * 24 * 60 * 60 * 1000, // через 8 дней
+    blurb:
+      'В мире, где фамилия значит больше клятв, одна случайная встреча переворачивает хрупкое перемирие. Полный перевод доступен за 10 дней до публикации в канале.',
+    chapters: [
+      {
+        title: 'Глава 1. Тишина перед бурей',
+        freePreview: true,
+        text: 'Дождь стучал по панорамным окнам особняка, размывая огни ночного города в мягкие розовые блики. Она знала, что переступать этот порог было ошибкой, но отступать уже поздно.\n\n«Ты опоздала», — голос прозвучал из полумрака раньше, чем она успела рассмотреть его силуэт. В этой комнате каждый шаг имел цену, и сегодня счёт был выставлен именно ей.',
+      },
+      {
+        title: 'Глава 2. Сделка на рассвете',
+        freePreview: false,
+        text: 'Утренний туман ещё держался над садом, когда на столе появился запечатанный конверт. Внутри лежал ключ и короткая записка: «Десять дней. Ни минутой больше».\n\nОна сжала плотную бумагу в пальцах, понимая, что правила игры только что изменились навсегда.',
+      },
+      {
+        title: 'Глава 3. Цена молчания',
+        freePreview: false,
+        text: 'За закрытыми дверями кабинета никто не повышал голоса — самые опасные решения всегда принимаются шёпотом. Он взглянул на часы и едва заметно усмехнулся: время работало против них обоих.',
+      },
+    ],
+  },
+  {
+    id: 'book-feel-it-all',
+    title: 'Почувствуй это всё',
+    author: 'Молли Гоинс',
+    genre: 'Маленький город • Слоубёрн',
+    price: 250,
+    cover: '',
+    releaseAt: Date.now() + 4 * 24 * 60 * 60 * 1000, // через 4 дня
+    blurb:
+      'Возвращение в Астер-Крик должно было стать тихой передышкой, но старые письма и человек, которого она поклялась забыть, меняют все планы.',
+    chapters: [
+      {
+        title: 'Глава 1. Дорога в Астер-Крик',
+        freePreview: true,
+        text: 'Вывеска на въезде в городок выцвела ещё прошлым летом, но запах сосен и свежего кофе из угловой пекарни остался точно таким же.\n\nОна припарковала машину у старого крыльца и сделала глубокий вдох. Десять месяцев тишины закончились в ту секунду, когда открылась дверь соседнего дома.',
+      },
+      {
+        title: 'Глава 2. Оставленные ключи',
+        freePreview: false,
+        text: 'На деревянной полке в прихожей до сих пор лежала связка с потёртым брелоком. Он не стал ничего убирать — словно знал, что однажды ей придётся вернуться.',
+      },
+    ],
+  },
+  {
+    id: 'book-velvet-letters',
+    title: 'Письма в бархатном переплёте',
+    author: 'Амели Росс',
+    genre: 'Романтика • Бесплатно',
+    price: 0,
+    cover: '',
+    releaseAt: Date.now() - 2 * 24 * 60 * 60 * 1000, // уже в общем доступе
+    blurb:
+      'Книга уже вышла в общий доступ в канале — можно читать полностью прямо здесь, чтобы оценить удобство встроенной читалки.',
+    chapters: [
+      {
+        title: 'Глава 1. Букинистическая лавка',
+        freePreview: true,
+        text: 'Между страницами старого романа лежала открытка без марки и адреса. Почерк был стремительным, чуть наклонным — будто автор боялся не успеть дописать последнюю строчку до отправления поезда.',
+      },
+    ],
+  },
+];
+
+// Глобальное состояние
+const state = {
+  tg: null,
+  user: {
+    id: null,
+    username: '',
+    firstName: 'Читатель',
+    lastName: '',
+    photoUrl: '',
+  },
+  isAdmin: false,
+  activeTab: 'catalog',
+  filter: 'all',
+  search: '',
+  books: [],
+  orders: [],
+  settings: {
+    prodamusUrl: 'https://your-shop.payform.ru/',
+    demoMode: true,
+  },
+  selectedBookId: null,
+  checkoutDiscount: 0,
+  reader: {
+    bookId: null,
+    chapterIndex: 0,
+    fontSize: 16,
+    theme: 'theme-soft',
+  },
+};
+
+/* ==================== 1. ИНИЦИАЛИЗАЦИЯ TELEGRAM MINI APP ==================== */
+function initTelegram() {
+  const tg = window.Telegram?.WebApp || null;
+  state.tg = tg;
+
+  if (tg) {
+    tg.ready();
+    tg.expand();
+
+    // Отключаем закрытие приложения свайпом вниз (важно для скролла читалки и модалок)
+    if (typeof tg.disableVerticalSwipes === 'function') {
+      tg.disableVerticalSwipes();
+    }
+
+    // Синхронизируем цвет системной шапки Telegram с палитрой Soft Pink
+    if (typeof tg.setHeaderColor === 'function') {
+      tg.setHeaderColor('#FBD6E8');
+    }
+    if (typeof tg.setBackgroundColor === 'function') {
+      tg.setBackgroundColor('#FEF1F7');
+    }
+
+    // Получаем данные текущего пользователя Telegram
+    const tgUser = tg.initDataUnsafe?.user;
+    if (tgUser) {
+      state.user = {
+        id: tgUser.id,
+        username: (tgUser.username || '').replace(/^@/, '').trim(),
+        firstName: tgUser.first_name || 'Читатель',
+        lastName: tgUser.last_name || '',
+        photoUrl: tgUser.photo_url || '',
+      };
+    }
+
+    // Обработка нативной кнопки "Назад" в Telegram
+    tg.BackButton.onClick(handleBackButton);
+  }
+
+  // Строгая проверка прав администратора: только @aennaea
+  state.isAdmin = state.user.username.toLowerCase() === ADMIN_USERNAME;
+}
+
+function haptic(type = 'light') {
+  try {
+    const hf = state.tg?.HapticFeedback;
+    if (!hf) return;
+    if (type === 'success' || type === 'error' || type === 'warning') {
+      hf.notificationOccurred(type);
     } else {
-        showScreen('gate');
+      hf.impactOccurred(type);
     }
-});
+  } catch (_) {}
+}
+
+function syncBackButton() {
+  const tg = state.tg;
+  if (!tg?.BackButton) return;
+
+  const hasOverlay =
+    !document.getElementById('checkout-modal').classList.contains('hidden') ||
+    !document.getElementById('reader-view').classList.contains('hidden') ||
+    !document.getElementById('book-modal').classList.contains('hidden');
+
+  if (hasOverlay || state.activeTab !== 'catalog') {
+    tg.BackButton.show();
+  } else {
+    tg.BackButton.hide();
+  }
+}
+
+function handleBackButton() {
+  haptic('light');
+  if (!document.getElementById('checkout-modal').classList.contains('hidden')) {
+    closeCheckoutModal();
+    return;
+  }
+  if (!document.getElementById('reader-view').classList.contains('hidden')) {
+    closeReader();
+    return;
+  }
+  if (!document.getElementById('book-modal').classList.contains('hidden')) {
+    closeBookModal();
+    return;
+  }
+  if (state.activeTab !== 'catalog') {
+    switchTab('catalog');
+  }
+}
+
+/* ==================== 2. ЗАГРУЗКА И ХРАНЕНИЕ ДАННЫХ ==================== */
+async function loadData() {
+  // Настройки Prodamus
+  const savedSettings = localStorage.getItem(STORAGE_KEYS.settings);
+  if (savedSettings) {
+    try {
+      state.settings = { ...state.settings, ...JSON.parse(savedSettings) };
+    } catch (_) {}
+  }
+
+  // Настройки читалки
+  const savedReader = localStorage.getItem(STORAGE_KEYS.readerPrefs);
+  if (savedReader) {
+    try {
+      const prefs = JSON.parse(savedReader);
+      state.reader.fontSize = prefs.fontSize || 16;
+      state.reader.theme = prefs.theme || 'theme-soft';
+    } catch (_) {}
+  }
+
+  // Заказы / выданные доступы
+  const savedOrders = localStorage.getItem(STORAGE_KEYS.orders);
+  if (savedOrders) {
+    try {
+      state.orders = JSON.parse(savedOrders);
+    } catch (_) {
+      state.orders = [];
+    }
+  }
+
+  // Книги: сначала пробуем локальные изменения, затем ./books.json с GitHub, затем DEFAULT_BOOKS
+  const savedBooks = localStorage.getItem(STORAGE_KEYS.books);
+  if (savedBooks) {
+    try {
+      state.books = JSON.parse(savedBooks);
+      return;
+    } catch (_) {}
+  }
+
+  try {
+    const res = await fetch('./books.json', { cache: 'no-store' });
+    if (res.ok) {
+      const json = await res.json();
+      if (Array.isArray(json) && json.length) {
+        state.books = json;
+        return;
+      }
+    }
+  } catch (_) {}
+
+  state.books = DEFAULT_BOOKS;
+}
+
+function saveBooks() {
+  localStorage.setItem(STORAGE_KEYS.books, JSON.stringify(state.books));
+}
+
+function saveOrders() {
+  localStorage.setItem(STORAGE_KEYS.orders, JSON.stringify(state.orders));
+}
+
+function saveSettings() {
+  localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(state.settings));
+}
+
+/* ==================== 3. ДОСТУП К КНИГАМ И ТАЙМЕРЫ ==================== */
+function isBookReleased(book) {
+  return !book.releaseAt || book.releaseAt <= Date.now() || Number(book.price) === 0;
+}
+
+function hasAccessToBook(book) {
+  if (state.isAdmin) return true; // @aennaea может проверять все книги в читалке
+  if (isBookReleased(book)) return true;
+
+  const currentUsername = state.user.username.toLowerCase();
+  const currentId = state.user.id ? String(state.user.id) : null;
+
+  return state.orders.some((order) => {
+    if (order.bookId !== book.id || order.status !== 'paid') return false;
+    const matchUsername =
+      currentUsername && order.username && order.username.toLowerCase() === currentUsername;
+    const matchId = currentId && order.tgId && String(order.tgId) === currentId;
+    const matchLocalGuest = !currentId && !currentUsername && order.tgId === 'guest';
+    return matchUsername || matchId || matchLocalGuest;
+  });
+}
+
+function formatCountdown(releaseAt) {
+  const diff = releaseAt - Date.now();
+  if (diff <= 0) return 'В общем доступе';
+
+  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+  const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+  const mins = Math.floor((diff / (1000 * 60)) % 60);
+
+  if (days > 0) return `${days}д ${hours}ч до выхода`;
+  return `${hours}ч ${mins}м до выхода`;
+}
+
+/* ==================== 4. НАВИГАЦИЯ ПО ВКЛАДКАМ ==================== */
+function switchTab(tabName) {
+  // Защита админ-вкладки от неавторизованного перехода
+  if (tabName === 'admin' && !state.isAdmin) {
+    showToast('Доступ только для администратора @aennaea');
+    return;
+  }
+
+  state.activeTab = tabName;
+  haptic('light');
+
+  document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
+  const target = document.getElementById(`view-${tabName}`);
+  if (target) target.classList.add('active');
+
+  document.querySelectorAll('.nav-item').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.tab === tabName);
+  });
+
+  if (tabName === 'library') renderLibrary();
+  if (tabName === 'profile') renderProfile();
+  if (tabName === 'admin') renderAdmin();
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  syncBackButton();
+}
+window.switchTab = switchTab;
+
+/* ==================== 5. РЕНДЕР КАТАЛОГА, ПОЛКИ, ПРОФИЛЯ ==================== */
+function renderProfileAndAdminVisibility() {
+  const greeting = document.getElementById('hero-greeting');
+  const displayName = state.user.firstName || 'Читатель';
+  greeting.textContent = state.user.username
+    ? `Привет, ${displayName} (@${state.user.username})`
+    : `Привет, ${displayName}`;
+
+  // Открываем UI админки исключительно для @aennaea
+  const adminNavBtn = document.getElementById('nav-admin-btn');
+  const adminShortcut = document.getElementById('profile-admin-shortcut');
+  adminNavBtn.classList.toggle('hidden', !state.isAdmin);
+  adminShortcut.classList.toggle('hidden', !state.isAdmin);
+}
+
+function renderCatalog() {
+  const grid = document.getElementById('catalog-grid');
+  const query = state.search.trim().toLowerCase();
+
+  const filtered = state.books.filter((book) => {
+    const owned = hasAccessToBook(book);
+    const released = isBookReleased(book);
+
+    if (state.filter === 'early' && released) return false;
+    if (state.filter === 'owned' && !owned) return false;
+    if (state.filter === 'free' && !released) return false;
+
+    if (query) {
+      const hay = `${book.title} ${book.author} ${book.genre}`.toLowerCase();
+      if (!hay.includes(query)) return false;
+    }
+    return true;
+  });
+
+  document.getElementById('hero-count').textContent = `${filtered.length} ${pluralizeBooks(filtered.length)}`;
+
+  if (!filtered.length) {
+    grid.innerHTML = `
+      <div class="glass-card empty-card" style="grid-column: 1 / -1;">
+        <h3>Ничего не найдено</h3>
+        <p>Попробуйте изменить фильтр или поисковый запрос.</p>
+      </div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered
+    .map((book) => {
+      const owned = hasAccessToBook(book);
+      const released = isBookReleased(book);
+
+      let badgeHtml = `<span class="cover-badge badge-early">Ранний доступ</span>`;
+      if (released) {
+        badgeHtml = `<span class="cover-badge badge-free">Открыто</span>`;
+      } else if (owned) {
+        badgeHtml = `<span class="cover-badge badge-owned">Доступ открыт</span>`;
+      }
+
+      const coverHtml = book.cover
+        ? `<img class="book-cover-img" src="${escapeHtml(book.cover)}" alt="${escapeHtml(book.title)}" loading="lazy" />`
+        : `<div class="cover-fallback"><strong>${escapeHtml(book.title)}</strong></div>`;
+
+      return `
+        <article class="book-card" onclick="openBookModal('${book.id}')">
+          <div class="book-cover-wrap">
+            ${coverHtml}
+            ${badgeHtml}
+          </div>
+          <h3 class="book-card-title">${escapeHtml(book.title)}</h3>
+          <p class="book-card-author">${escapeHtml(book.author)}</p>
+          <div class="book-card-footer">
+            <span class="countdown-pill" data-release="${book.releaseAt || 0}">
+              ${formatCountdown(book.releaseAt)}
+            </span>
+            <span class="price-tag">${released ? '0 ₽' : owned ? '✓' : `${book.price} ₽`}</span>
+          </div>
+        </article>
+      `;
+    })
+    .join('');
+}
+
+function renderLibrary() {
+  const list = document.getElementById('library-list');
+  const empty = document.getElementById('library-empty');
+  const ownedBooks = state.books.filter((b) => hasAccessToBook(b));
+
+  if (!ownedBooks.length) {
+    list.innerHTML = '';
+    empty.classList.remove('hidden');
+    return;
+  }
+
+  empty.classList.add('hidden');
+  list.innerHTML = ownedBooks
+    .map((book) => {
+      const thumb = book.cover
+        ? `<img class="library-thumb" src="${escapeHtml(book.cover)}" alt="" />`
+        : `<div class="library-thumb"></div>`;
+
+      return `
+        <div class="glass-card library-row" onclick="openReader('${book.id}', 0)">
+          ${thumb}
+          <div class="library-meta">
+            <h3>${escapeHtml(book.title)}</h3>
+            <p class="muted-label">${escapeHtml(book.author)} • ${book.chapters.length} гл.</p>
+          </div>
+          <button class="btn-dark">Читать</button>
+        </div>
+      `;
+    })
+    .join('');
+}
+
+function renderProfile() {
+  const avatar = document.getElementById('profile-avatar');
+  const fullName = `${state.user.firstName} ${state.user.lastName}`.trim() || 'Читатель';
+
+  if (state.user.photoUrl) {
+    avatar.innerHTML = `<img src="${escapeHtml(state.user.photoUrl)}" alt="" />`;
+  } else {
+    avatar.textContent = fullName.slice(0, 2).toUpperCase();
+  }
+
+  document.getElementById('profile-name').textContent = fullName;
+  document.getElementById('profile-username').textContent = state.user.username
+    ? `@${state.user.username}`
+    : 'Запущено вне Telegram';
+  document.getElementById('profile-id').textContent = `Telegram ID: ${state.user.id || 'локальный просмотр'}`;
+
+  const roleBadge = document.getElementById('profile-role-badge');
+  roleBadge.textContent = state.isAdmin ? 'Администратор' : 'Читатель';
+  roleBadge.classList.toggle('admin', state.isAdmin);
+
+  const ownedCount = state.books.filter((b) => hasAccessToBook(b)).length;
+  document.getElementById('profile-books-count').textContent = ownedCount;
+}
+
+/* ==================== 6. КАРТОЧКА КНИГИ ==================== */
+function openBookModal(bookId) {
+  const book = state.books.find((b) => b.id === bookId);
+  if (!book) return;
+
+  state.selectedBookId = bookId;
+  haptic('light');
+
+  const owned = hasAccessToBook(book);
+  const released = isBookReleased(book);
+
+  const coverHtml = book.cover
+    ? `<img class="detail-cover" src="${escapeHtml(book.cover)}" alt="${escapeHtml(book.title)}" />`
+    : `<div class="detail-cover cover-fallback"><strong>${escapeHtml(book.title)}</strong></div>`;
+
+  const chaptersHtml = book.chapters
+    .map((ch, idx) => {
+      const canOpen = owned || ch.freePreview;
+      return `
+        <div class="chapter-row ${canOpen ? '' : 'locked'}"
+             onclick="${canOpen ? `openReader('${book.id}', ${idx})` : `openCheckoutModal('${book.id}')`}">
+          <span>${escapeHtml(ch.title)}</span>
+          <span>${canOpen ? (ch.freePreview && !owned ? 'Ознакомит. →' : 'Читать →') : '🔒'}</span>
+        </div>
+      `;
+    })
+    .join('');
+
+  const ctaHtml = owned
+    ? `<button class="btn-bordeaux full-width" onclick="openReader('${book.id}', 0)">Читать книгу</button>`
+    : `<button class="btn-bordeaux full-width" onclick="openCheckoutModal('${book.id}')">
+         Открыть ранний доступ — ${book.price} ₽
+       </button>`;
+
+  document.getElementById('book-modal-content').innerHTML = `
+    <div class="detail-hero">
+      ${coverHtml}
+      <div class="detail-meta">
+        <h2>${escapeHtml(book.title)}</h2>
+        <p class="muted-label">${escapeHtml(book.author)}</p>
+        <span class="detail-genre">${escapeHtml(book.genre || 'Перевод')}</span>
+      </div>
+    </div>
+
+    <div class="detail-countdown-box">
+      <span class="muted-label">${released ? 'Статус публикации' : 'До выхода в общий канал'}</span>
+      <strong data-release="${book.releaseAt || 0}">${formatCountdown(book.releaseAt)}</strong>
+    </div>
+
+    <p class="detail-blurb">${escapeHtml(book.blurb)}</p>
+
+    <h3 style="font-size:15px; margin-bottom:10px;">Оглавление (${book.chapters.length})</h3>
+    <div class="chapter-preview-list">${chaptersHtml}</div>
+
+    ${ctaHtml}
+  `;
+
+  document.getElementById('book-modal').classList.remove('hidden');
+  syncBackButton();
+}
+window.openBookModal = openBookModal;
+
+function closeBookModal() {
+  document.getElementById('book-modal').classList.add('hidden');
+  syncBackButton();
+}
+window.closeBookModal = closeBookModal;
+
+/* ==================== 7. ОПЛАТА ЧЕРЕЗ PRODAMUS ==================== */
+function openCheckoutModal(bookId) {
+  const book = state.books.find((b) => b.id === bookId);
+  if (!book) return;
+
+  state.selectedBookId = bookId;
+  state.checkoutDiscount = 0;
+
+  document.getElementById('checkout-book-title').textContent = book.title;
+  document.getElementById('checkout-price').textContent = `${book.price} ₽`;
+  document.getElementById('checkout-final-price').textContent = `${book.price} ₽`;
+  document.getElementById('promo-input').value = '';
+  document.getElementById('promo-msg').textContent = '';
+  document.getElementById('checkout-demo-badge').classList.toggle('hidden', !state.settings.demoMode);
+
+  document.getElementById('checkout-modal').classList.remove('hidden');
+  haptic('light');
+  syncBackButton();
+}
+window.openCheckoutModal = openCheckoutModal;
+
+function closeCheckoutModal() {
+  document.getElementById('checkout-modal').classList.add('hidden');
+  syncBackButton();
+}
+window.closeCheckoutModal = closeCheckoutModal;
+
+function applyPromo() {
+  const book = state.books.find((b) => b.id === state.selectedBookId);
+  if (!book) return;
+
+  const code = document.getElementById('promo-input').value.trim().toUpperCase();
+  const msg = document.getElementById('promo-msg');
+
+  if (code === 'EARLY10') {
+    state.checkoutDiscount = 0.1;
+    const finalPrice = Math.round(book.price * 0.9);
+    document.getElementById('checkout-final-price').textContent = `${finalPrice} ₽`;
+    msg.textContent = 'Промокод применён: скидка 10%!';
+    haptic('success');
+  } else {
+    state.checkoutDiscount = 0;
+    document.getElementById('checkout-final-price').textContent = `${book.price} ₽`;
+    msg.textContent = 'Промокод не найден. Попробуйте EARLY10';
+    haptic('error');
+  }
+}
+
+function buildProdamusLink(book, finalPrice) {
+  const baseUrl = (state.settings.prodamusUrl || 'https://your-shop.payform.ru/').trim();
+  const orderId = `VP-${Date.now()}-${state.user.id || 'guest'}`;
+
+  const params = new URLSearchParams({
+    do: 'pay',
+    order_id: orderId,
+    customer_extra: `tg_id:${state.user.id || 'unknown'}|username:@${state.user.username || 'none'}|book:${book.id}`,
+    'products[0][name]': `Ранний доступ: ${book.title}`,
+    'products[0][price]': String(finalPrice),
+    'products[0][quantity]': '1',
+    'products[0][sku]': book.id,
+  });
+
+  const separator = baseUrl.includes('?') ? '&' : '?';
+  return `${baseUrl}${separator}${params.toString()}`;
+}
+
+function handleProdamusPay() {
+  const book = state.books.find((b) => b.id === state.selectedBookId);
+  if (!book) return;
+
+  const finalPrice = Math.round(book.price * (1 - state.checkoutDiscount));
+
+  if (state.settings.demoMode) {
+    // Мгновенная демо-оплата для тестирования без реального списания
+    state.orders.unshift({
+      id: `ORD-${Date.now().toString().slice(-5)}`,
+      bookId: book.id,
+      bookTitle: book.title,
+      username: state.user.username || 'guest',
+      tgId: state.user.id ? String(state.user.id) : 'guest',
+      amount: finalPrice,
+      status: 'paid',
+      method: 'Prodamus (демо)',
+      createdAt: new Date().toLocaleString('ru-RU'),
+    });
+    saveOrders();
+
+    haptic('success');
+    closeCheckoutModal();
+    closeBookModal();
+    renderCatalog();
+    showToast(`Доступ к «${book.title}» открыт!`);
+    setTimeout(() => openReader(book.id, 0), 350);
+    return;
+  }
+
+  // Боевой переход на форму Prodamus через tg.openLink (чтобы работали СБП и банковские приложения)
+  const payUrl = buildProdamusLink(book, finalPrice);
+  if (state.tg && typeof state.tg.openLink === 'function') {
+    state.tg.openLink(payUrl, { try_instant_view: false });
+  } else {
+    window.open(payUrl, '_blank', 'noopener');
+  }
+  showToast('Открываем защищённую форму Prodamus...');
+}
+
+/* ==================== 8. ВСТРОЕННАЯ ЧИТАЛКА ==================== */
+function openReader(bookId, chapterIndex = 0) {
+  const book = state.books.find((b) => b.id === bookId);
+  if (!book) return;
+
+  const chapter = book.chapters[chapterIndex] || book.chapters[0];
+  if (!chapter) return;
+
+  if (!hasAccessToBook(book) && !chapter.freePreview) {
+    openCheckoutModal(bookId);
+    return;
+  }
+
+  state.reader.bookId = bookId;
+  state.reader.chapterIndex = chapterIndex;
+
+  const overlay = document.getElementById('reader-view');
+  overlay.classList.remove('hidden');
+  applyReaderTheme(state.reader.theme);
+
+  document.getElementById('reader-book-title').textContent = book.title;
+  document.getElementById('reader-chapter-title').textContent = chapter.title;
+
+  // Селектор глав
+  const select = document.getElementById('reader-chapters-select');
+  select.innerHTML = book.chapters
+    .map((ch, idx) => {
+      const unlocked = hasAccessToBook(book) || ch.freePreview;
+      return `<option value="${idx}" ${idx === chapterIndex ? 'selected' : ''}>
+        ${unlocked ? '' : '🔒 '}${escapeHtml(ch.title)}
+      </option>`;
+    })
+    .join('');
+
+  // Текст главы
+  const article = document.getElementById('reader-content');
+  article.style.fontSize = `${state.reader.fontSize}px`;
+  article.innerHTML = chapter.text
+    .split(/\n+/)
+    .filter(Boolean)
+    .map((p) => `<p>${escapeHtml(p)}</p>`)
+    .join('');
+
+  // Персональный водяной знак (защита от скриншотов)
+  const wm = state.user.username
+    ? `@${state.user.username} • ID ${state.user.id || ''}`
+    : 'Velvet Pages • Ранний доступ';
+  document.getElementById('reader-watermark').textContent = wm;
+
+  // Кнопки переключения глав
+  document.getElementById('reader-prev-btn').disabled = chapterIndex <= 0;
+  document.getElementById('reader-next-btn').disabled = chapterIndex >= book.chapters.length - 1;
+
+  document.querySelector('.reader-body-wrap').scrollTop = 0;
+  haptic('light');
+  syncBackButton();
+}
+window.openReader = openReader;
+
+function closeReader() {
+  document.getElementById('reader-view').classList.add('hidden');
+  syncBackButton();
+}
+window.closeReader = closeReader;
+
+function applyReaderTheme(themeName) {
+  state.reader.theme = themeName;
+  const overlay = document.getElementById('reader-view');
+  overlay.classList.remove('theme-soft', 'theme-cream', 'theme-dark');
+  overlay.classList.add(themeName);
+
+  document.querySelectorAll('.theme-dot').forEach((dot) => {
+    dot.classList.toggle('active', dot.dataset.theme === themeName);
+  });
+
+  localStorage.setItem(
+    STORAGE_KEYS.readerPrefs,
+    JSON.stringify({ fontSize: state.reader.fontSize, theme: state.reader.theme })
+  );
+}
+
+/* ==================== 9. ПАНЕЛЬ АДМИНИСТРАТОРА (@aennaea) ==================== */
+function renderAdmin() {
+  if (!state.isAdmin) return;
+
+  const totalRevenue = state.orders.reduce((sum, o) => sum + (Number(o.amount) || 0), 0);
+  document.getElementById('kpi-revenue').textContent = `${totalRevenue} ₽`;
+  document.getElementById('kpi-orders').textContent = state.orders.length;
+  document.getElementById('kpi-books').textContent = state.books.length;
+
+  document.getElementById('prodamus-url-input').value = state.settings.prodamusUrl;
+  document.getElementById('prodamus-demo-toggle').checked = Boolean(state.settings.demoMode);
+
+  // Селектор книг для ручной выдачи доступа
+  const select = document.getElementById('grant-book-select');
+  select.innerHTML = state.books
+    .map((b) => `<option value="${b.id}">${escapeHtml(b.title)} (${b.price} ₽)</option>`)
+    .join('');
+
+  // Список книг
+  const booksList = document.getElementById('admin-books-list');
+  booksList.innerHTML = state.books
+    .map(
+      (b) => `
+      <div class="admin-item">
+        <div class="admin-item-meta">
+          <strong>${escapeHtml(b.title)}</strong>
+          <span>${escapeHtml(b.author)} • ${b.price} ₽ • ${formatCountdown(b.releaseAt)}</span>
+        </div>
+        <button class="btn-danger-sm" onclick="deleteBook('${b.id}')">Удалить</button>
+      </div>`
+    )
+    .join('');
+
+  // Список заказов
+  const ordersList = document.getElementById('admin-orders-list');
+  if (!state.orders.length) {
+    ordersList.innerHTML = `<p class="muted-label">Покупок пока нет.</p>`;
+  } else {
+    ordersList.innerHTML = state.orders
+      .map(
+        (o) => `
+        <div class="admin-item">
+          <div class="admin-item-meta">
+            <strong>@${escapeHtml(o.username)} — ${escapeHtml(o.bookTitle)}</strong>
+            <span>${o.amount} ₽ • ${escapeHtml(o.method)} • ${escapeHtml(o.createdAt)}</span>
+          </div>
+        </div>`
+      )
+      .join('');
+  }
+}
+
+function handleAddBook(e) {
+  e.preventDefault();
+  if (!state.isAdmin) return;
+
+  const title = document.getElementById('new-title').value.trim();
+  const author = document.getElementById('new-author').value.trim();
+  const price = Number(document.getElementById('new-price').value) || 0;
+  const days = Number(document.getElementById('new-days').value) || 0;
+  const genre = document.getElementById('new-genre').value.trim() || 'Перевод';
+  const cover = document.getElementById('new-cover').value.trim();
+  const blurb = document.getElementById('new-blurb').value.trim() || 'Ранний доступ за 10 дней до выхода в канале.';
+  const chapterText =
+    document.getElementById('new-chapter').value.trim() ||
+    'Текст первой главы будет добавлен администратором.';
+
+  const newBook = {
+    id: `book-${Date.now()}`,
+    title,
+    author,
+    genre,
+    price,
+    cover,
+    releaseAt: days > 0 ? Date.now() + days * 24 * 60 * 60 * 1000 : Date.now() - 1000,
+    blurb,
+    chapters: [{ title: 'Глава 1', freePreview: false, text: chapterText }],
+  };
+
+  state.books.unshift(newBook);
+  saveBooks();
+  e.target.reset();
+
+  haptic('success');
+  renderCatalog();
+  renderAdmin();
+  showToast('Книга добавлена! Экспортируйте books.json для GitHub.');
+}
+
+function deleteBook(bookId) {
+  if (!state.isAdmin) return;
+  state.books = state.books.filter((b) => b.id !== bookId);
+  saveBooks();
+  haptic('warning');
+  renderCatalog();
+  renderAdmin();
+  showToast('Книга удалена из каталога');
+}
+window.deleteBook = deleteBook;
+
+function handleGrantAccess() {
+  if (!state.isAdmin) return;
+  const rawUser = document.getElementById('grant-username').value.replace(/^@/, '').trim();
+  const bookId = document.getElementById('grant-book-select').value;
+  const book = state.books.find((b) => b.id === bookId);
+
+  if (!rawUser || !book) {
+    showToast('Укажите Telegram-ник читателя');
+    return;
+  }
+
+  state.orders.unshift({
+    id: `MAN-${Date.now().toString().slice(-5)}`,
+    bookId: book.id,
+    bookTitle: book.title,
+    username: rawUser,
+    tgId: '',
+    amount: 0,
+    status: 'paid',
+    method: 'Ручная выдача',
+    createdAt: new Date().toLocaleString('ru-RU'),
+  });
+  saveOrders();
+
+  document.getElementById('grant-username').value = '';
+  haptic('success');
+  renderAdmin();
+  showToast(`Доступ к «${book.title}» выдан @${rawUser}`);
+}
+
+function copyBooksJson() {
+  if (!state.isAdmin) return;
+  const jsonStr = JSON.stringify(state.books, null, 2);
+  navigator.clipboard
+    .writeText(jsonStr)
+    .then(() => {
+      haptic('success');
+      showToast('books.json скопирован в буфер обмена');
+    })
+    .catch(() => showToast('Не удалось скопировать — используйте скачивание'));
+}
+
+function downloadBooksJson() {
+  if (!state.isAdmin) return;
+  const blob = new Blob([JSON.stringify(state.books, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'books.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('Файл books.json скачан');
+}
+
+/* ==================== 10. УТИЛИТЫ И ОБРАБОТЧИКИ ==================== */
+function showToast(message) {
+  const toast = document.getElementById('toast');
+  toast.textContent = message;
+  toast.classList.remove('hidden');
+  clearTimeout(showToast._timer);
+  showToast._timer = setTimeout(() => toast.classList.add('hidden'), 2600);
+}
+
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function pluralizeBooks(n) {
+  const mod10 = n % 10;
+  const mod100 = n % 100;
+  if (mod10 === 1 && mod100 !== 11) return 'книга';
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return 'книги';
+  return 'книг';
+}
+
+function bindEvents() {
+  // Нижнее меню
+  document.querySelectorAll('.nav-item').forEach((btn) => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+
+  // Поиск и фильтры
+  document.getElementById('search-input').addEventListener('input', (e) => {
+    state.search = e.target.value;
+    renderCatalog();
+  });
+
+  document.querySelectorAll('.filter-chip').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      haptic('light');
+      document.querySelectorAll('.filter-chip').forEach((c) => c.classList.remove('active'));
+      chip.classList.add('active');
+      state.filter = chip.dataset.filter;
+      renderCatalog();
+    });
+  });
+
+  // Закрытие карточки по клику на фон
+  document.getElementById('book-modal-backdrop').addEventListener('click', closeBookModal);
+
+  // Оплата Prodamus
+  document.getElementById('apply-promo-btn').addEventListener('click', applyPromo);
+  document.getElementById('pay-prodamus-btn').addEventListener('click', handleProdamusPay);
+
+  // Читалка
+  document.getElementById('reader-chapters-select').addEventListener('change', (e) => {
+    openReader(state.reader.bookId, Number(e.target.value));
+  });
+
+  document.getElementById('reader-prev-btn').addEventListener('click', () => {
+    if (state.reader.chapterIndex > 0) {
+      openReader(state.reader.bookId, state.reader.chapterIndex - 1);
+    }
+  });
+
+  document.getElementById('reader-next-btn').addEventListener('click', () => {
+    const book = state.books.find((b) => b.id === state.reader.bookId);
+    if (book && state.reader.chapterIndex < book.chapters.length - 1) {
+      openReader(state.reader.bookId, state.reader.chapterIndex + 1);
+    }
+  });
+
+  document.getElementById('font-dec-btn').addEventListener('click', () => {
+    state.reader.fontSize = Math.max(13, state.reader.fontSize - 1);
+    document.getElementById('reader-content').style.fontSize = `${state.reader.fontSize}px`;
+    localStorage.setItem(
+      STORAGE_KEYS.readerPrefs,
+      JSON.stringify({ fontSize: state.reader.fontSize, theme: state.reader.theme })
+    );
+  });
+
+  document.getElementById('font-inc-btn').addEventListener('click', () => {
+    state.reader.fontSize = Math.min(24, state.reader.fontSize + 1);
+    document.getElementById('reader-content').style.fontSize = `${state.reader.fontSize}px`;
+    localStorage.setItem(
+      STORAGE_KEYS.readerPrefs,
+      JSON.stringify({ fontSize: state.reader.fontSize, theme: state.reader.theme })
+    );
+  });
+
+  document.querySelectorAll('.theme-dot').forEach((dot) => {
+    dot.addEventListener('click', () => {
+      haptic('light');
+      applyReaderTheme(dot.dataset.theme);
+    });
+  });
+
+  // Админка
+  document.getElementById('admin-add-form').addEventListener('submit', handleAddBook);
+  document.getElementById('grant-btn').addEventListener('click', handleGrantAccess);
+  document.getElementById('copy-json-btn').addEventListener('click', copyBooksJson);
+  document.getElementById('export-json-btn').addEventListener('click', downloadBooksJson);
+  document.getElementById('save-settings-btn').addEventListener('click', () => {
+    if (!state.isAdmin) return;
+    state.settings.prodamusUrl = document.getElementById('prodamus-url-input').value.trim();
+    state.settings.demoMode = document.getElementById('prodamus-demo-toggle').checked;
+    saveSettings();
+    haptic('success');
+    showToast('Настройки Prodamus сохранены');
+  });
+
+  // Живое обновление таймеров раз в минуту
+  setInterval(() => {
+    document.querySelectorAll('[data-release]').forEach((el) => {
+      const ts = Number(el.dataset.release);
+      if (ts) el.textContent = formatCountdown(ts);
+    });
+  }, 60000);
+}
+
+/* ==================== СТАРТ ПРИЛОЖЕНИЯ ==================== */
+(async function bootstrap() {
+  initTelegram();
+  await loadData();
+  bindEvents();
+  renderProfileAndAdminVisibility();
+  renderCatalog();
+  syncBackButton();
+})();
