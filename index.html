@@ -11,7 +11,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="./style.css" />
+  <!-- ?v=4 сбрасывает старый кэш Telegram WebView -->
+  <link rel="stylesheet" href="./style.css?v=4" />
 </head>
 <body>
   <div class="ambient-bg" aria-hidden="true">
@@ -41,7 +42,7 @@
         <div class="filter-row">
           <button class="filter-chip active" data-filter="all">Все книги</button>
           <button class="filter-chip" data-filter="early">В раннем доступе</button>
-          <button class="filter-chip" data-filter="free">Уже в канале</button>
+          <button class="filter-chip" data-filter="soon">Скоро</button>
         </div>
       </header>
 
@@ -169,13 +170,21 @@
 
           <div class="form-row-2">
             <div class="form-group">
-              <label for="new-days">Дней до общего выхода</label>
-              <input id="new-days" type="number" min="0" max="60" value="10" required />
+              <label for="new-status">Статус</label>
+              <select id="new-status">
+                <option value="early">В раннем доступе</option>
+                <option value="soon">Скоро</option>
+              </select>
             </div>
             <div class="form-group">
-              <label for="new-genre">Тропы / Жанр</label>
-              <input id="new-genre" type="text" placeholder="Дарк романс • 18+" />
+              <label for="new-days">Дней до выхода</label>
+              <input id="new-days" type="number" min="0" max="60" value="10" required />
             </div>
+          </div>
+
+          <div class="form-group">
+            <label for="new-genre">Тропы / Жанр</label>
+            <input id="new-genre" type="text" placeholder="Дарк романс • 18+" />
           </div>
 
           <!-- Загрузка файла обложки (PNG / JPEG) -->
@@ -322,7 +331,7 @@
     </header>
     <div class="reader-body-wrap">
       <article id="reader-content" class="reader-article"></article>
-      <div class="reader-cta-box glass-card">
+      <div id="reader-cta-box" class="reader-cta-box glass-card">
         <p>Понравился перевод? Получите полную книгу на 10 дней раньше общего релиза.</p>
         <button id="reader-buy-btn" class="btn-bordeaux full-width">Купить ранний доступ</button>
       </div>
@@ -331,6 +340,7 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="./app.js"></script>
+  <!-- ?v=4 сбрасывает старый кэш Telegram WebView -->
+  <script src="./app.js?v=4"></script>
 </body>
 </html>
