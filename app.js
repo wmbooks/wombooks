@@ -6,7 +6,7 @@
 const APP_CONFIG = {
   ADMIN_USERNAME: 'aennaea',
   // Опционально: впишите сюда свой числовой Telegram ID (в кавычках), чтобы админка открывалась даже при смене ника
-  ADMIN_IDS: [],
+  ADMIN_IDS: [1098066054],
   // Ссылка на вашу платёжную форму Prodamus
   PRODAMUS_URL: 'https://your-shop.payform.ru/',
   // URL развёрнутого Google Apps Script (Web App)
