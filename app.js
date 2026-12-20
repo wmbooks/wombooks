@@ -8,7 +8,7 @@ const APP_CONFIG = {
   // Опционально: впишите сюда свой числовой Telegram ID (в кавычках)
   ADMIN_IDS: [],
   // Ссылка на вашу платёжную форму Prodamus
-  PRODAMUS_URL: 'https://your-shop.payform.ru/',
+  PRODAMUS_URL: 'https://link.payform.ru/?paymentLinkId=1622fba7-bcff-4309-af4e-8b466ee7d3cc',
   // URL развёрнутого Google Apps Script (Web App)
   API_URL: '',
 };
