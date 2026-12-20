@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Velvet Pages — Ранний доступ</title>
+  <title>WOMBOOKS — Ранний доступ</title>
 
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
@@ -25,18 +25,17 @@
     <main id="view-catalog" class="view active">
       <header class="hero-header">
         <div class="hero-top-row">
-          <span class="brand-pill">Velvet Pages</span>
+          <span class="brand-pill">WOMBOOKS</span>
           <span class="live-pill"><span class="live-dot"></span>Ранний доступ −10 дней</span>
         </div>
-        <h1 class="hero-title">Истории, которые<br>читают первыми.</h1>
-        <p id="hero-greeting" class="hero-subtitle">Загружаем витрину...</p>
+        <h1 class="hero-title">Ранний доступ к полюбившимся историям</h1>
 
         <div class="search-box glass-pill">
           <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="11" cy="11" r="7"></circle>
             <path d="M20 20l-3.5-3.5"></path>
           </svg>
-          <input id="search-input" type="search" placeholder="Найти книгу, автора или троп..." autocomplete="off" />
+          <input id="search-input" type="search" placeholder="Найти книгу, автора, серию или троп..." autocomplete="off" />
         </div>
 
         <div class="filter-row">
@@ -55,7 +54,7 @@
       </section>
     </main>
 
-    <!-- ==================== 2. КАК ПОЛУЧИТЬ КНИГУ / ПРОФИЛЬ ==================== -->
+    <!-- ==================== 2. ПРОФИЛЬ ==================== -->
     <main id="view-profile" class="view">
       <header class="page-header">
         <h1>Профиль</h1>
@@ -63,7 +62,7 @@
       </header>
 
       <section class="profile-card glass-card">
-        <div id="profile-avatar" class="avatar-circle">VP</div>
+        <div id="profile-avatar" class="avatar-circle">WB</div>
         <div class="profile-info">
           <div class="profile-name-row">
             <h2 id="profile-name">Читатель</h2>
@@ -102,7 +101,6 @@
         <p id="admin-sync-status" class="muted-label">Заказы и каталог синхронизированы</p>
       </header>
 
-      <!-- KPI -->
       <section class="kpi-grid">
         <div class="glass-card kpi-card">
           <span class="stat-label">Ждут файл</span>
@@ -118,7 +116,7 @@
         </div>
       </section>
 
-      <!-- Входящие заказы (главный блок) -->
+      <!-- Входящие заказы -->
       <section class="glass-card admin-section">
         <div class="section-head-inline">
           <h3>Заказы от Prodamus</h3>
@@ -141,10 +139,23 @@
 
         <form id="admin-book-form" class="admin-form">
           <input id="edit-book-id" type="hidden" />
+
           <div class="form-group">
             <label for="new-title">Название книги</label>
             <input id="new-title" type="text" required placeholder="Например: Дикие раны" />
           </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="new-series">Серия</label>
+              <input id="new-series" type="text" placeholder="Семья Мессина" />
+            </div>
+            <div class="form-group">
+              <label for="new-series-num">Номер в серии</label>
+              <input id="new-series-num" type="text" placeholder="4" />
+            </div>
+          </div>
+
           <div class="form-row-2">
             <div class="form-group">
               <label for="new-author">Автор</label>
@@ -155,6 +166,7 @@
               <input id="new-price" type="number" min="0" value="290" required />
             </div>
           </div>
+
           <div class="form-row-2">
             <div class="form-group">
               <label for="new-days">Дней до общего выхода</label>
@@ -166,6 +178,20 @@
             </div>
           </div>
 
+          <!-- Загрузка файла обложки (PNG / JPEG) -->
+          <div class="form-group cover-upload-box">
+            <label for="new-cover-file">🖼 Обложка книги (PNG или JPEG)</label>
+            <div class="cover-upload-row">
+              <div id="cover-preview-wrap" class="cover-preview-thumb hidden">
+                <img id="cover-preview-img" src="" alt="Превью обложки" />
+              </div>
+              <div class="cover-upload-controls">
+                <input id="new-cover-file" type="file" accept="image/png, image/jpeg" class="file-input-styled" />
+                <button id="clear-cover-btn" type="button" class="btn-ghost-sm hidden">Убрать обложку</button>
+              </div>
+            </div>
+          </div>
+
           <div class="form-group file-field-box">
             <label for="new-file-url">📎 Файл книги (прикрепляется 1 раз)</label>
             <input id="new-file-url" type="text" placeholder="Ссылка на файл в Google Диске или tg:file_id" />
@@ -173,22 +199,25 @@
           </div>
 
           <div class="form-group">
-            <label for="new-cover">URL обложки (необязательно)</label>
-            <input id="new-cover" type="url" placeholder="https://..." />
-          </div>
-          <div class="form-group">
             <label for="new-blurb">Аннотация</label>
             <textarea id="new-blurb" rows="3" placeholder="О чём книга..."></textarea>
           </div>
+
+          <div class="form-group">
+            <label for="new-note">Примечание под аннотацией</label>
+            <textarea id="new-note" rows="4"></textarea>
+          </div>
+
           <div class="form-group">
             <label for="new-preview">Ознакомительный фрагмент (бесплатно в карточке)</label>
             <textarea id="new-preview" rows="3" placeholder="Первые абзацы для разогрева интереса..."></textarea>
           </div>
+
           <button id="save-book-btn" type="submit" class="btn-bordeaux full-width">Сохранить книгу</button>
         </form>
       </section>
 
-      <!-- Список книг в каталоге -->
+      <!-- Список книг на витрине -->
       <section class="glass-card admin-section">
         <h3>Книги на витрине</h3>
         <div id="admin-books-list" class="admin-list"></div>
@@ -213,7 +242,6 @@
         <span>Профиль</span>
       </button>
 
-      <!-- Показывается только для @aennaea -->
       <button id="nav-admin-btn" class="nav-item hidden" data-tab="admin">
         <span class="nav-icon-wrap">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -275,7 +303,7 @@
     </div>
   </div>
 
-  <!-- ==================== ПРОСМОТР ОЗНАКОМИТЕЛЬНОГО ФРАГМЕНТА ==================== -->
+  <!-- ==================== ОЗНАКОМИТЕЛЬНЫЙ ФРАГМЕНТ ==================== -->
   <div id="reader-view" class="reader-overlay theme-soft hidden">
     <header class="reader-topbar">
       <button class="icon-btn" onclick="closeReader()" aria-label="Назад">
