@@ -98,7 +98,7 @@ html, body {
 
 .muted-label { color: var(--muted); font-size: 13px; line-height: 1.4; }
 
-/* ==================== HERO (ВИТРИНА) ==================== */
+/* ==================== HERO ==================== */
 .hero-header { padding-top: 6px; margin-bottom: 20px; }
 .hero-top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 16px; }
 
@@ -123,10 +123,7 @@ html, body {
   color: var(--bordeaux); margin-bottom: 10px;
 }
 
-.hero-subtitle {
-  font-size: 13.5px; line-height: 1.48; color: var(--muted);
-  margin-bottom: 16px;
-}
+.hero-subtitle { font-size: 13.5px; line-height: 1.48; color: var(--muted); margin-bottom: 16px; }
 
 .filter-row { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
 .filter-row::-webkit-scrollbar { display: none; }
@@ -139,7 +136,7 @@ html, body {
 }
 .filter-chip.active { background: var(--bordeaux); color: #fff; border-color: var(--bordeaux); }
 
-/* ==================== ВИТРИНА КНИГ (УДЛИНЁННАЯ ОБЛОЖКА) ==================== */
+/* ==================== ВИТРИНА КНИГ ==================== */
 .section-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 12px; }
 .section-head h2 { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
 
@@ -153,7 +150,6 @@ html, body {
 }
 .book-card:active { transform: scale(0.97); }
 
-/* Удлинённый книжный формат обложки (2:3) */
 .book-cover-wrap {
   position: relative; width: 100%; aspect-ratio: 2 / 3; border-radius: 18px;
   overflow: hidden; margin-bottom: 10px;
@@ -187,7 +183,6 @@ html, body {
 .book-card-author { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
 .book-card-footer { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 
-/* Двухстрочный таймер на карточке: "Нд Нч" + ниже "до выхода" */
 .countdown-pill {
   display: inline-flex; flex-direction: column; align-items: flex-start;
   line-height: 1.15; color: var(--bordeaux); background: var(--soft-pink);
@@ -225,13 +220,8 @@ html, body {
 .clean-list { list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: var(--muted); line-height: 1.48; }
 .clean-list li::before { content: "• "; color: var(--pink); font-weight: 800; }
 
-.remember-block {
-  border-color: rgba(234, 142, 171, 0.45);
-  background: rgba(255, 245, 250, 0.82);
-}
-.info-paragraph {
-  font-size: 13px; line-height: 1.5; color: var(--muted);
-}
+.remember-block { border-color: rgba(234, 142, 171, 0.45); background: rgba(255, 245, 250, 0.82); }
+.info-paragraph { font-size: 13px; line-height: 1.5; color: var(--muted); }
 
 /* ==================== КНОПКИ ==================== */
 .btn-bordeaux, .btn-dark, .btn-ghost-sm, .btn-danger-sm {
@@ -264,8 +254,7 @@ html, body {
 }
 .admin-title-single {
   font-size: clamp(22px, 6vw, 27px) !important;
-  white-space: nowrap;
-  line-height: 1.15;
+  white-space: nowrap; line-height: 1.15;
 }
 .admin-head-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 
@@ -279,13 +268,18 @@ html, body {
 .section-head-inline { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
 .section-head-inline h3 { margin-bottom: 0; }
 
-.order-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+.order-tabs { display: flex; gap: 6px; margin-bottom: 10px; }
 .order-tab {
   flex: 1; padding: 8px 10px; border-radius: 999px; border: 1px solid rgba(90, 0, 22, 0.12);
   background: rgba(255, 255, 255, 0.7); color: var(--muted); font-family: inherit;
   font-size: 12px; font-weight: 700; cursor: pointer;
 }
 .order-tab.active { background: var(--bordeaux); color: #fff; border-color: var(--bordeaux); }
+
+.admin-tools-row {
+  display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;
+}
+.admin-tools-row .btn-ghost-sm { flex: 1; text-align: center; }
 
 .orders-list { display: flex; flex-direction: column; gap: 10px; }
 .order-card {
@@ -303,8 +297,15 @@ html, body {
 .order-status-pill.waiting { background: var(--cotton-candy); color: var(--bordeaux); }
 .order-status-pill.sent { background: #DCFCE7; color: #166534; }
 
-.order-details { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+.order-details { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); margin-bottom: 10px; }
 .order-email-line { color: var(--ink); font-weight: 600; word-break: break-all; }
+
+.order-book-picker {
+  width: 100%; margin-bottom: 10px; padding: 9px 12px; border-radius: 12px;
+  border: 1px solid rgba(90, 0, 22, 0.16); background: #fff; font-family: inherit;
+  font-size: 12px; color: var(--ink);
+}
+
 .order-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .order-actions .btn-bordeaux { flex: 1; padding: 10px 14px; font-size: 13px; }
 
@@ -401,17 +402,11 @@ html, body {
 .sheet-scroll { overflow-y: auto; padding-bottom: 6px; }
 
 .detail-hero { display: flex; gap: 14px; margin-bottom: 16px; padding-top: 6px; }
-/* Удлинённая обложка в карточке книги (2:3) */
 .detail-cover { width: 112px; height: 168px; border-radius: 18px; object-fit: cover; flex-shrink: 0; overflow: hidden; }
-.detail-series {
-  font-size: 12px; font-weight: 700; color: var(--pink);
-  margin-bottom: 4px; padding-right: 26px;
-}
-.detail-meta h2 { font-size: 20px; line-height: 1.15; color: var(--bordeaux); margin-bottom: 4px; padding-right: 26px; }
 .detail-meta { flex: 1; min-width: 0; }
-.detail-genres {
-  display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;
-}
+.detail-series { font-size: 12px; font-weight: 700; color: var(--pink); margin-bottom: 4px; padding-right: 26px; }
+.detail-meta h2 { font-size: 20px; line-height: 1.15; color: var(--bordeaux); margin-bottom: 4px; padding-right: 26px; }
+.detail-genres { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .detail-genre {
   display: inline-block; font-size: 11px; font-weight: 600;
   background: rgba(255, 201, 226, 0.65); color: var(--bordeaux); padding: 4px 10px; border-radius: 999px;
@@ -444,8 +439,9 @@ html, body {
 .prodamus-badge { font-size: 11px; font-weight: 700; color: var(--bordeaux); background: var(--cotton-candy); padding: 5px 10px; border-radius: 999px; }
 .delivery-tag { font-size: 11px; font-weight: 700; color: #fff; background: #1B1215; padding: 5px 10px; border-radius: 999px; }
 .checkout-body h2 { font-size: 20px; color: var(--bordeaux); margin-bottom: 6px; }
+.checkout-email-group { margin-top: 12px; margin-bottom: 0; }
 
-.price-summary { padding: 14px 16px; margin: 16px 0; }
+.price-summary { padding: 14px 16px; margin: 14px 0; }
 .price-line { display: flex; justify-content: space-between; font-size: 14px; color: var(--muted); margin-bottom: 8px; }
 .price-line:last-child { margin-bottom: 0; color: var(--ink); }
 .checkout-footnote { text-align: center; font-size: 11px; color: var(--muted); margin-top: 10px; line-height: 1.4; }
