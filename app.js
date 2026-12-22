@@ -8,7 +8,7 @@ const APP_CONFIG = {
   ADMIN_IDS: ['1098066054'],
   BOT_USERNAME: 'wombookbot',
   PRODAMUS_URL: 'https://link.payform.ru/?paymentLinkId=1622fba7-bcff-4309-af4e-8b466ee7d3cc',
-  API_URL: 'https://script.google.com/macros/s/ВАША_ССЫЛКА/exec',
+  API_URL: 'https://script.google.com/macros/s/AKfycby6NVKaNNjjnrst88gwVoAxSfJImBFXVEdaH7J2kUUKqs81qI8ACBXuNY9swqNPxw5ceg/exec',
 };
 
 const DEFAULT_BOOK_NOTE =
