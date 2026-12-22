@@ -466,6 +466,12 @@ function buildProdamusLink(book, orderId, buyerEmail) {
     'products[0][sku]': book.id,
   });
 
+  const cleanBot = String(APP_CONFIG.BOT_USERNAME || '').replace(/^@/, '').trim();
+  if (cleanBot && !cleanBot.includes('НИК_ВАШЕГО_БОТА')) {
+    params.set('urlSuccess', `https://t.me/${cleanBot}?start=paid_${orderId}`);
+    params.set('urlReturn', `https://t.me/${cleanBot}`);
+  }
+
   return `${baseUrl}${baseUrl.includes('?') ? '&' : '?'}${params.toString()}`;
 }
 
