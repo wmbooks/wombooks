@@ -413,6 +413,13 @@ function openBookModal(bookId) {
   const hasPreview = Boolean(book.chapters && book.chapters[0]?.text);
   const noteText = (book.note !== undefined ? book.note : DEFAULT_BOOK_NOTE).trim();
   const coverHtml = renderCoverHtml(book, 'detail-cover', 'detail-cover cover-fallback');
+  const genresList = String(book.genre || '')
+    .split(/[,•]/)
+    .map((item) => item.trim())
+    .filter(Boolean);
+  const genresHtml = (genresList.length ? genresList : ['Перевод'])
+    .map((item) => `<span class="detail-genre">${escapeHtml(item)}</span>`)
+    .join('');
 
   document.getElementById('book-modal-content').innerHTML = `
     <div class="detail-hero">
@@ -421,7 +428,7 @@ function openBookModal(bookId) {
         ${seriesLabel ? `<p class="detail-series">${escapeHtml(seriesLabel)}</p>` : ''}
         <h2>${escapeHtml(book.title)}</h2>
         <p class="muted-label">${escapeHtml(book.author)}</p>
-        <span class="detail-genre">${escapeHtml(book.genre || 'Перевод')}</span>
+        <div class="detail-genres">${genresHtml}</div>
       </div>
     </div>
 
