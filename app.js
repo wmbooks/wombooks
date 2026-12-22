@@ -5,16 +5,14 @@
 
 const APP_CONFIG = {
   ADMIN_USERNAME: 'aennaea',
-  ADMIN_IDS: [],
+  ADMIN_IDS: [1098066054],
   // https://link.payform.ru/?paymentLinkId=1622fba7-bcff-4309-af4e-8b466ee7d3cc
-  PRODAMUS_URL: 'https://your-shop.payform.ru/',
+  PRODAMUS_URL: 'https://link.payform.ru/?paymentLinkId=1622fba7-bcff-4309-af4e-8b466ee7d3cc',
   // https://script.google.com/macros/s/AKfycby6NVKaNNjjnrst88gwVoAxSfJImBFXVEdaH7J2kUUKqs81qI8ACBXuNY9swqNPxw5ceg/exec?secret=Wombooks1
-  API_URL: '',
+  API_URL: 'https://script.google.com/macros/s/AKfycby6NVKaNNjjnrst88gwVoAxSfJImBFXVEdaH7J2kUUKqs81qI8ACBXuNY9swqNPxw5ceg/exec',
 };
 
 const DEFAULT_BOOK_NOTE =
-  'После оплаты бот пришлет файл книги прямо в Telegram.\n' +
-  'Материалы запрещено распространять, печатать и использовать в коммерческих целях.\n' +
   'Книга предназначена исключительно для личного пользования.';
 
 const DEMO_BOOKS = [
