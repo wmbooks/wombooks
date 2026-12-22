@@ -371,7 +371,7 @@ function renderCatalog() {
             <div class="countdown-pill" data-release="${book.releaseAt || 0}" data-mode="card">
               ${renderCardCountdownInner(book.releaseAt)}
             </div>
-            <span class="price-tag">${soon ? 'Скоро' : `${book.price} ₽`}</span>
+            ${soon ? '' : `<span class="price-tag">${book.price} ₽</span>`}
           </div>
         </article>`;
     })
