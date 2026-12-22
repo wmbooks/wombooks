@@ -6,9 +6,9 @@
 const APP_CONFIG = {
   ADMIN_USERNAME: 'aennaea',
   ADMIN_IDS: [],
-  // Вставьте базовый адрес вашей платёжной страницы Prodamus (https://ваше-имя.payform.ru/)
+  // https://link.payform.ru/?paymentLinkId=1622fba7-bcff-4309-af4e-8b466ee7d3cc
   PRODAMUS_URL: 'https://your-shop.payform.ru/',
-  // Вставьте URL развёрнутого Google Apps Script (.../exec)
+  // https://script.google.com/macros/s/AKfycby6NVKaNNjjnrst88gwVoAxSfJImBFXVEdaH7J2kUUKqs81qI8ACBXuNY9swqNPxw5ceg/exec?secret=Wombooks1
   API_URL: '',
 };
 
