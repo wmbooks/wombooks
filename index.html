@@ -11,8 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
-  <!-- ?v=5 сбрасывает старый кэш Telegram WebView -->
-  <link rel="stylesheet" href="./style.css?v=6" />
+  <link rel="stylesheet" href="./style.css?v=7" />
 </head>
 <body>
   <div class="ambient-bg" aria-hidden="true">
@@ -124,11 +123,19 @@
           <h3>Заказы от Prodamus</h3>
           <button id="admin-test-order-btn" class="btn-ghost-sm">+ Тест-заказ</button>
         </div>
+
         <div class="order-tabs">
           <button class="order-tab active" data-ostatus="waiting">Ждут файл</button>
           <button class="order-tab" data-ostatus="sent">Отправлены</button>
           <button class="order-tab" data-ostatus="all">Все</button>
         </div>
+
+        <!-- Кнопки ручной очистки завершённых заказов и выручки -->
+        <div class="admin-tools-row">
+          <button id="admin-clear-sent-btn" class="btn-ghost-sm">Очистить завершённые</button>
+          <button id="admin-reset-rev-btn" class="btn-ghost-sm">Сбросить выручку</button>
+        </div>
+
         <div id="admin-orders-list" class="orders-list"></div>
       </section>
 
@@ -188,7 +195,6 @@
             <input id="new-genre" type="text" placeholder="Дарк романс, 18+, Слоубёрн" />
           </div>
 
-          <!-- Загрузка файла обложки (PNG / JPEG) -->
           <div class="form-group cover-upload-box">
             <label for="new-cover-file">🖼 Обложка книги (PNG или JPEG)</label>
             <div class="cover-upload-row">
@@ -227,7 +233,6 @@
         </form>
       </section>
 
-      <!-- Список книг на витрине -->
       <section class="glass-card admin-section">
         <h3>Книги на витрине</h3>
         <div id="admin-books-list" class="admin-list"></div>
@@ -264,7 +269,7 @@
     </nav>
   </div>
 
-  <!-- ==================== КАРТОЧКА КНИГИ (BOTTOM SHEET) ==================== -->
+  <!-- ==================== КАРТОЧКА КНИГИ ==================== -->
   <div id="book-modal" class="modal-overlay hidden" role="dialog" aria-modal="true">
     <div id="book-modal-backdrop" class="modal-backdrop"></div>
     <div class="sheet-container">
@@ -289,12 +294,17 @@
 
         <h2 id="checkout-book-title">Название книги</h2>
         <p class="muted-label">
-          После оплаты администратор получит уведомление и отправит файл книги прямо в ваш чат с ботом.
+          Укажите почту, которую введёте при оплате — так мы точно определим ваш заказ и отправим файл книги в чат с ботом.
         </p>
+
+        <div class="form-group checkout-email-group">
+          <label for="checkout-email">Ваша электронная почта</label>
+          <input id="checkout-email" type="email" autocomplete="email" placeholder="example@gmail.com" />
+        </div>
 
         <div class="price-summary glass-card">
           <div class="price-line">
-            <span>Ранний доступ (−10 дней)</span>
+            <span>Ранний доступ</span>
             <span id="checkout-price">290 ₽</span>
           </div>
           <div class="price-line">
@@ -307,7 +317,7 @@
           Перейти к оплате в Prodamus
         </button>
         <p class="checkout-footnote">
-          СБП, карты РФ и мира. Укажите свою почту в форме Prodamus для чека и подтверждения заказа.
+          СБП, карты РФ и мира. Используйте эту же почту в форме оплаты Prodamus.
         </p>
       </div>
     </div>
@@ -341,7 +351,6 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <!-- ?v=5 сбрасывает старый кэш Telegram WebView -->
-  <script src="./app.js?v=6"></script>
+  <script src="./app.js?v=7"></script>
 </body>
 </html>
